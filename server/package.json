@@ -12,6 +12,7 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
+    "test": "node --import tsx --test tests/*.test.ts",
     "create:superadmin": "tsx src/scripts/createSuperAdmin.ts",
     "update:superadmin": "tsx src/scripts/updateSuperAdmin.ts"
   },
@@ -24,6 +25,6 @@
     "@types/pg": "^8.23.1",
     "ts-node": "^10.9.2",
     "tsx": "^4.23.15",
-    "typescript": "^5.6.3"
+    "typescript": "7.0.2"
   }
 }

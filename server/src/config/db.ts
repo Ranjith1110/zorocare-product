@@ -1,37 +1,10 @@
-import pkg from 'pg';
-import dotenv from 'dotenv';
+import pg from 'pg';
+import { databaseConfig } from './env.js';
 
-dotenv.config();
-const { Pool } = pkg;
+const pool = new pg.Pool({ ...databaseConfig(), connectionTimeoutMillis: 5000 });
 
-const isProduction = !!process.env.DATABASE_URL;
-
-const poolConfig = isProduction
-    ? {
-        connectionString: process.env.DATABASE_URL,
-        ssl: { rejectUnauthorized: false }
-    }
-    : {
-        user: process.env.DB_USER,
-        host: process.env.DB_HOST,
-        database: process.env.DB_NAME,
-        password: process.env.DB_PASSWORD,
-        port: Number(process.env.DB_PORT) || 5432,
-    };
-
-const pool = new Pool(poolConfig);
-
-pool.on('connect', () => {
-    if (isProduction) {
-        console.log('Connected to Live PostgreSQL database (Railway)');
-    } else {
-        console.log('Connected to Local PostgreSQL database');
-    }
-});
-
-pool.on('error', (err) => {
-    console.error('Unexpected error on idle client', err);
-    process.exit(-1);
+pool.on('error', () => {
+    console.error('An idle PostgreSQL connection failed. The pool discarded the connection.');
 });
 
 export default pool;

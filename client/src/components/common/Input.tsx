@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { FC, InputHTMLAttributes, ReactNode } from 'react';
 import { FiEye, FiEyeOff } from 'react-icons/fi';
 
@@ -14,6 +14,7 @@ const Input: FC<InputProps> = ({
     label,
     type = 'text',
     name,
+    id,
     placeholder,
     value,
     defaultValue,
@@ -26,6 +27,8 @@ const Input: FC<InputProps> = ({
     className = '',
     ...props
 }) => {
+    const generatedId = useId();
+    const inputId = id || generatedId;
     const [showPassword, setShowPassword] = useState(false);
     const isPassword = type === 'password';
     const inputType = isPassword ? (showPassword ? 'text' : 'password') : type;
@@ -40,32 +43,33 @@ const Input: FC<InputProps> = ({
         orange: 'focus:ring-orange-500/20 focus:border-orange-500',
     };
 
-    const baseInputStyles = `w-full bg-transparent text-gray-900 text-[13px] outline-none transition-all placeholder-gray-400 ${prefix ? 'px-3 py-2.5' : 'px-4 py-2.5'}`;
+    const baseInputStyles = `control-input w-full bg-transparent text-app-text text-[13px] outline-none transition-all placeholder-app-muted ${prefix ? 'px-3 py-2.5' : 'px-4 py-2.5'}`;
     const focusStyles = themeRings[theme] || themeRings.purple;
 
     return (
         <div className={`space-y-1.5 w-full ${className}`}>
             {label && (
-                <label className="text-[12px] font-bold text-gray-700 block">
+                <label htmlFor={inputId} className="text-[12px] font-bold text-app-secondary block">
                     {label} {required && <span className="text-red-500">*</span>}
                 </label>
             )}
 
-            <div className={`relative flex rounded-xl overflow-hidden border border-gray-200 bg-gray-50 focus-within:bg-white focus-within:ring-2 ${focusStyles} transition-all`}>
+            <div className={`control-field relative flex rounded-xl overflow-hidden border border-app-border bg-app-subtle focus-within:bg-app-surface focus-within:ring-2 ${focusStyles} transition-all`}>
                 
                 {prefix && (
-                    <div className="flex items-center gap-1.5 px-3 bg-gray-100 border-r border-gray-200 shrink-0">
+                    <div className="flex items-center gap-1.5 px-3 bg-app-subtle border-r border-app-border shrink-0">
                         {prefix}
                     </div>
                 )}
 
                 {iconLeft && (
-                    <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+                    <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-app-muted pointer-events-none">
                         {iconLeft}
                     </div>
                 )}
 
                 <input
+                    id={inputId}
                     type={inputType}
                     name={name}
                     placeholder={placeholder}
@@ -73,17 +77,19 @@ const Input: FC<InputProps> = ({
                     defaultValue={defaultValue}
                     onChange={onChange}
                     required={required}
+                    aria-invalid={props['aria-invalid'] ?? (className.includes('border-red-500') || undefined)}
                     className={`${baseInputStyles} ${iconLeft ? 'pl-10' : ''} ${iconRight || isPassword ? 'pr-10' : ''}`}
                     {...props}
                 />
 
-                {(iconRight || isPassword) && (
-                    <div
-                        className={`absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 ${isPassword ? 'cursor-pointer hover:text-gray-600' : 'pointer-events-none'}`}
-                        onClick={isPassword ? () => setShowPassword(!showPassword) : undefined}
-                    >
-                        {isPassword ? (showPassword ? <FiEyeOff className="w-4 h-4" /> : <FiEye className="w-4 h-4" />) : iconRight}
-                    </div>
+                {isPassword ? (
+                    <button type="button" className="password-visibility" aria-controls={inputId}
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        onClick={() => setShowPassword(!showPassword)}>
+                        {showPassword ? <FiEyeOff aria-hidden="true" /> : <FiEye aria-hidden="true" />}
+                    </button>
+                ) : iconRight && (
+                    <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-app-muted pointer-events-none">{iconRight}</span>
                 )}
             </div>
         </div>

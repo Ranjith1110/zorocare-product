@@ -10,49 +10,42 @@ import AdminDentalServicesDetails from './detailed-services/AdminDentalServicesD
 import AdminEyeCareServicesDetails from './detailed-services/AdminEyeCareServicesDetails';
 import AdminOpticalServicesDetails from './detailed-services/AdminOpticalServicesDetails';
 
-export interface ServiceData {
-    name: string;
-    [key: string]: any;
-}
+import type { ServiceData } from '../../types/service';
+export type { ServiceData } from '../../types/service';
 
 interface AdminManageServiceDetailsProps {
     service: ServiceData | null;
 }
-
-// Helper component to bypass strict TS checking for placeholder files
-const RenderService = ({ Component, service }: { Component: any, service: ServiceData }) => {
-    return <Component service={service} />;
-};
 
 const AdminManageServiceDetails: FC<AdminManageServiceDetailsProps> = ({ service }) => {
     if (!service) return null;
 
     switch (service.name) {
         case 'Instant Doctor Consultation':
-            return <RenderService Component={AdminDoctorConsultationDetails} service={service} />;
+            return <AdminDoctorConsultationDetails service={service} />;
         case 'Order Medicine':
-            return <RenderService Component={AdminOrderMedicineDetails} service={service} />;
+            return <AdminOrderMedicineDetails service={service} />;
         case 'Health Checkup Booking':
-            return <RenderService Component={AdminHealthCheckupDetails} service={service} />;
+            return <AdminHealthCheckupDetails service={service} />;
         case 'Care Programs': 
-            return <RenderService Component={AdminCareProgramsDetails} service={service} />;
+            return <AdminCareProgramsDetails service={service} />;
         case 'Wellness Programs': 
-            return <RenderService Component={AdminWellnessProgramsDetails} service={service} />;
+            return <AdminWellnessProgramsDetails service={service} />;
         case 'Ambulance Services': 
-            return <RenderService Component={AdminAmbulanceServicesDetails} service={service} />;
+            return <AdminAmbulanceServicesDetails service={service} />;
         case 'NRI Services': 
-            return <RenderService Component={AdminNRIServicesDetails} service={service} />;
+            return <AdminNRIServicesDetails service={service} />;
         case 'Dental Services': 
-            return <RenderService Component={AdminDentalServicesDetails} service={service} />;
+            return <AdminDentalServicesDetails service={service} />;
         case 'Eye Care Services': 
-            return <RenderService Component={AdminEyeCareServicesDetails} service={service} />;
+            return <AdminEyeCareServicesDetails service={service} />;
         case 'Optical Services':
-            return <RenderService Component={AdminOpticalServicesDetails} service={service} />;
+            return <AdminOpticalServicesDetails service={service} />;
         default:
             return (
-                <div className="bg-white p-10 rounded-[2rem] border border-gray-100 shadow-sm text-center">
-                    <h3 className="text-xl font-bold text-gray-900 mb-2">{service.name}</h3>
-                    <p className="text-gray-500">Detailed management module for this service is currently under construction.</p>
+                <div className="bg-app-surface p-4 rounded-lg border border-app-divider shadow-sm text-center">
+                    <h3 className="text-xl font-bold text-app-text mb-2">{service.name}</h3>
+                    <p className="text-app-muted">Detailed management module for this service is currently under construction.</p>
                 </div>
             );
     }

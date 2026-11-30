@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import SurfaceDialog from '../common/SurfaceDialog';
+import { useState, useEffect, useCallback } from 'react';
 import type { FC, ReactNode } from 'react';
 import {
   FiShield, FiUsers, FiFileText,
@@ -12,7 +13,9 @@ import Button from '../common/Button';
 import Input from '../common/Input';
 import ToggleSwitch from '../common/ToggleSwitch';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+import type { Corporate } from '../../types/accounts';
+import { corporates as accountService } from '../../services/accountService';
+import { errorMessage, knownPermissions, setPermissionsTo, readLogo } from '../../utils/accountForm';
 
 interface KPI {
   title: string;
@@ -22,22 +25,6 @@ interface KPI {
   icon: ReactNode;
   color: string;
   bg: string;
-}
-
-interface Corporate {
-  id: number;
-  name: string;
-  spoc_name: string;
-  email: string;
-  contact: string;
-  location: string;
-  employee_count: string;
-  broker_assigned: string;
-  logo_url?: string;
-  status: string;
-  premium: string;
-  created_at: string;
-  permissions: any;
 }
 
 interface Employee {
@@ -119,26 +106,31 @@ const SuperAdminCorporateHubCom: FC = () => {
   const [permissions, setPermissions] = useState(defaultPermissions);
   const [editId, setEditId] = useState<number | null>(null);
 
-  useEffect(() => {
-    if (viewMode === 'list') {
-      fetchCorporates();
-    }
-  }, [viewMode]);
 
-  const fetchCorporates = async () => {
+  const fetchCorporates = useCallback(async (signal?: AbortSignal) => {
     setLoading(true);
     try {
-      const res = await fetch(`${API_URL}/api/superadmin/corporates`);
-      const data = await res.json();
-      if (data.success) {
+
+      const data = await accountService.list(signal);
+      if (!signal?.aborted && data.success) {
         setCorporates(data.data);
       }
     } catch (err) {
-      console.error('Failed to fetch corporates:', err);
+      if (!signal?.aborted) setError(errorMessage(err, 'Failed to fetch corporates:'));
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (viewMode !== 'list') return;
+    const controller = new AbortController();
+    queueMicrotask(() => {
+      if (controller.signal.aborted) return;
+      void fetchCorporates(controller.signal);
+    });
+    return () => controller.abort();
+  }, [viewMode, fetchCorporates]);
 
   const resetFormState = () => {
     setFormData({
@@ -171,11 +163,11 @@ const SuperAdminCorporateHubCom: FC = () => {
       confirmPassword: '',
       status: corp.status || 'Active'
     });
-    setPermissions({ ...defaultPermissions, ...(corp.permissions || {}) });
+    setPermissions(knownPermissions(defaultPermissions, corp.permissions));
     setError('');
     setValidationErrors({});
     setLogoPreview(corp.logo_url || null);
-    setLogoBase64(corp.logo_url || null);
+    setLogoBase64(null);
     setViewMode('edit');
   };
 
@@ -194,25 +186,27 @@ const SuperAdminCorporateHubCom: FC = () => {
   const handleDelete = async (id: number) => {
     if (!window.confirm('Are you sure you want to delete this corporate?')) return;
     try {
-      const res = await fetch(`${API_URL}/api/superadmin/corporates/${id}`, { method: 'DELETE' });
-      const data = await res.json();
+      const data = await accountService.remove(id);
       if (data.success) {
         setSuccessMsg('Corporate deleted successfully!');
         setTimeout(() => setSuccessMsg(''), 5000);
         fetchCorporates();
       }
     } catch (err) {
-      console.error('Failed to delete corporate:', err);
+      setError(errorMessage(err, 'Failed to delete corporate:'));
     }
   };
 
-  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-      setLogoPreview(URL.createObjectURL(file));
-      const reader = new FileReader();
-      reader.onloadend = () => { setLogoBase64(reader.result as string); };
-      reader.readAsDataURL(file);
+  const handleLogoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const logo = await readLogo(file);
+      setLogoBase64(logo);
+      setLogoPreview(logo);
+      setError('');
+    } catch (failure) {
+      setError(errorMessage(failure, 'Unable to read the logo.'));
     }
   };
 
@@ -255,11 +249,6 @@ const SuperAdminCorporateHubCom: FC = () => {
 
     setSaving(true);
     try {
-      const endpoint = viewMode === 'create'
-        ? `${API_URL}/api/superadmin/corporates`
-        : `${API_URL}/api/superadmin/corporates/${editId}`;
-      const method = viewMode === 'create' ? 'POST' : 'PUT';
-
       const payload = {
         name: formData.name,
         spoc_name: formData.spoc_name,
@@ -270,15 +259,10 @@ const SuperAdminCorporateHubCom: FC = () => {
         password: formData.password || undefined,
         status: formData.status,
         permissions,
-        logo_url: logoBase64
+        logo_url: logoBase64 ?? undefined
       };
 
-      const res = await fetch(endpoint, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
+      const data = await accountService.save(payload, viewMode === 'edit' ? editId : null);
 
       if (data.success) {
         setSuccessMsg(viewMode === 'create' ? 'Corporate onboarded successfully!' : 'Corporate updated successfully!');
@@ -297,7 +281,7 @@ const SuperAdminCorporateHubCom: FC = () => {
         setError(data.message || 'Server returned an error');
       }
     } catch (err) {
-      setError('Server connection failed. Please try again later.');
+      setError(errorMessage(err, 'Server connection failed. Please try again later.'));
     } finally {
       setSaving(false);
     }
@@ -308,9 +292,7 @@ const SuperAdminCorporateHubCom: FC = () => {
   };
 
   const setAllPermissions = (value: boolean) => {
-    const updated: any = {};
-    Object.keys(defaultPermissions).forEach((key) => { updated[key] = value; });
-    setPermissions(updated);
+    setPermissions(setPermissionsTo(defaultPermissions, value));
   };
 
   const copyToClipboard = (text: string) => {
@@ -353,11 +335,11 @@ const SuperAdminCorporateHubCom: FC = () => {
   ];
 
   return (
-    <div className="w-full space-y-6 animate-in fade-in duration-500 pb-10">
+    <div className="w-full space-y-4 animate-in fade-in duration-150 pb-10">
 
       {/* Global Success Alert */}
       {successMsg && (
-        <div className="bg-emerald-50 text-emerald-700 px-5 py-4 rounded-2xl flex items-center justify-between border border-emerald-100 shadow-sm animate-in slide-in-from-top-4 fade-in duration-300">
+        <div className="bg-emerald-50 text-emerald-700 px-4 py-4 rounded-lg flex items-center justify-between border border-emerald-100 shadow-sm animate-in slide-in-from-top-4 fade-in duration-300">
           <div className="flex items-center gap-3">
             <FiCheckCircle className="w-5 h-5 text-emerald-500" />
             <span className="text-[13px] font-bold">{successMsg}</span>
@@ -370,25 +352,25 @@ const SuperAdminCorporateHubCom: FC = () => {
 
       {/* Share Credentials Modal */}
       {shareData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-gray-100 space-y-6 animate-in zoom-in-95 duration-200 relative">
-            <button onClick={() => setShareData(null)} className="absolute top-5 right-5 p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors">
+        <SurfaceDialog name="Share login details" onDismiss={() => setShareData(null)}>
+          <div className="bg-app-surface rounded-lg p-4 sm:p-4 max-w-lg w-full shadow-sm border border-app-divider space-y-4 animate-in zoom-in-95 duration-200 relative">
+            <button type="button" aria-label="Close login details" onClick={() => setShareData(null)} className="absolute top-5 right-5 p-2 rounded-full text-app-muted hover:text-app-secondary hover:bg-app-subtle transition-colors">
               <FiX className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-purple-100 text-[#5301ab] flex items-center justify-center shrink-0"><FiKey className="w-6 h-6" /></div>
+              <div className="w-12 h-12 rounded-lg bg-purple-100 text-app-link flex items-center justify-center shrink-0"><FiKey className="w-6 h-6" /></div>
               <div>
-                <h3 className="text-[18px] font-bold text-gray-900 leading-tight">Corporate Login Credentials</h3>
-                <p className="text-[12px] text-gray-500 mt-0.5">Share these details with {shareData.name}</p>
+                <h3 className="text-[18px] font-bold text-app-text leading-tight">Corporate Login Credentials</h3>
+                <p className="text-[12px] text-app-muted mt-0.5">Share these details with {shareData.name}</p>
               </div>
             </div>
-            <div className="bg-gray-50 p-4 rounded-2xl border border-gray-200 space-y-3 font-mono text-[13px]">
-              <div><span className="text-[10px] uppercase font-bold text-gray-400 block tracking-wider font-sans">Login Portal URL</span><span className="font-bold text-[#5301ab] break-all">{shareData.loginUrl}</span></div>
-              <div><span className="text-[10px] uppercase font-bold text-gray-400 block tracking-wider font-sans">Registered Email</span><span className="font-bold text-gray-900">{shareData.email}</span></div>
+            <div className="bg-app-subtle p-4 rounded-lg border border-app-border space-y-3 font-mono text-[13px]">
+              <div><span className="text-[10px] uppercase font-bold text-app-muted block tracking-wider font-sans">Login Portal URL</span><span className="font-bold text-app-link break-all">{shareData.loginUrl}</span></div>
+              <div><span className="text-[10px] uppercase font-bold text-app-muted block tracking-wider font-sans">Registered Email</span><span className="font-bold text-app-text">{shareData.email}</span></div>
               {shareData.password ? (
-                <div><span className="text-[10px] uppercase font-bold text-gray-400 block tracking-wider font-sans">Temporary Password</span><span className="font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">{shareData.password}</span></div>
+                <div><span className="text-[10px] uppercase font-bold text-app-muted block tracking-wider font-sans">Temporary Password</span><span className="font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">{shareData.password}</span></div>
               ) : (
-                <div className="text-[11px] text-gray-400 font-sans italic">Password is encrypted. If forgotten, reset via Edit Corporate.</div>
+                <div className="text-[11px] text-app-muted font-sans italic">Password is encrypted. If forgotten, reset via Edit Corporate.</div>
               )}
             </div>
             <div className="flex flex-col sm:flex-row gap-3 pt-2">
@@ -405,14 +387,14 @@ const SuperAdminCorporateHubCom: FC = () => {
               </Button>
             </div>
           </div>
-        </div>
+        </SurfaceDialog>
       )}
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-heading text-2xl lg:text-[28px] font-bold text-gray-900 leading-tight">Corporate Management</h2>
-          <p className="text-[13px] text-gray-500 font-medium mt-1">Onboard and manage corporate clients, assign brokers and manage employees</p>
+          <h2 className="font-heading text-2xl font-bold text-app-text leading-tight">Corporate Management</h2>
+          <p className="text-[13px] text-app-muted font-medium mt-1">Onboard and manage corporate clients, assign brokers and manage employees</p>
         </div>
         {viewMode === 'list' ? (
           <Button variant="primary" onClick={handleOnboardClick} className="w-full sm:w-auto" icon={<FiPlus className="w-4 h-4" />}>
@@ -425,23 +407,23 @@ const SuperAdminCorporateHubCom: FC = () => {
         )}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
+      <div className="metric-grid grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-4">
         {kpiData.map((kpi, idx) => (
-          <div key={idx} className="bg-white p-4 xl:p-5 rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] flex flex-col justify-center hover:shadow-md transition-shadow">
+          <div key={idx} className="bg-app-surface p-4 xl:p-4 rounded-lg border border-app-divider shadow-none flex flex-col justify-center hover:shadow-sm transition-shadow">
             <div className="flex items-start gap-4">
-              <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>
+              <div className={`w-11 h-11 rounded-lg flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>
                 {kpi.icon}
               </div>
               <div>
-                <p className="text-[11px] font-bold text-gray-500 mb-0.5">{kpi.title}</p>
-                <h3 className="font-heading text-2xl font-bold text-gray-900 leading-none">{kpi.value}</h3>
+                <p className="text-[11px] font-bold text-app-muted mb-0.5">{kpi.title}</p>
+                <h3 className="font-heading text-2xl font-bold text-app-text leading-none">{kpi.value}</h3>
                 <div className="flex items-center gap-1 mt-1.5">
                   {kpi.trend && (
                     <span className="text-[10px] font-bold text-emerald-500 flex items-center">
                       <FiArrowUpRight className="w-3 h-3 mr-0.5" /> {kpi.trend}
                     </span>
                   )}
-                  <p className="text-[10px] font-medium text-gray-400">{kpi.subtitle}</p>
+                  <p className="text-[10px] font-medium text-app-muted">{kpi.subtitle}</p>
                 </div>
               </div>
             </div>
@@ -450,71 +432,71 @@ const SuperAdminCorporateHubCom: FC = () => {
       </div>
 
       {viewMode === 'list' && (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start animate-in fade-in slide-in-from-bottom-4 duration-500">
-          <div className="xl:col-span-8 bg-white rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] overflow-hidden flex flex-col h-full">
-            <div className="p-5 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <h3 className="font-bold text-gray-900 text-lg">Corporate List</h3>
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="xl:col-span-8 bg-app-surface rounded-lg border border-app-divider shadow-none overflow-hidden flex flex-col h-full">
+            <div className="p-4 border-b border-app-divider flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <h3 className="font-bold text-app-text text-lg">Corporate List</h3>
               <div className="flex flex-wrap sm:flex-nowrap items-center gap-3">
                 <div className="w-full sm:w-[320px]">
-                  <Input iconLeft={<FiSearch className="w-4 h-4 text-gray-400" />} placeholder="Search corporates..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} theme="purple" />
+                  <Input iconLeft={<FiSearch className="w-4 h-4 text-app-muted" />} placeholder="Search corporates..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} theme="purple" />
                 </div>
                 <Button variant="neutral" className="!py-2.5 shrink-0 flex-1 sm:flex-none" icon={<FiFilter className="w-4 h-4" />}>Filter</Button>
                 <Button variant="neutral" className="!p-0 w-10 h-10 shrink-0" icon={<FiDownload className="w-4 h-4" />}>{null}</Button>
               </div>
             </div>
 
-            <div className="w-full overflow-x-auto flex-1 scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-              <table className="w-full text-left border-collapse min-w-[900px]">
-                <thead>
-                  <tr className="bg-gray-50/50">
-                    <th className="px-5 py-3.5 text-[11px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100">Corporate Name</th>
-                    <th className="px-5 py-3.5 text-[11px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100">Contact Person</th>
-                    <th className="px-5 py-3.5 text-[11px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100">Email</th>
-                    <th className="px-5 py-3.5 text-[11px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100">Employees</th>
-                    <th className="px-5 py-3.5 text-[11px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100">Broker Assigned</th>
-                    <th className="px-5 py-3.5 text-[11px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100">Status</th>
-                    <th className="px-5 py-3.5 text-[11px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100 text-center">Actions</th>
+            <div className="w-full overflow-x-auto flex-1 scroll-smooth   [scrollbar-width:thin]">
+              <table role="table" className="record-table w-full text-left border-collapse min-w-[900px]">
+                <thead role="rowgroup">
+                  <tr role="row" className="bg-app-subtle/50">
+                    <th role="columnheader" scope="col" className="px-4 py-3.5 text-[11px] font-bold text-app-muted uppercase tracking-wider border-b border-app-divider">Corporate Name</th>
+                    <th role="columnheader" scope="col" className="px-4 py-3.5 text-[11px] font-bold text-app-muted uppercase tracking-wider border-b border-app-divider">Contact Person</th>
+                    <th role="columnheader" scope="col" className="px-4 py-3.5 text-[11px] font-bold text-app-muted uppercase tracking-wider border-b border-app-divider">Email</th>
+                    <th role="columnheader" scope="col" className="px-4 py-3.5 text-[11px] font-bold text-app-muted uppercase tracking-wider border-b border-app-divider">Employees</th>
+                    <th role="columnheader" scope="col" className="px-4 py-3.5 text-[11px] font-bold text-app-muted uppercase tracking-wider border-b border-app-divider">Broker Assigned</th>
+                    <th role="columnheader" scope="col" className="px-4 py-3.5 text-[11px] font-bold text-app-muted uppercase tracking-wider border-b border-app-divider">Status</th>
+                    <th role="columnheader" scope="col" className="px-4 py-3.5 text-[11px] font-bold text-app-muted uppercase tracking-wider border-b border-app-divider text-center">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-50">
+                <tbody role="rowgroup" className="divide-y divide-app-divider">
                   {loading ? (
-                    <tr><td colSpan={7} className="text-center py-10 text-gray-500 text-[13px]">Loading corporates...</td></tr>
+                    <tr role="row"><td role="cell" colSpan={7} className="text-center py-4 text-app-muted text-[13px]">Loading corporates...</td></tr>
                   ) : filteredCorporates.length === 0 ? (
-                    <tr><td colSpan={7} className="text-center py-10 text-gray-500 text-[13px]">No corporates found.</td></tr>
+                    <tr role="row"><td role="cell" colSpan={7} className="text-center py-4 text-app-muted text-[13px]">No corporates found.</td></tr>
                   ) : filteredCorporates.map((corp) => (
-                    <tr key={corp.id} className="hover:bg-gray-50/50 transition-colors">
-                      <td className="px-5 py-3.5 whitespace-nowrap">
+                    <tr role="row" key={corp.id} className="hover:bg-app-subtle/50 transition-colors">
+                      <td role="cell" data-label="Corporate Name" className="px-4 py-3.5 whitespace-nowrap">
                         <div className="flex items-center gap-3">
                           {corp.logo_url && corp.logo_url !== '' ? (
-                            <img src={corp.logo_url} alt={corp.name} className="w-8 h-8 rounded-full object-cover border border-gray-200 shrink-0" />
+                            <img src={corp.logo_url} alt={corp.name} className="w-8 h-8 rounded-full object-cover border border-app-border shrink-0" />
                           ) : (
-                            <div className="w-8 h-8 rounded-full bg-purple-100 text-[#5301ab] font-bold flex items-center justify-center text-[12px] shrink-0">
+                            <div className="w-8 h-8 rounded-full bg-purple-100 text-app-link font-bold flex items-center justify-center text-[12px] shrink-0">
                               {corp.name.charAt(0).toUpperCase()}
                             </div>
                           )}
-                          <span className="text-[13px] font-bold text-gray-900">{corp.name}</span>
+                          <span className="text-[13px] font-bold text-app-text">{corp.name}</span>
                         </div>
                       </td>
-                      <td className="px-5 py-3.5 whitespace-nowrap">
-                        <p className="text-[13px] font-semibold text-gray-900">{corp.spoc_name}</p>
-                        <p className="text-[11px] text-gray-500">{corp.contact}</p>
+                      <td role="cell" data-label="Contact Person" className="px-4 py-3.5 whitespace-nowrap">
+                        <p className="text-[13px] font-semibold text-app-text">{corp.spoc_name}</p>
+                        <p className="text-[11px] text-app-muted">{corp.contact}</p>
                       </td>
-                      <td className="px-5 py-3.5 whitespace-nowrap text-[12px] font-medium text-gray-500">{corp.email}</td>
-                      <td className="px-5 py-3.5 whitespace-nowrap text-[13px] font-semibold text-gray-900">{corp.employee_count}</td>
-                      <td className="px-5 py-3.5 whitespace-nowrap">
-                        <span className={`text-[12px] font-medium ${corp.broker_assigned === 'Not Assigned' ? 'text-red-500' : 'text-gray-600'}`}>{corp.broker_assigned}</span>
+                      <td role="cell" data-label="Email" className="px-4 py-3.5 whitespace-nowrap text-[12px] font-medium text-app-muted">{corp.email}</td>
+                      <td role="cell" data-label="Employees" className="px-4 py-3.5 whitespace-nowrap text-[13px] font-semibold text-app-text">{corp.employee_count}</td>
+                      <td role="cell" data-label="Broker Assigned" className="px-4 py-3.5 whitespace-nowrap">
+                        <span className={`text-[12px] font-medium ${corp.broker_assigned === 'Not Assigned' ? 'text-red-500' : 'text-app-secondary'}`}>{corp.broker_assigned}</span>
                       </td>
-                      <td className="px-5 py-3.5 whitespace-nowrap">
+                      <td role="cell" data-label="Status" className="px-4 py-3.5 whitespace-nowrap">
                         <div className="flex items-center gap-1.5">
                           <span className={`w-2 h-2 rounded-full ${corp.status === 'Active' ? 'bg-emerald-500' : 'bg-red-500'}`}></span>
                           <span className={`text-[12px] font-bold ${corp.status === 'Active' ? 'text-emerald-600' : 'text-red-600'}`}>{corp.status}</span>
                         </div>
                       </td>
-                      <td className="px-5 py-3.5 whitespace-nowrap">
+                      <td role="cell" data-label="Actions" className="px-4 py-3.5 whitespace-nowrap">
                         <div className="flex items-center justify-center gap-2">
-                          <Button variant="neutral" onClick={() => handleShareExisting(corp)} className="!p-0 w-7 h-7 text-gray-400 hover:text-emerald-600" title="Share Credentials" icon={<FiShare2 className="w-3.5 h-3.5" />}>{null}</Button>
-                          <Button variant="neutral" onClick={() => handleEditClick(corp)} className="!p-0 w-7 h-7 text-gray-400 hover:text-[#5301ab]" title="Edit Corporate" icon={<FiEdit2 className="w-3.5 h-3.5" />}>{null}</Button>
-                          <Button variant="neutral" onClick={() => handleDelete(corp.id)} className="!p-0 w-7 h-7 text-gray-400 hover:text-red-500" title="Delete Corporate" icon={<FiTrash2 className="w-3.5 h-3.5" />}>{null}</Button>
+                          <Button variant="neutral" onClick={() => handleShareExisting(corp)} className="!p-0 w-7 h-7 text-app-muted hover:text-emerald-600" title="Share Credentials" icon={<FiShare2 className="w-3.5 h-3.5" />}>{null}</Button>
+                          <Button variant="neutral" onClick={() => handleEditClick(corp)} className="!p-0 w-7 h-7 text-app-muted hover:text-app-link" title="Edit Corporate" icon={<FiEdit2 className="w-3.5 h-3.5" />}>{null}</Button>
+                          <Button variant="neutral" onClick={() => handleDelete(corp.id)} className="!p-0 w-7 h-7 text-app-muted hover:text-red-500" title="Delete Corporate" icon={<FiTrash2 className="w-3.5 h-3.5" />}>{null}</Button>
                         </div>
                       </td>
                     </tr>
@@ -524,68 +506,68 @@ const SuperAdminCorporateHubCom: FC = () => {
             </div>
           </div>
 
-          <div className="xl:col-span-4 bg-white p-6 rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] h-full flex flex-col">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="font-bold text-gray-900 text-[15px]">Corporate Details</h3>
+          <div className="xl:col-span-4 bg-app-surface p-4 rounded-lg border border-app-divider shadow-none h-full flex flex-col">
+            <div className="flex items-center justify-between mb-5">
+              <h3 className="font-bold text-app-text text-[15px]">Corporate Details</h3>
             </div>
             {filteredCorporates.length > 0 ? (
               <>
-                <div className="flex gap-4 mb-6">
+                <div className="flex gap-4 mb-5">
                   {filteredCorporates[0].logo_url && filteredCorporates[0].logo_url !== '' ? (
-                    <img src={filteredCorporates[0].logo_url} alt="Logo" className="w-16 h-16 rounded-2xl object-cover border border-gray-200 shrink-0" />
+                    <img src={filteredCorporates[0].logo_url} alt="Logo" className="w-16 h-16 rounded-lg object-cover border border-app-border shrink-0" />
                   ) : (
-                    <div className="w-16 h-16 rounded-2xl bg-purple-100 text-[#5301ab] font-bold text-2xl flex items-center justify-center shrink-0">
+                    <div className="w-16 h-16 rounded-lg bg-purple-100 text-app-link font-bold text-2xl flex items-center justify-center shrink-0">
                       {filteredCorporates[0].name.charAt(0).toUpperCase()}
                     </div>
                   )}
                   <div>
-                    <h4 className="font-bold text-gray-900 text-[16px] leading-tight">{filteredCorporates[0].name}</h4>
-                    <p className="text-[12px] text-gray-500 font-medium mt-1">{filteredCorporates[0].email}</p>
-                    <p className="text-[12px] text-gray-500 font-medium">{filteredCorporates[0].contact}</p>
-                    <p className="text-[12px] text-gray-500 font-medium">{filteredCorporates[0].location}</p>
+                    <h4 className="font-bold text-app-text text-[16px] leading-tight">{filteredCorporates[0].name}</h4>
+                    <p className="text-[12px] text-app-muted font-medium mt-1">{filteredCorporates[0].email}</p>
+                    <p className="text-[12px] text-app-muted font-medium">{filteredCorporates[0].contact}</p>
+                    <p className="text-[12px] text-app-muted font-medium">{filteredCorporates[0].location}</p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-y-5 gap-x-4 border-t border-b border-gray-50 py-5 mb-6">
-                  <div><p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-1">Users (Employees)</p><p className="text-[14px] font-bold text-gray-900">{filteredCorporates[0].employee_count}</p></div>
-                  <div><p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-1">Insurance Broker</p><p className="text-[12px] font-bold text-gray-900 truncate">{filteredCorporates[0].broker_assigned}</p></div>
-                  <div><p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-1">Onboarded On</p><p className="text-[13px] font-bold text-gray-900">{new Date(filteredCorporates[0].created_at).toLocaleDateString()}</p></div>
-                  <div className="col-span-2 bg-gray-50 rounded-xl p-3 mt-1 flex items-center justify-between border border-gray-100/50">
-                    <p className="text-[11px] text-gray-500 font-bold uppercase tracking-wider">Total Premium Generated</p>
-                    <p className="text-[15px] font-bold text-[#5301ab]">{filteredCorporates[0].premium}</p>
+                <div className="grid grid-cols-2 gap-y-4 gap-x-4 border-t border-b border-app-divider py-4 mb-5">
+                  <div><p className="text-[10px] text-app-muted font-bold uppercase tracking-wider mb-1">Users (Employees)</p><p className="text-[14px] font-bold text-app-text">{filteredCorporates[0].employee_count}</p></div>
+                  <div><p className="text-[10px] text-app-muted font-bold uppercase tracking-wider mb-1">Insurance Broker</p><p className="text-[12px] font-bold text-app-text truncate">{filteredCorporates[0].broker_assigned}</p></div>
+                  <div><p className="text-[10px] text-app-muted font-bold uppercase tracking-wider mb-1">Onboarded On</p><p className="text-[13px] font-bold text-app-text">{new Date(filteredCorporates[0].created_at).toLocaleDateString()}</p></div>
+                  <div className="col-span-2 bg-app-subtle rounded-xl p-3 mt-1 flex items-center justify-between border border-app-divider/50">
+                    <p className="text-[11px] text-app-muted font-bold uppercase tracking-wider">Total Premium Generated</p>
+                    <p className="text-[15px] font-bold text-app-link">{filteredCorporates[0].premium}</p>
                   </div>
                 </div>
 
                 <div className="space-y-3 mt-auto">
-                  <h4 className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">Quick Actions</h4>
+                  <h4 className="text-[11px] font-bold text-app-muted uppercase tracking-wider mb-2">Quick Actions</h4>
                   <div className="grid grid-cols-2 gap-3">
-                    <Button variant="neutral" onClick={() => handleEditClick(filteredCorporates[0])} icon={<FiEdit2 className="w-3.5 h-3.5 text-gray-500" />}>Edit Corporate</Button>
-                    <Button variant="secondary" onClick={() => handleManageEmployees(filteredCorporates[0])} icon={<FiUsers className="w-3.5 h-3.5 text-[#5301ab]" />}>Manage Employees</Button>
+                    <Button variant="neutral" onClick={() => handleEditClick(filteredCorporates[0])} icon={<FiEdit2 className="w-3.5 h-3.5 text-app-muted" />}>Edit Corporate</Button>
+                    <Button variant="secondary" onClick={() => handleManageEmployees(filteredCorporates[0])} icon={<FiUsers className="w-3.5 h-3.5 text-app-link" />}>Manage Employees</Button>
                   </div>
                 </div>
               </>
             ) : (
-              <p className="text-[13px] text-gray-500 text-center py-10">No corporate selected.</p>
+              <p className="text-[13px] text-app-muted text-center py-4">No corporate selected.</p>
             )}
           </div>
         </div>
       )}
 
       {(viewMode === 'create' || viewMode === 'edit') && (
-        <form onSubmit={handleSubmit} className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start animate-in fade-in slide-in-from-right-8 duration-500">
-          <div className="xl:col-span-5 bg-white p-6 rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] h-full flex flex-col">
-            <div className="flex items-center gap-2 border-b border-gray-50 pb-4 mb-6">
-              <TbBuildingCommunity className="w-5 h-5 text-[#5301ab]" />
-              <h3 className="font-bold text-gray-900 text-[15px]">
+        <form onSubmit={handleSubmit} className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start animate-in fade-in slide-in-from-right-8 duration-500">
+          <div className="xl:col-span-5 bg-app-surface p-4 rounded-lg border border-app-divider shadow-none h-full flex flex-col">
+            <div className="flex items-center gap-2 border-b border-app-divider pb-4 mb-5">
+              <TbBuildingCommunity className="w-5 h-5 text-app-link" />
+              <h3 className="font-bold text-app-text text-[15px]">
                 {viewMode === 'edit' ? 'Edit Corporate Details' : 'Onboard New Corporate'}
               </h3>
             </div>
 
             {error && <div className="p-3 mb-4 bg-red-50 text-red-600 text-[12px] font-bold rounded-xl text-center">{error}</div>}
 
-            <div className="flex flex-col gap-6 flex-1">
+            <div className="flex flex-col gap-4 flex-1">
               <div className="space-y-4">
-                <div className="grid grid-cols-1 gap-y-5">
+                <div className="grid grid-cols-1 gap-y-4">
                   <div>
                     <Input label="Corporate Name" required value={formData.name} onChange={(e) => { setFormData({ ...formData, name: e.target.value }); clearError('name'); }} placeholder="Enter corporate name" theme="purple" className={validationErrors.name ? '!border-red-500 bg-red-50 focus:!border-red-500 focus:!ring-red-500/20' : ''} />
                     {validationErrors.name && <p className="text-red-500 text-[10px] mt-1.5 font-bold pl-1 tracking-wide">{validationErrors.name}</p>}
@@ -600,7 +582,7 @@ const SuperAdminCorporateHubCom: FC = () => {
                       {validationErrors.email && <p className="text-red-500 text-[10px] mt-1.5 font-bold pl-1 tracking-wide">{validationErrors.email}</p>}
                     </div>
                     <div>
-                      <Input label="Mobile Number" type="tel" required value={formData.contact} onChange={(e) => { setFormData({ ...formData, contact: e.target.value }); clearError('contact'); }} prefix={<><span className="text-[13px]">🇮🇳</span><span className="text-[13px] font-semibold text-gray-700">+91</span></>} placeholder="Contact number" theme="purple" className={validationErrors.contact ? '!border-red-500 bg-red-50 focus:!border-red-500 focus:!ring-red-500/20' : ''} />
+                      <Input label="Mobile Number" type="tel" required value={formData.contact} onChange={(e) => { setFormData({ ...formData, contact: e.target.value }); clearError('contact'); }} prefix={<><span className="text-[13px]">🇮🇳</span><span className="text-[13px] font-semibold text-app-secondary">+91</span></>} placeholder="Contact number" theme="purple" className={validationErrors.contact ? '!border-red-500 bg-red-50 focus:!border-red-500 focus:!ring-red-500/20' : ''} />
                       {validationErrors.contact && <p className="text-red-500 text-[10px] mt-1.5 font-bold pl-1 tracking-wide">{validationErrors.contact}</p>}
                     </div>
                   </div>
@@ -616,12 +598,12 @@ const SuperAdminCorporateHubCom: FC = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-[12px] font-semibold text-gray-700">Account Status</label>
+                    <label className="text-[12px] font-semibold text-app-secondary">Account Status</label>
                     <div className="flex gap-4">
                       {['Active', 'Blocked'].map((status) => (
                         <label key={status} className="flex items-center gap-2 cursor-pointer mt-2">
-                          <input type="radio" name="status" checked={formData.status === status} onChange={() => setFormData({ ...formData, status })} className="w-4 h-4 text-[#5301ab] focus:ring-[#5301ab] border-gray-300" />
-                          <span className="text-[13px] font-medium text-gray-700">{status}</span>
+                          <input type="radio" name="status" checked={formData.status === status} onChange={() => setFormData({ ...formData, status })} className="w-4 h-4 text-app-link focus:ring-[#5301ab] border-app-border" />
+                          <span className="text-[13px] font-medium text-app-secondary">{status}</span>
                         </label>
                       ))}
                     </div>
@@ -641,80 +623,80 @@ const SuperAdminCorporateHubCom: FC = () => {
               </div>
 
               <div
-                className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-gray-200 rounded-2xl bg-gray-50 mt-2 hover:border-[#5301ab]/30 hover:bg-[#5301ab]/5 transition-colors cursor-pointer relative overflow-hidden group"
+                className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-app-border rounded-lg bg-app-subtle mt-2 hover:border-[#5301ab]/30 hover:bg-app-selected transition-colors cursor-pointer relative overflow-hidden group"
                 onClick={() => document.getElementById('corporateLogoUpload')?.click()}
               >
                 <input
                   type="file"
                   id="corporateLogoUpload"
-                  accept="image/*"
+                  accept="image/png,image/jpeg,image/gif,image/webp,image/avif"
                   className="hidden"
                   onChange={handleLogoUpload}
                 />
                 {logoPreview ? (
                   <img src={logoPreview} alt="Preview" className="h-16 w-auto object-contain mb-2 group-hover:scale-105 transition-transform" />
                 ) : (
-                  <FiUploadCloud className="w-6 h-6 text-gray-400 mb-2 group-hover:text-[#5301ab] transition-colors" />
+                  <FiUploadCloud className="w-6 h-6 text-app-muted mb-2 group-hover:text-app-link transition-colors" />
                 )}
-                <p className="text-[12px] text-gray-500 font-medium group-hover:text-[#5301ab] transition-colors">{logoPreview ? 'Change Logo' : 'Upload Corporate Logo'}</p>
-                <p className="text-[10px] text-gray-400 mt-1">(Drag & Drop or Click to browse)</p>
+                <p className="text-[12px] text-app-muted font-medium group-hover:text-app-link transition-colors">{logoPreview ? 'Change Logo' : 'Upload Corporate Logo'}</p>
+                <p className="text-[10px] text-app-muted mt-1">(Drag & Drop or Click to browse)</p>
               </div>
 
             </div>
           </div>
 
-          <div className="xl:col-span-7 bg-white p-6 rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] h-full flex flex-col">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 border-b border-gray-50 pb-4">
+          <div className="xl:col-span-7 bg-app-surface p-4 rounded-lg border border-app-divider shadow-none h-full flex flex-col">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 border-b border-app-divider pb-4">
               <div>
-                <h3 className="font-bold text-gray-900 text-[15px]">Zorocare Corporate Hub Service Permissions</h3>
-                <p className="text-[12px] text-gray-500 font-medium mt-0.5">Enable or disable service permissions for this corporate</p>
+                <h3 className="font-bold text-app-text text-[15px]">Zorocare Corporate Hub Service Permissions</h3>
+                <p className="text-[12px] text-app-muted font-medium mt-0.5">Enable or disable service permissions for this corporate</p>
               </div>
               <div className="flex flex-wrap items-center gap-3 text-[12px] font-semibold">
-                <span className="text-gray-500">Quick Select:</span>
-                <Button type="button" variant="secondary" onClick={() => setAllPermissions(true)} className="!px-3 !py-1.5 !text-[12px] !border-none !shadow-none !bg-[#5301ab]/10 hover:!bg-[#5301ab]/20">All</Button>
-                <Button type="button" variant="neutral" onClick={() => setAllPermissions(false)} className="!px-0 !py-0 !border-none !shadow-none !bg-transparent text-gray-600 hover:text-gray-900">None</Button>
-                <Button type="button" variant="neutral" onClick={() => setPermissions(defaultPermissions)} className="!px-0 !py-0 !border-none !shadow-none !bg-transparent text-[#5301ab] hover:text-[#43008a]">Default</Button>
+                <span className="text-app-muted">Quick Select:</span>
+                <Button type="button" variant="secondary" onClick={() => setAllPermissions(true)} className="!px-3 !py-1.5 !text-[12px] !border-none !shadow-none !bg-app-selected hover:!bg-app-selected">All</Button>
+                <Button type="button" variant="neutral" onClick={() => setAllPermissions(false)} className="!px-0 !py-0 !border-none !shadow-none !bg-transparent text-app-secondary hover:text-app-text">None</Button>
+                <Button type="button" variant="neutral" onClick={() => setPermissions(defaultPermissions)} className="!px-0 !py-0 !border-none !shadow-none !bg-transparent text-app-link hover:text-app-link">Default</Button>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 flex-1">
-              <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-4 flex-1">
+              <div className="space-y-4">
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 font-bold text-gray-900 text-[13px] mb-2"><FiGrid className="w-4 h-4 text-[#5301ab]" /> Dashboard</div>
-                  <div className="flex items-center justify-between pl-1"><span className="text-[12px] text-gray-600 font-medium">Dashboard</span><ToggleSwitch checked={permissions.viewDashboard} onChange={(c) => handleToggle('viewDashboard', c)} theme="purple" /></div>
+                  <div className="flex items-center gap-2 font-bold text-app-text text-[13px] mb-2"><FiGrid className="w-4 h-4 text-app-link" /> Dashboard</div>
+                  <div className="flex items-center justify-between pl-1"><span className="text-[12px] text-app-secondary font-medium">Dashboard</span><ToggleSwitch aria-label="Dashboard" checked={permissions.viewDashboard} onChange={(c) => handleToggle('viewDashboard', c)} theme="purple" /></div>
                 </div>
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 font-bold text-gray-900 text-[13px] mb-2"><FiUsers className="w-4 h-4 text-[#5301ab]" /> User Management</div>
-                  <div className="flex items-center justify-between pl-1"><span className="text-[12px] text-gray-600 font-medium">Upload User</span><ToggleSwitch checked={permissions.uploadUser} onChange={(c) => handleToggle('uploadUser', c)} theme="purple" /></div>
-                  <div className="flex items-center justify-between pl-1"><span className="text-[12px] text-gray-600 font-medium">All Users</span><ToggleSwitch checked={permissions.allUsers} onChange={(c) => handleToggle('allUsers', c)} theme="purple" /></div>
+                  <div className="flex items-center gap-2 font-bold text-app-text text-[13px] mb-2"><FiUsers className="w-4 h-4 text-app-link" /> User Management</div>
+                  <div className="flex items-center justify-between pl-1"><span className="text-[12px] text-app-secondary font-medium">Upload User</span><ToggleSwitch aria-label="Upload User" checked={permissions.uploadUser} onChange={(c) => handleToggle('uploadUser', c)} theme="purple" /></div>
+                  <div className="flex items-center justify-between pl-1"><span className="text-[12px] text-app-secondary font-medium">All Users</span><ToggleSwitch aria-label="All Users" checked={permissions.allUsers} onChange={(c) => handleToggle('allUsers', c)} theme="purple" /></div>
                 </div>
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 font-bold text-gray-900 text-[13px] mb-2"><FiShield className="w-4 h-4 text-[#5301ab]" /> Sponsored Services</div>
-                  <div className="flex items-center justify-between pl-1"><span className="text-[12px] text-gray-600 font-medium">Sponsored Services</span><ToggleSwitch checked={permissions.sponsoredServices} onChange={(c) => handleToggle('sponsoredServices', c)} theme="purple" /></div>
+                  <div className="flex items-center gap-2 font-bold text-app-text text-[13px] mb-2"><FiShield className="w-4 h-4 text-app-link" /> Sponsored Services</div>
+                  <div className="flex items-center justify-between pl-1"><span className="text-[12px] text-app-secondary font-medium">Sponsored Services</span><ToggleSwitch aria-label="Sponsored Services" checked={permissions.sponsoredServices} onChange={(c) => handleToggle('sponsoredServices', c)} theme="purple" /></div>
                 </div>
               </div>
 
-              <div className="space-y-6">
+              <div className="space-y-4">
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 font-bold text-gray-900 text-[13px] mb-2"><FiActivity className="w-4 h-4 text-[#5301ab]" /> Healthcheckups</div>
-                  <div className="flex items-center justify-between pl-1"><span className="text-[12px] text-gray-600 font-medium">Healthcheckups</span><ToggleSwitch checked={permissions.healthcheckups} onChange={(c) => handleToggle('healthcheckups', c)} theme="purple" /></div>
+                  <div className="flex items-center gap-2 font-bold text-app-text text-[13px] mb-2"><FiActivity className="w-4 h-4 text-app-link" /> Healthcheckups</div>
+                  <div className="flex items-center justify-between pl-1"><span className="text-[12px] text-app-secondary font-medium">Healthcheckups</span><ToggleSwitch aria-label="Healthcheckups" checked={permissions.healthcheckups} onChange={(c) => handleToggle('healthcheckups', c)} theme="purple" /></div>
                 </div>
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 font-bold text-gray-900 text-[13px] mb-2"><FiHeart className="w-4 h-4 text-[#5301ab]" /> Wellness Services</div>
-                  <div className="flex items-center justify-between pl-1"><span className="text-[12px] text-gray-600 font-medium">Wellness Services</span><ToggleSwitch checked={permissions.wellnessServices} onChange={(c) => handleToggle('wellnessServices', c)} theme="purple" /></div>
+                  <div className="flex items-center gap-2 font-bold text-app-text text-[13px] mb-2"><FiHeart className="w-4 h-4 text-app-link" /> Wellness Services</div>
+                  <div className="flex items-center justify-between pl-1"><span className="text-[12px] text-app-secondary font-medium">Wellness Services</span><ToggleSwitch aria-label="Wellness Services" checked={permissions.wellnessServices} onChange={(c) => handleToggle('wellnessServices', c)} theme="purple" /></div>
                 </div>
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 font-bold text-gray-900 text-[13px] mb-2"><FiFolder className="w-4 h-4 text-[#5301ab]" /> Care Programs</div>
-                  <div className="flex items-center justify-between pl-1"><span className="text-[12px] text-gray-600 font-medium">Care Programs</span><ToggleSwitch checked={permissions.carePrograms} onChange={(c) => handleToggle('carePrograms', c)} theme="purple" /></div>
+                  <div className="flex items-center gap-2 font-bold text-app-text text-[13px] mb-2"><FiFolder className="w-4 h-4 text-app-link" /> Care Programs</div>
+                  <div className="flex items-center justify-between pl-1"><span className="text-[12px] text-app-secondary font-medium">Care Programs</span><ToggleSwitch aria-label="Care Programs" checked={permissions.carePrograms} onChange={(c) => handleToggle('carePrograms', c)} theme="purple" /></div>
                 </div>
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 font-bold text-gray-900 text-[13px] mb-2"><FiSmile className="w-4 h-4 text-[#5301ab]" /> Dental</div>
-                  <div className="flex items-center justify-between pl-1"><span className="text-[12px] text-gray-600 font-medium">Dental</span><ToggleSwitch checked={permissions.dental} onChange={(c) => handleToggle('dental', c)} theme="purple" /></div>
+                  <div className="flex items-center gap-2 font-bold text-app-text text-[13px] mb-2"><FiSmile className="w-4 h-4 text-app-link" /> Dental</div>
+                  <div className="flex items-center justify-between pl-1"><span className="text-[12px] text-app-secondary font-medium">Dental</span><ToggleSwitch aria-label="Dental" checked={permissions.dental} onChange={(c) => handleToggle('dental', c)} theme="purple" /></div>
                 </div>
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row justify-end gap-3 pt-6 mt-4 border-t border-gray-50">
+            <div className="flex flex-col sm:flex-row justify-end gap-3 pt-6 mt-4 border-t border-app-divider">
               <Button type="button" variant="neutral" onClick={handleCancel} className="w-full sm:w-auto">Cancel</Button>
               <Button type="submit" variant="primary" disabled={saving} className="w-full sm:w-auto" icon={saving ? undefined : <FiCheckCircle className="w-4 h-4" />}>
                 {saving ? 'Saving...' : (viewMode === 'edit' ? 'Save Changes' : 'Onboard & Generate Credentials')}
@@ -725,64 +707,64 @@ const SuperAdminCorporateHubCom: FC = () => {
       )}
 
       {viewMode === 'employees' && (
-        <div className="w-full bg-white p-6 rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] flex flex-col animate-in fade-in slide-in-from-bottom-8 duration-500 min-h-[600px]">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 border-b border-gray-50 pb-5">
+        <div className="w-full bg-app-surface p-4 rounded-lg border border-app-divider shadow-none flex flex-col animate-in fade-in slide-in-from-bottom-8 duration-500 min-h-[600px]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4 border-b border-app-divider pb-5">
             <div>
-              <h3 className="font-bold text-gray-900 text-[18px]">Employee Management</h3>
-              <p className="text-[13px] text-[#5301ab] font-bold mt-1">{editData?.name}</p>
+              <h3 className="font-bold text-app-text text-[18px]">Employee Management</h3>
+              <p className="text-[13px] text-app-link font-bold mt-1">{editData?.name}</p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <Button variant="secondary" className="!border-[#5301ab] text-[#5301ab] hover:!bg-[#5301ab]/5" icon={<FiPlus className="w-3.5 h-3.5" />}>Add Single Employee</Button>
-              <Button variant="neutral" className="text-[#5301ab]" icon={<FiDownload className="w-3.5 h-3.5" />}>Download CSV Template</Button>
+              <Button variant="secondary" className="!border-[#5301ab] text-app-link hover:!bg-app-selected" icon={<FiPlus className="w-3.5 h-3.5" />}>Add Single Employee</Button>
+              <Button variant="neutral" className="text-app-link" icon={<FiDownload className="w-3.5 h-3.5" />}>Download CSV Template</Button>
             </div>
           </div>
 
-          <div className="flex items-center gap-6 border-b border-gray-100 mb-6 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-            <button onClick={() => setEmployeeTab('employees')} className={`flex items-center gap-2 font-bold text-[13px] pb-3 border-b-2 transition-colors whitespace-nowrap ${employeeTab === 'employees' ? 'text-[#5301ab] border-[#5301ab]' : 'text-gray-500 border-transparent hover:text-gray-900'}`}><FiUsers className="w-4 h-4" /> All Employees</button>
-            <button onClick={() => setEmployeeTab('bulk')} className={`flex items-center gap-2 font-bold text-[13px] pb-3 border-b-2 transition-colors whitespace-nowrap ${employeeTab === 'bulk' ? 'text-[#5301ab] border-[#5301ab]' : 'text-gray-500 border-transparent hover:text-gray-900'}`}><FiUploadCloud className="w-4 h-4" /> Bulk Upload</button>
-            <button onClick={() => setEmployeeTab('history')} className={`flex items-center gap-2 font-bold text-[13px] pb-3 border-b-2 transition-colors whitespace-nowrap ${employeeTab === 'history' ? 'text-[#5301ab] border-[#5301ab]' : 'text-gray-500 border-transparent hover:text-gray-900'}`}><FiClock className="w-4 h-4" /> Upload History</button>
+          <div className="flex items-center gap-4 border-b border-app-divider mb-5 overflow-x-auto   [scrollbar-width:thin]">
+            <button onClick={() => setEmployeeTab('employees')} className={`flex items-center gap-2 font-bold text-[13px] pb-3 border-b-2 transition-colors whitespace-nowrap ${employeeTab === 'employees' ? 'text-app-link border-[#5301ab]' : 'text-app-muted border-transparent hover:text-app-text'}`}><FiUsers className="w-4 h-4" /> All Employees</button>
+            <button onClick={() => setEmployeeTab('bulk')} className={`flex items-center gap-2 font-bold text-[13px] pb-3 border-b-2 transition-colors whitespace-nowrap ${employeeTab === 'bulk' ? 'text-app-link border-[#5301ab]' : 'text-app-muted border-transparent hover:text-app-text'}`}><FiUploadCloud className="w-4 h-4" /> Bulk Upload</button>
+            <button onClick={() => setEmployeeTab('history')} className={`flex items-center gap-2 font-bold text-[13px] pb-3 border-b-2 transition-colors whitespace-nowrap ${employeeTab === 'history' ? 'text-app-link border-[#5301ab]' : 'text-app-muted border-transparent hover:text-app-text'}`}><FiClock className="w-4 h-4" /> Upload History</button>
           </div>
 
           {employeeTab === 'employees' && (
             <div className="flex flex-col flex-1 animate-in fade-in duration-300">
               <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-4">
                 <div className="w-full sm:w-[300px]">
-                  <Input iconLeft={<FiSearch className="w-4 h-4 text-gray-400" />} placeholder="Search employee by name, ID or email..." theme="purple" />
+                  <Input iconLeft={<FiSearch className="w-4 h-4 text-app-muted" />} placeholder="Search employee by name, ID or email..." theme="purple" />
                 </div>
                 <div className="flex items-center gap-3 w-full sm:w-auto">
                   <Button variant="neutral" className="shrink-0 flex-1 sm:flex-none" icon={<FiFilter className="w-4 h-4" />}>Filter</Button>
                 </div>
               </div>
 
-              <div className="w-full overflow-x-auto flex-1 scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+              <div role="region" tabIndex={0} aria-label="Scrollable records" className="w-full overflow-x-auto flex-1 scroll-smooth   [scrollbar-width:thin]">
                 <table className="w-full text-left border-collapse min-w-[800px]">
                   <thead>
-                    <tr className="bg-gray-50/50">
-                      <th className="px-5 py-3.5 text-[11px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100">Employee ID</th>
-                      <th className="px-5 py-3.5 text-[11px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100">Name</th>
-                      <th className="px-5 py-3.5 text-[11px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100">Email</th>
-                      <th className="px-5 py-3.5 text-[11px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100">Department</th>
-                      <th className="px-5 py-3.5 text-[11px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100">Designation</th>
-                      <th className="px-5 py-3.5 text-[11px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100">Status</th>
-                      <th className="px-5 py-3.5 text-[11px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100 text-center">Actions</th>
+                    <tr className="bg-app-subtle/50">
+                      <th className="px-4 py-3.5 text-[11px] font-bold text-app-muted uppercase tracking-wider border-b border-app-divider">Employee ID</th>
+                      <th className="px-4 py-3.5 text-[11px] font-bold text-app-muted uppercase tracking-wider border-b border-app-divider">Name</th>
+                      <th className="px-4 py-3.5 text-[11px] font-bold text-app-muted uppercase tracking-wider border-b border-app-divider">Email</th>
+                      <th className="px-4 py-3.5 text-[11px] font-bold text-app-muted uppercase tracking-wider border-b border-app-divider">Department</th>
+                      <th className="px-4 py-3.5 text-[11px] font-bold text-app-muted uppercase tracking-wider border-b border-app-divider">Designation</th>
+                      <th className="px-4 py-3.5 text-[11px] font-bold text-app-muted uppercase tracking-wider border-b border-app-divider">Status</th>
+                      <th className="px-4 py-3.5 text-[11px] font-bold text-app-muted uppercase tracking-wider border-b border-app-divider text-center">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-50">
+                  <tbody className="divide-y divide-app-divider">
                     {employeesData.map((emp, index) => (
-                      <tr key={index} className="hover:bg-gray-50/50 transition-colors">
-                        <td className="px-5 py-3.5 whitespace-nowrap text-[12px] font-bold text-[#5301ab]">{emp.id}</td>
-                        <td className="px-5 py-3.5 whitespace-nowrap text-[13px] font-bold text-gray-900">{emp.name}</td>
-                        <td className="px-5 py-3.5 whitespace-nowrap text-[12px] font-medium text-gray-500">{emp.email}</td>
-                        <td className="px-5 py-3.5 whitespace-nowrap text-[12px] font-medium text-gray-600">{emp.department}</td>
-                        <td className="px-5 py-3.5 whitespace-nowrap text-[12px] font-medium text-gray-600">{emp.designation}</td>
-                        <td className="px-5 py-3.5 whitespace-nowrap">
+                      <tr key={index} className="hover:bg-app-subtle/50 transition-colors">
+                        <td className="px-4 py-3.5 whitespace-nowrap text-[12px] font-bold text-app-link">{emp.id}</td>
+                        <td className="px-4 py-3.5 whitespace-nowrap text-[13px] font-bold text-app-text">{emp.name}</td>
+                        <td className="px-4 py-3.5 whitespace-nowrap text-[12px] font-medium text-app-muted">{emp.email}</td>
+                        <td className="px-4 py-3.5 whitespace-nowrap text-[12px] font-medium text-app-secondary">{emp.department}</td>
+                        <td className="px-4 py-3.5 whitespace-nowrap text-[12px] font-medium text-app-secondary">{emp.designation}</td>
+                        <td className="px-4 py-3.5 whitespace-nowrap">
                           <span className="bg-emerald-50 text-emerald-600 px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wide">{emp.status}</span>
                         </td>
-                        <td className="px-5 py-3.5 whitespace-nowrap">
+                        <td className="px-4 py-3.5 whitespace-nowrap">
                           <div className="flex items-center justify-center gap-2.5">
-                            <Button variant="neutral" className="!p-0 w-7 h-7 text-gray-400 hover:text-[#5301ab] hover:border-[#5301ab]/30" icon={<FiEye className="w-3.5 h-3.5" />}>{null}</Button>
-                            <Button variant="neutral" className="!p-0 w-7 h-7 text-gray-400 hover:text-[#5301ab] hover:border-[#5301ab]/30" icon={<FiEdit2 className="w-3.5 h-3.5" />}>{null}</Button>
-                            <Button variant="danger" className="!p-0 w-7 h-7 !bg-transparent !border-transparent hover:!bg-red-50 text-gray-400 hover:text-red-500" icon={<FiXCircle className="w-4 h-4" />}>{null}</Button>
+                            <Button variant="neutral" className="!p-0 w-7 h-7 text-app-muted hover:text-app-link hover:border-[#5301ab]/30" icon={<FiEye className="w-3.5 h-3.5" />}>{null}</Button>
+                            <Button variant="neutral" className="!p-0 w-7 h-7 text-app-muted hover:text-app-link hover:border-[#5301ab]/30" icon={<FiEdit2 className="w-3.5 h-3.5" />}>{null}</Button>
+                            <Button variant="danger" className="!p-0 w-7 h-7 !bg-transparent !border-transparent hover:!bg-red-50 text-app-muted hover:text-red-500" icon={<FiXCircle className="w-4 h-4" />}>{null}</Button>
                           </div>
                         </td>
                       </tr>
@@ -794,39 +776,39 @@ const SuperAdminCorporateHubCom: FC = () => {
           )}
 
           {employeeTab === 'bulk' && (
-            <div className="flex flex-col items-center justify-center flex-1 py-10 animate-in fade-in duration-300">
-              <div className="w-full max-w-2xl bg-gray-50 border-2 border-dashed border-gray-300 rounded-[2rem] p-10 flex flex-col items-center justify-center text-center hover:bg-purple-50/50 hover:border-[#5301ab]/50 transition-colors cursor-pointer group">
-                <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-sm mb-4 group-hover:scale-110 transition-transform"><FiUploadCloud className="w-8 h-8 text-[#5301ab]" /></div>
-                <h3 className="text-[18px] font-bold text-gray-900 mb-2">Upload Employee Data File</h3>
-                <p className="text-[13px] text-gray-500 font-medium max-w-md mx-auto mb-6">Drag and drop your CSV or Excel file here, or click the button below to browse files from your computer. Ensure you use the standard template.</p>
-                <Button variant="primary" className="!px-6 !py-3">Browse Files</Button>
+            <div className="flex flex-col items-center justify-center flex-1 py-4 animate-in fade-in duration-300">
+              <div className="w-full max-w-2xl bg-app-subtle border-2 border-dashed border-app-border rounded-lg p-4 flex flex-col items-center justify-center text-center hover:bg-purple-50/50 hover:border-[#5301ab]/50 transition-colors cursor-pointer group">
+                <div className="w-16 h-16 bg-app-surface rounded-full flex items-center justify-center shadow-sm mb-4 group-hover:scale-110 transition-transform"><FiUploadCloud className="w-8 h-8 text-app-link" /></div>
+                <h3 className="text-[18px] font-bold text-app-text mb-2">Upload Employee Data File</h3>
+                <p className="text-[13px] text-app-muted font-medium max-w-md mx-auto mb-5">Drag and drop your CSV or Excel file here, or click the button below to browse files from your computer. Ensure you use the standard template.</p>
+                <Button variant="primary" className="!px-4 !py-3">Browse Files</Button>
               </div>
             </div>
           )}
 
           {employeeTab === 'history' && (
             <div className="flex flex-col flex-1 animate-in fade-in duration-300">
-              <div className="w-full overflow-x-auto flex-1 scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+              <div role="region" tabIndex={0} aria-label="Scrollable records" className="w-full overflow-x-auto flex-1 scroll-smooth   [scrollbar-width:thin]">
                 <table className="w-full text-left border-collapse min-w-[800px]">
                   <thead>
-                    <tr className="bg-gray-50/50">
-                      <th className="px-5 py-3.5 text-[11px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100">Upload ID</th>
-                      <th className="px-5 py-3.5 text-[11px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100">Date & Time</th>
-                      <th className="px-5 py-3.5 text-[11px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100">File Name</th>
-                      <th className="px-5 py-3.5 text-[11px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100 text-center">Total Rows</th>
-                      <th className="px-5 py-3.5 text-[11px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100 text-center">Success</th>
-                      <th className="px-5 py-3.5 text-[11px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100 text-center">Failed</th>
+                    <tr className="bg-app-subtle/50">
+                      <th className="px-4 py-3.5 text-[11px] font-bold text-app-muted uppercase tracking-wider border-b border-app-divider">Upload ID</th>
+                      <th className="px-4 py-3.5 text-[11px] font-bold text-app-muted uppercase tracking-wider border-b border-app-divider">Date & Time</th>
+                      <th className="px-4 py-3.5 text-[11px] font-bold text-app-muted uppercase tracking-wider border-b border-app-divider">File Name</th>
+                      <th className="px-4 py-3.5 text-[11px] font-bold text-app-muted uppercase tracking-wider border-b border-app-divider text-center">Total Rows</th>
+                      <th className="px-4 py-3.5 text-[11px] font-bold text-app-muted uppercase tracking-wider border-b border-app-divider text-center">Success</th>
+                      <th className="px-4 py-3.5 text-[11px] font-bold text-app-muted uppercase tracking-wider border-b border-app-divider text-center">Failed</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-50">
+                  <tbody className="divide-y divide-app-divider">
                     {uploadHistoryData.map((history, index) => (
-                      <tr key={index} className="hover:bg-gray-50/50 transition-colors">
-                        <td className="px-5 py-3.5 whitespace-nowrap text-[12px] font-bold text-gray-900">{history.id}</td>
-                        <td className="px-5 py-3.5 whitespace-nowrap"><p className="text-[12px] font-semibold text-gray-900">{history.date}</p></td>
-                        <td className="px-5 py-3.5 whitespace-nowrap text-[12px] font-semibold text-[#5301ab] underline cursor-pointer">{history.file}</td>
-                        <td className="px-5 py-3.5 whitespace-nowrap text-[13px] font-bold text-gray-600 text-center">{history.total}</td>
-                        <td className="px-5 py-3.5 whitespace-nowrap text-[13px] font-bold text-emerald-600 text-center">{history.success}</td>
-                        <td className="px-5 py-3.5 whitespace-nowrap text-center">{history.failed > 0 ? <span className="text-[13px] font-bold text-red-500">{history.failed}</span> : <span className="text-[13px] font-bold text-gray-400">0</span>}</td>
+                      <tr key={index} className="hover:bg-app-subtle/50 transition-colors">
+                        <td className="px-4 py-3.5 whitespace-nowrap text-[12px] font-bold text-app-text">{history.id}</td>
+                        <td className="px-4 py-3.5 whitespace-nowrap"><p className="text-[12px] font-semibold text-app-text">{history.date}</p></td>
+                        <td className="px-4 py-3.5 whitespace-nowrap text-[12px] font-semibold text-app-link underline cursor-pointer">{history.file}</td>
+                        <td className="px-4 py-3.5 whitespace-nowrap text-[13px] font-bold text-app-secondary text-center">{history.total}</td>
+                        <td className="px-4 py-3.5 whitespace-nowrap text-[13px] font-bold text-emerald-600 text-center">{history.success}</td>
+                        <td className="px-4 py-3.5 whitespace-nowrap text-center">{history.failed > 0 ? <span className="text-[13px] font-bold text-red-500">{history.failed}</span> : <span className="text-[13px] font-bold text-app-muted">0</span>}</td>
                       </tr>
                     ))}
                   </tbody>

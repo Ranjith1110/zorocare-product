@@ -1,3 +1,5 @@
+import type { PoolClient } from 'pg';
+import type { Permissions } from '../../types/auth.js';
 import pool from '../../config/db.js';
 
 export interface BrokerPayload {
@@ -11,39 +13,14 @@ export interface BrokerPayload {
     logo_url?: string;
     password?: string;
     status: string;
-    permissions: any;
+    permissions?: Permissions;
 }
-
-export const initInsuranceBrokersDb = async (): Promise<void> => {
-    const query = `
-        CREATE TABLE IF NOT EXISTS insurance_brokers (
-            id SERIAL PRIMARY KEY,
-            name VARCHAR(255) NOT NULL,
-            spoc_name VARCHAR(255),
-            email VARCHAR(255) UNIQUE NOT NULL,
-            contact VARCHAR(50),
-            location VARCHAR(255),
-            pincode VARCHAR(20),
-            irdia_number VARCHAR(100),
-            logo_url TEXT,
-            password VARCHAR(255) NOT NULL,
-            status VARCHAR(50) DEFAULT 'Active',
-            policies_sold INTEGER DEFAULT 0,
-            corporates_count INTEGER DEFAULT 0,
-            total_users INTEGER DEFAULT 0,
-            total_premium VARCHAR(50) DEFAULT '₹0',
-            permissions JSONB DEFAULT '{}'::jsonb,
-            created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-        );
-    `;
-    await pool.query(query);
-};
 
 export const getAllBrokersDb = async () => {
     const query = `
-        SELECT id, name, spoc_name, email, contact, location, pincode, irdia_number, logo_url, 
-               status, policies_sold, corporates_count, total_users, total_premium, permissions, created_at 
-        FROM insurance_brokers 
+        SELECT id, name, spoc_name, email, contact, location, pincode, irdia_number, logo_url,
+               status, policies_sold, corporates_count, total_users, total_premium, permissions, created_at
+        FROM insurance_brokers
         ORDER BY id DESC
     `;
     const result = await pool.query(query);
@@ -51,8 +28,8 @@ export const getAllBrokersDb = async () => {
 };
 
 export const getBrokerByEmailDb = async (email: string, excludeId?: string | number) => {
-    let query = 'SELECT id FROM insurance_brokers WHERE email = $1';
-    const params: any[] = [email];
+    let query = 'SELECT id FROM insurance_brokers WHERE LOWER(email) = $1';
+    const params: (string | number)[] = [email];
 
     if (excludeId) {
         query += ' AND id != $2';
@@ -63,59 +40,59 @@ export const getBrokerByEmailDb = async (email: string, excludeId?: string | num
     return result.rows;
 };
 
-export const createBrokerDb = async (data: BrokerPayload, hashedPassword: string) => {
+export const createBrokerDb = async (client: PoolClient, data: BrokerPayload, hashedPassword: string) => {
     const query = `
-        INSERT INTO insurance_brokers 
-        (name, spoc_name, email, contact, location, pincode, irdia_number, logo_url, password, status, permissions) 
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) 
+        INSERT INTO insurance_brokers
+        (name, spoc_name, email, contact, location, pincode, irdia_number, logo_url, password, status, permissions)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
         RETURNING id, name, email, contact, location, status, created_at
     `;
     const values = [
-        data.name, data.spoc_name, data.email, data.contact, data.location, 
-        data.pincode, data.irdia_number, data.logo_url || '', hashedPassword, 
+        data.name, data.spoc_name, data.email, data.contact, data.location,
+        data.pincode, data.irdia_number, data.logo_url || '', hashedPassword,
         data.status, JSON.stringify(data.permissions || {})
     ];
-    const result = await pool.query(query, values);
+    const result = await client.query<{ id: number }>(query, values);
     return result.rows[0];
 };
 
-export const updateBrokerDb = async (id: string, data: BrokerPayload, hashedPassword?: string) => {
+export const updateBrokerDb = async (client: PoolClient, id: string, data: BrokerPayload, hashedPassword?: string) => {
     let query: string;
-    let values: any[];
+    let values: (string | null)[];
 
     // FIXED: Mapped logo_url correctly in both UPDATE statements
     if (hashedPassword) {
         query = `
-            UPDATE insurance_brokers 
-            SET name=$1, spoc_name=$2, email=$3, contact=$4, location=$5, pincode=$6, 
-                irdia_number=$7, status=$8, permissions=$9, password=$10, logo_url=$11 
+            UPDATE insurance_brokers
+            SET name=$1, spoc_name=$2, email=$3, contact=$4, location=$5, pincode=$6,
+                irdia_number=$7, status=$8, permissions = COALESCE(permissions, '{}'::jsonb) || COALESCE($9, '{}'::jsonb), password=$10, logo_url = COALESCE($11, logo_url)
             WHERE id=$12 RETURNING id, name, email
         `;
         values = [
-            data.name, data.spoc_name, data.email, data.contact, data.location, 
-            data.pincode, data.irdia_number, data.status, JSON.stringify(data.permissions || {}), 
-            hashedPassword, data.logo_url || '', id
+            data.name, data.spoc_name, data.email, data.contact, data.location,
+            data.pincode, data.irdia_number, data.status, data.permissions ? JSON.stringify(data.permissions) : null,
+            hashedPassword, data.logo_url ?? null, id
         ];
     } else {
         query = `
-            UPDATE insurance_brokers 
-            SET name=$1, spoc_name=$2, email=$3, contact=$4, location=$5, pincode=$6, 
-                irdia_number=$7, status=$8, permissions=$9, logo_url=$10 
+            UPDATE insurance_brokers
+            SET name=$1, spoc_name=$2, email=$3, contact=$4, location=$5, pincode=$6,
+                irdia_number=$7, status=$8, permissions = COALESCE(permissions, '{}'::jsonb) || COALESCE($9, '{}'::jsonb), logo_url = COALESCE($10, logo_url)
             WHERE id=$11 RETURNING id, name, email
         `;
         values = [
-            data.name, data.spoc_name, data.email, data.contact, data.location, 
-            data.pincode, data.irdia_number, data.status, JSON.stringify(data.permissions || {}), 
-            data.logo_url || '', id
+            data.name, data.spoc_name, data.email, data.contact, data.location,
+            data.pincode, data.irdia_number, data.status, data.permissions ? JSON.stringify(data.permissions) : null,
+            data.logo_url ?? null, id
         ];
     }
 
-    const result = await pool.query(query, values);
+    const result = await client.query<{ id: number }>(query, values);
     return result.rows[0];
 };
 
-export const deleteBrokerDb = async (id: string) => {
+export const deleteBrokerDb = async (client: PoolClient, id: string) => {
     const query = 'DELETE FROM insurance_brokers WHERE id = $1 RETURNING id, name, email';
-    const result = await pool.query(query, [id]);
+    const result = await client.query<{ id: number }>(query, [id]);
     return result.rows[0];
 };

@@ -6,6 +6,7 @@ interface ToggleSwitchProps {
     onChange?: (checked: boolean) => void;
     theme?: 'purple' | 'orange' | 'emerald' | 'blue' | 'red' | 'teal' | 'pink';
     disabled?: boolean;
+    'aria-label'?: string;
 }
 
 const ToggleSwitch: FC<ToggleSwitchProps> = ({
@@ -13,10 +14,11 @@ const ToggleSwitch: FC<ToggleSwitchProps> = ({
     checked,
     onChange,
     theme = 'purple',
-    disabled = false
+    disabled = false,
+    'aria-label': label
 }) => {
     const getThemeColor = () => {
-        if (disabled) return 'peer-checked:bg-gray-400';
+        if (disabled) return 'peer-checked:bg-app-muted';
 
         switch (theme) {
             case 'orange': return 'peer-checked:bg-orange-500';
@@ -31,16 +33,18 @@ const ToggleSwitch: FC<ToggleSwitchProps> = ({
     };
 
     return (
-        <label className={`relative inline-flex items-center ${disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
+        <label className={`control-toggle relative inline-flex items-center ${disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
             <input
                 type="checkbox"
+                role="switch"
+                aria-label={label}
                 className="sr-only peer"
                 checked={checked}
                 defaultChecked={defaultChecked}
                 disabled={disabled}
                 onChange={(e) => onChange && onChange(e.target.checked)}
             />
-            <div className={`w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all ${getThemeColor()}`}></div>
+            <div className={`w-9 h-5 bg-app-border peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-app-border after:border after:rounded-full after:h-4 after:w-4 after:transition-all ${getThemeColor()}`}></div>
         </label>
     );
 };

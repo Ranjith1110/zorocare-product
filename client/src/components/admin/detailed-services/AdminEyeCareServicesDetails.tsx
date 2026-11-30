@@ -105,15 +105,15 @@ const AdminEyeCareServicesDetails: FC<Props> = ({ service }) => {
         ));
     };
 
-    const RenderOverview: FC = () => (
-        <div className="p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-50/30 animate-in fade-in duration-300">
-            <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col min-h-[250px]">
+    const renderOverview = () => (
+        <div className="p-4 md:p-4 grid grid-cols-1 md:grid-cols-2 gap-4 bg-app-subtle/30 animate-in fade-in duration-300">
+            <div className="bg-app-surface p-4 rounded-lg border border-app-divider shadow-sm flex flex-col min-h-[250px]">
                 <div className="flex items-center justify-between mb-4">
-                    <h4 className="text-[13px] font-bold text-gray-900">Appointments Trend</h4>
-                    <span className="text-[11px] font-semibold text-gray-500 flex items-center gap-1 bg-gray-50 px-2 py-1 rounded">Last 6 Months <BiChevronDown /></span>
+                    <h4 className="text-[13px] font-bold text-app-text">Appointments Trend</h4>
+                    <span className="text-[11px] font-semibold text-app-muted flex items-center gap-1 bg-app-subtle px-2 py-1 rounded">Last 6 Months <BiChevronDown /></span>
                 </div>
                 <div className="flex-1 relative w-full mt-2">
-                    <div className="absolute left-0 top-0 bottom-6 flex flex-col justify-between text-[9px] text-gray-400 font-semibold">
+                    <div className="absolute left-0 top-0 bottom-6 flex flex-col justify-between text-[9px] text-app-muted font-semibold">
                         <span>400</span><span>200</span><span>0</span>
                     </div>
                     <div className="absolute left-6 right-0 top-0 bottom-6">
@@ -130,10 +130,10 @@ const AdminEyeCareServicesDetails: FC<Props> = ({ service }) => {
                     </div>
                 </div>
             </div>
-            <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col">
+            <div className="bg-app-surface p-4 rounded-lg border border-app-divider shadow-sm flex flex-col">
                 <div className="flex items-center justify-between mb-4">
-                    <h4 className="text-[13px] font-bold text-gray-900">Top Requested Services</h4>
-                    <span className="text-[11px] font-semibold text-gray-500 flex items-center gap-1 bg-gray-50 px-2 py-1 rounded">This Month <BiChevronDown /></span>
+                    <h4 className="text-[13px] font-bold text-app-text">Top Requested Services</h4>
+                    <span className="text-[11px] font-semibold text-app-muted flex items-center gap-1 bg-app-subtle px-2 py-1 rounded">This Month <BiChevronDown /></span>
                 </div>
                 <div className="flex-1 space-y-4 mt-2">
                     {[
@@ -143,11 +143,11 @@ const AdminEyeCareServicesDetails: FC<Props> = ({ service }) => {
                         { name: 'Glaucoma Test', val: 30, count: '195' }
                     ].map((serv, i) => (
                         <div key={i} className="flex items-center gap-3">
-                            <span className="text-[11px] font-bold text-gray-700 w-44 truncate">{serv.name}</span>
-                            <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
+                            <span className="text-[11px] font-bold text-app-secondary w-44 truncate">{serv.name}</span>
+                            <div className="flex-1 h-2 bg-app-subtle rounded-full overflow-hidden">
                                 <div className="h-full bg-purple-600 rounded-full" style={{ width: `${serv.val}%` }}></div>
                             </div>
-                            <span className="text-[10px] font-bold text-gray-900 w-12 text-right">{serv.count}</span>
+                            <span className="text-[10px] font-bold text-app-text w-12 text-right">{serv.count}</span>
                         </div>
                     ))}
                 </div>
@@ -155,23 +155,23 @@ const AdminEyeCareServicesDetails: FC<Props> = ({ service }) => {
         </div>
     );
 
-    const RenderPartners: FC = () => {
+    const renderPartners = () => {
         if (isAddingPartner) {
             return (
-                <div className="p-6 md:p-8 animate-in fade-in duration-300 max-w-4xl mx-auto">
-                    <div className="flex items-center gap-3 border-b border-gray-100 pb-5 mb-6">
+                <div className="p-4 md:p-4 animate-in fade-in duration-300 max-w-4xl mx-auto">
+                    <div className="flex items-center gap-3 border-b border-app-divider pb-5 mb-5">
                         <Button variant="neutral" className="!p-2" onClick={() => setIsAddingPartner(false)} icon={<FiArrowLeft className="w-4 h-4" />}>
                             {null}
                         </Button>
                         <div>
-                            <h3 className="font-bold text-gray-900 text-[18px]">Onboard Eye Clinic Partner</h3>
-                            <p className="text-[12px] text-gray-500 font-medium mt-0.5">Add a new clinic, list provided services, and configure pricing margins</p>
+                            <h3 className="font-bold text-app-text text-[18px]">Onboard Eye Clinic Partner</h3>
+                            <p className="text-[12px] text-app-muted font-medium mt-0.5">Add a new clinic, list provided services, and configure pricing margins</p>
                         </div>
                     </div>
 
-                    <form onSubmit={handleCreatePartner} className="space-y-6">
-                        <div className="bg-white border border-gray-200 rounded-2xl p-6 space-y-5 shadow-sm">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <form onSubmit={handleCreatePartner} className="space-y-4">
+                        <div className="bg-app-surface border border-app-border rounded-lg p-4 space-y-4 shadow-sm">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="md:col-span-2">
                                     <Input 
                                         label="Clinic Name" 
@@ -182,8 +182,8 @@ const AdminEyeCareServicesDetails: FC<Props> = ({ service }) => {
                                     />
                                 </div>
                                 <div className="space-y-1.5 md:col-span-2">
-                                    <label className="text-[12px] font-bold text-gray-700">Services Provided (Comma separated) <span className="text-red-500">*</span></label>
-                                    <textarea required name="services" rows={2} placeholder="e.g., Cataract, Lasik, Glaucoma, General Checkup..." className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-[13px] rounded-xl px-4 py-2.5 focus:bg-white focus:ring-2 focus:ring-purple-600/20 focus:border-purple-600 outline-none transition-all placeholder-gray-400 resize-none" />
+                                    <label className="text-[12px] font-bold text-app-secondary">Services Provided (Comma separated) <span className="text-red-500">*</span></label>
+                                    <textarea required name="services" rows={2} placeholder="e.g., Cataract, Lasik, Glaucoma, General Checkup..." className="w-full bg-app-subtle border border-app-border text-app-text text-[13px] rounded-xl px-4 py-2.5 focus:bg-app-surface focus:ring-2 focus:ring-purple-600/20 focus:border-purple-600 outline-none transition-all placeholder-app-muted resize-none" />
                                 </div>
                                 <Input 
                                     label="Vendor Price (Average ₹)" 
@@ -213,12 +213,12 @@ const AdminEyeCareServicesDetails: FC<Props> = ({ service }) => {
                             </div>
                         </div>
 
-                        <div className="bg-gray-50 border-2 border-dashed border-gray-300 rounded-2xl p-8 flex flex-col items-center justify-center text-center hover:bg-purple-50/50 hover:border-purple-500/50 transition-colors cursor-pointer group">
-                            <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center shadow-sm mb-3 group-hover:scale-110 transition-transform">
+                        <div className="bg-app-subtle border-2 border-dashed border-app-border rounded-lg p-4 flex flex-col items-center justify-center text-center hover:bg-purple-50/50 hover:border-purple-500/50 transition-colors cursor-pointer group">
+                            <div className="w-14 h-14 bg-app-surface rounded-full flex items-center justify-center shadow-sm mb-3 group-hover:scale-110 transition-transform">
                                 <FiUploadCloud className="w-6 h-6 text-purple-600" />
                             </div>
-                            <h3 className="text-[15px] font-bold text-gray-900 mb-1">Upload Clinic Image</h3>
-                            <p className="text-[12px] text-gray-500 font-medium mb-4">High resolution image (16:9 ratio recommended)</p>
+                            <h3 className="text-[15px] font-bold text-app-text mb-1">Upload Clinic Image</h3>
+                            <p className="text-[12px] text-app-muted font-medium mb-4">High resolution image (16:9 ratio recommended)</p>
                             <Button variant="secondary" className="!text-purple-600 !border-purple-200 hover:!bg-purple-50 pointer-events-none">Browse Files</Button>
                         </div>
 
@@ -238,11 +238,11 @@ const AdminEyeCareServicesDetails: FC<Props> = ({ service }) => {
         }
 
         return (
-            <div className="p-6 animate-in fade-in duration-300">
-                <div className="flex flex-col sm:flex-row justify-between gap-4 mb-6">
+            <div className="p-4 animate-in fade-in duration-300">
+                <div className="flex flex-col sm:flex-row justify-between gap-4 mb-5">
                     <div className="w-full sm:w-80">
                         <Input 
-                            iconLeft={<FiSearch className="w-4 h-4 text-gray-400" />} 
+                            iconLeft={<FiSearch className="w-4 h-4 text-app-muted" />}
                             placeholder="Search clinics..." 
                             theme="purple" 
                         />
@@ -256,38 +256,38 @@ const AdminEyeCareServicesDetails: FC<Props> = ({ service }) => {
                         Add Eye Clinic
                     </Button>
                 </div>
-                <div className="w-full overflow-x-auto border border-gray-100 rounded-2xl scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                <div role="region" tabIndex={0} aria-label="Scrollable records" className="w-full overflow-x-auto border border-app-divider rounded-lg scroll-smooth   [scrollbar-width:thin]">
                     <table className="w-full text-left border-collapse min-w-[950px]">
                         <thead>
-                            <tr className="bg-gray-50/50 border-b border-gray-100">
-                                <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider">Clinic Details</th>
-                                <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider">Location</th>
-                                <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider">Services Provided</th>
-                                <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider">Pricing Margin</th>
-                                <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider text-center">Status</th>
-                                <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider text-center">Actions</th>
+                            <tr className="bg-app-subtle/50 border-b border-app-divider">
+                                <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase tracking-wider">Clinic Details</th>
+                                <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase tracking-wider">Location</th>
+                                <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase tracking-wider">Services Provided</th>
+                                <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase tracking-wider">Pricing Margin</th>
+                                <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase tracking-wider text-center">Status</th>
+                                <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase tracking-wider text-center">Actions</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-50">
+                        <tbody className="divide-y divide-app-divider">
                             {partnersList.map((p, i) => (
-                                <tr key={i} className="hover:bg-gray-50/50 transition-colors">
-                                    <td className="px-5 py-4">
+                                <tr key={i} className="hover:bg-app-subtle/50 transition-colors">
+                                    <td className="px-4 py-4">
                                         <div className="flex items-center gap-3">
-                                            <img src={p.img} alt={p.name} className="w-10 h-10 rounded-lg object-cover border border-gray-200" />
-                                            <span className="text-[13px] font-bold text-gray-900">{p.name}</span>
+                                            <img src={p.img} alt={p.name} className="w-10 h-10 rounded-lg object-cover border border-app-border" />
+                                            <span className="text-[13px] font-bold text-app-text">{p.name}</span>
                                         </div>
                                     </td>
-                                    <td className="px-5 py-4 text-[12px] font-medium text-gray-600 flex items-center gap-1.5 mt-2.5"><FiMapPin className="text-gray-400 shrink-0"/> {p.location}</td>
-                                    <td className="px-5 py-4 text-[12px] font-medium text-gray-600 max-w-xs truncate" title={p.services}>{p.services}</td>
-                                    <td className="px-5 py-4">
-                                        <div className="text-[11px] text-gray-500">Vendor: <span className="font-bold text-gray-800">{p.vendorPrice}</span></div>
-                                        <div className="text-[11px] text-gray-500">Sale: <span className="font-bold text-purple-600">{p.salePrice}</span></div>
+                                    <td className="px-4 py-4 text-[12px] font-medium text-app-secondary flex items-center gap-1.5 mt-2.5"><FiMapPin className="text-app-muted shrink-0"/> {p.location}</td>
+                                    <td className="px-4 py-4 text-[12px] font-medium text-app-secondary max-w-xs truncate" title={p.services}>{p.services}</td>
+                                    <td className="px-4 py-4">
+                                        <div className="text-[11px] text-app-muted">Vendor: <span className="font-bold text-app-text">{p.vendorPrice}</span></div>
+                                        <div className="text-[11px] text-app-muted">Sale: <span className="font-bold text-purple-600">{p.salePrice}</span></div>
                                     </td>
-                                    <td className="px-5 py-4 text-center">
+                                    <td className="px-4 py-4 text-center">
                                         <ToggleSwitch defaultChecked={p.active} theme="purple" />
                                     </td>
-                                    <td className="px-5 py-4 text-center">
-                                        <Button variant="neutral" className="!p-1.5 text-gray-400 hover:text-purple-600 inline-flex" icon={<FiEdit2 className="w-4 h-4" />}>{null}</Button>
+                                    <td className="px-4 py-4 text-center">
+                                        <Button variant="neutral" className="!p-1.5 text-app-muted hover:text-purple-600 inline-flex" icon={<FiEdit2 className="w-4 h-4" />}>{null}</Button>
                                     </td>
                                 </tr>
                             ))}
@@ -298,45 +298,45 @@ const AdminEyeCareServicesDetails: FC<Props> = ({ service }) => {
         );
     };
 
-    const RenderRequests: FC = () => (
-        <div className="p-6 animate-in fade-in duration-300">
-            <div className="flex justify-between items-center mb-5">
+    const renderRequests = () => (
+        <div className="p-4 animate-in fade-in duration-300">
+            <div className="flex justify-between items-center mb-4">
                 <div className="w-full sm:w-[300px]">
                     <Input 
-                        iconLeft={<FiSearch className="w-4 h-4 text-gray-400" />} 
+                        iconLeft={<FiSearch className="w-4 h-4 text-app-muted" />}
                         placeholder="Search requests..." 
                         theme="purple" 
                     />
                 </div>
                 <Button variant="neutral" icon={<FiFilter />}>Filter Live</Button>
             </div>
-            <div className="w-full overflow-x-auto border border-gray-100 rounded-2xl scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+            <div role="region" tabIndex={0} aria-label="Scrollable records" className="w-full overflow-x-auto border border-app-divider rounded-lg scroll-smooth   [scrollbar-width:thin]">
                 <table className="w-full text-left border-collapse min-w-[900px]">
                     <thead>
-                        <tr className="bg-gray-50/50 border-b border-gray-100">
-                            <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase">Req ID</th>
-                            <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase">Patient Name</th>
-                            <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase">Selected Clinic</th>
-                            <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase">Treatment Type</th>
-                            <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase">Requested Slot</th>
-                            <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase">Status</th>
-                            <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase text-center">Action</th>
+                        <tr className="bg-app-subtle/50 border-b border-app-divider">
+                            <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase">Req ID</th>
+                            <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase">Patient Name</th>
+                            <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase">Selected Clinic</th>
+                            <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase">Treatment Type</th>
+                            <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase">Requested Slot</th>
+                            <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase">Status</th>
+                            <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase text-center">Action</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-50">
+                    <tbody className="divide-y divide-app-divider">
                         {requestsList.map((req, i) => (
-                            <tr key={i} className="hover:bg-gray-50/50 transition-colors">
-                                <td className="px-5 py-4 text-[12px] font-bold text-purple-600">{req.id}</td>
-                                <td className="px-5 py-4 text-[13px] font-bold text-gray-900">{req.patient}</td>
-                                <td className="px-5 py-4 text-[12px] font-medium text-gray-700 flex items-center gap-1.5 mt-0.5"><FiMapPin className="text-gray-400 shrink-0"/> {req.clinic}</td>
-                                <td className="px-5 py-4 text-[12px] font-bold text-gray-800">{req.type}</td>
-                                <td className="px-5 py-4 text-[12px] font-medium text-gray-600">{req.slot}</td>
-                                <td className="px-5 py-4">
+                            <tr key={i} className="hover:bg-app-subtle/50 transition-colors">
+                                <td className="px-4 py-4 text-[12px] font-bold text-purple-600">{req.id}</td>
+                                <td className="px-4 py-4 text-[13px] font-bold text-app-text">{req.patient}</td>
+                                <td className="px-4 py-4 text-[12px] font-medium text-app-secondary flex items-center gap-1.5 mt-0.5"><FiMapPin className="text-app-muted shrink-0"/> {req.clinic}</td>
+                                <td className="px-4 py-4 text-[12px] font-bold text-app-text">{req.type}</td>
+                                <td className="px-4 py-4 text-[12px] font-medium text-app-secondary">{req.slot}</td>
+                                <td className="px-4 py-4">
                                     <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wide ${req.status === 'Approved' ? 'bg-emerald-50 text-emerald-600' : 'bg-orange-50 text-orange-600'}`}>
                                         {req.status}
                                     </span>
                                 </td>
-                                <td className="px-5 py-4 text-center">
+                                <td className="px-4 py-4 text-center">
                                     {req.status === 'Pending' ? (
                                         <Button 
                                             variant="primary" 
@@ -365,43 +365,43 @@ const AdminEyeCareServicesDetails: FC<Props> = ({ service }) => {
         { id: 'CHK-EYE-883', date: '05 May 2024', patient: 'Amit Patel', clinic: 'Centre for Sight', treatment: 'Cataract Screening', userType: 'Individual' },
     ];
 
-    const RenderHistory: FC = () => (
-        <div className="p-6 animate-in fade-in duration-300">
-            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-5 border-b border-gray-50 pb-5">
-                <h3 className="font-bold text-gray-900 text-[15px]">Completed Eye Checkups</h3>
+    const renderHistory = () => (
+        <div className="p-4 animate-in fade-in duration-300">
+            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-4 border-b border-app-divider pb-5">
+                <h3 className="font-bold text-app-text text-[15px]">Completed Eye Checkups</h3>
                 <div className="flex flex-wrap items-center gap-3">
-                    <div className="flex items-center gap-2 border border-gray-200 rounded-xl px-3 py-1.5 bg-white shadow-sm">
-                        <FiCalendar className="w-3.5 h-3.5 text-gray-400" />
-                        <span className="text-[11px] font-semibold text-gray-600">From: 01 May 2024</span>
-                        <span className="text-gray-300 mx-1">|</span>
-                        <span className="text-[11px] font-semibold text-gray-600">To: 31 May 2024</span>
+                    <div className="flex items-center gap-2 border border-app-border rounded-xl px-3 py-1.5 bg-app-surface shadow-sm">
+                        <FiCalendar className="w-3.5 h-3.5 text-app-muted" />
+                        <span className="text-[11px] font-semibold text-app-secondary">From: 01 May 2024</span>
+                        <span className="text-app-muted mx-1">|</span>
+                        <span className="text-[11px] font-semibold text-app-secondary">To: 31 May 2024</span>
                     </div>
                     <Button variant="neutral" icon={<FiFilter />}>Filter</Button>
                     <Button variant="neutral" icon={<FiDownload />}>Export</Button>
                 </div>
             </div>
-            <div className="w-full overflow-x-auto border border-gray-100 rounded-2xl scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+            <div role="region" tabIndex={0} aria-label="Scrollable records" className="w-full overflow-x-auto border border-app-divider rounded-lg scroll-smooth   [scrollbar-width:thin]">
                 <table className="w-full text-left border-collapse min-w-[900px]">
                     <thead>
-                        <tr className="bg-gray-50/50 border-b border-gray-100">
-                            <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider">Checkup ID</th>
-                            <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider">Date</th>
-                            <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider">Patient Name</th>
-                            <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider">Clinic Partner</th>
-                            <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider">Treatment</th>
-                            <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider text-center">User Type</th>
+                        <tr className="bg-app-subtle/50 border-b border-app-divider">
+                            <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase tracking-wider">Checkup ID</th>
+                            <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase tracking-wider">Date</th>
+                            <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase tracking-wider">Patient Name</th>
+                            <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase tracking-wider">Clinic Partner</th>
+                            <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase tracking-wider">Treatment</th>
+                            <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase tracking-wider text-center">User Type</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-50">
+                    <tbody className="divide-y divide-app-divider">
                         {mockHistory.map((h, i) => (
-                            <tr key={i} className="hover:bg-gray-50/50 transition-colors">
-                                <td className="px-5 py-4 text-[12px] font-bold text-gray-700">{h.id}</td>
-                                <td className="px-5 py-4 text-[12px] font-medium text-gray-500">{h.date}</td>
-                                <td className="px-5 py-4 text-[13px] font-bold text-gray-900">{h.patient}</td>
-                                <td className="px-5 py-4 text-[12px] font-medium text-gray-600 flex items-center gap-1.5 mt-0.5"><FiMapPin className="text-gray-400 shrink-0"/> {h.clinic}</td>
-                                <td className="px-5 py-4 text-[12px] font-bold text-gray-800">{h.treatment}</td>
-                                <td className="px-5 py-4 text-[12px] text-center">
-                                    <span className={`px-2.5 py-1 rounded text-[10px] font-bold tracking-wide ${h.userType === 'Corporate' ? 'bg-indigo-50 text-indigo-600' : h.userType === 'Insurance' ? 'bg-orange-50 text-orange-600' : 'bg-gray-100 text-gray-600'}`}>
+                            <tr key={i} className="hover:bg-app-subtle/50 transition-colors">
+                                <td className="px-4 py-4 text-[12px] font-bold text-app-secondary">{h.id}</td>
+                                <td className="px-4 py-4 text-[12px] font-medium text-app-muted">{h.date}</td>
+                                <td className="px-4 py-4 text-[13px] font-bold text-app-text">{h.patient}</td>
+                                <td className="px-4 py-4 text-[12px] font-medium text-app-secondary flex items-center gap-1.5 mt-0.5"><FiMapPin className="text-app-muted shrink-0"/> {h.clinic}</td>
+                                <td className="px-4 py-4 text-[12px] font-bold text-app-text">{h.treatment}</td>
+                                <td className="px-4 py-4 text-[12px] text-center">
+                                    <span className={`px-2.5 py-1 rounded text-[10px] font-bold tracking-wide ${h.userType === 'Corporate' ? 'bg-indigo-50 text-indigo-600' : h.userType === 'Insurance' ? 'bg-orange-50 text-orange-600' : 'bg-app-subtle text-app-secondary'}`}>
                                         {h.userType}
                                     </span>
                                 </td>
@@ -413,26 +413,26 @@ const AdminEyeCareServicesDetails: FC<Props> = ({ service }) => {
         </div>
     );
 
-    const RenderSettings: FC = () => (
-        <div className="p-6 md:p-8 animate-in fade-in duration-300 space-y-8 max-w-4xl">
+    const renderSettings = () => (
+        <div className="p-4 md:p-4 animate-in fade-in duration-300 space-y-4 max-w-4xl">
             <div>
-                <h3 className="text-[16px] font-bold text-gray-900 border-b border-gray-100 pb-3 mb-5">Operational Settings</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="flex items-center justify-between bg-gray-50 p-4 rounded-xl border border-gray-200">
-                        <div><span className="text-[13px] text-gray-800 font-bold block">Auto-Approve Corporate Requests</span><span className="text-[11px] text-gray-500">Skip manual approval for corporats</span></div>
-                        <ToggleSwitch theme="purple" defaultChecked />
+                <h3 className="text-[16px] font-bold text-app-text border-b border-app-divider pb-3 mb-4">Operational Settings</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="flex items-center justify-between bg-app-subtle p-4 rounded-xl border border-app-border">
+                        <div><span className="text-[13px] text-app-text font-bold block">Auto-Approve Corporate Requests</span><span className="text-[11px] text-app-muted">Skip manual approval for corporats</span></div>
+                        <ToggleSwitch aria-label="Auto-Approve Corporate Requests Skip manual approval for corporats" theme="purple" defaultChecked />
                     </div>
-                    <div className="flex items-center justify-between bg-gray-50 p-4 rounded-xl border border-gray-200">
-                        <div><span className="text-[13px] text-gray-800 font-bold block">Require Advance Payment</span><span className="text-[11px] text-gray-500">For individual user types</span></div>
-                        <ToggleSwitch theme="purple" defaultChecked />
+                    <div className="flex items-center justify-between bg-app-subtle p-4 rounded-xl border border-app-border">
+                        <div><span className="text-[13px] text-app-text font-bold block">Require Advance Payment</span><span className="text-[11px] text-app-muted">For individual user types</span></div>
+                        <ToggleSwitch aria-label="Require Advance Payment For individual user types" theme="purple" defaultChecked />
                     </div>
-                    <div className="flex items-center justify-between bg-gray-50 p-4 rounded-xl border border-gray-200">
-                        <div><span className="text-[13px] text-gray-800 font-bold block">Send Reminder SMS/WhatsApp</span><span className="text-[11px] text-gray-500">24 hours before appointment</span></div>
-                        <ToggleSwitch theme="purple" defaultChecked />
+                    <div className="flex items-center justify-between bg-app-subtle p-4 rounded-xl border border-app-border">
+                        <div><span className="text-[13px] text-app-text font-bold block">Send Reminder SMS/WhatsApp</span><span className="text-[11px] text-app-muted">24 hours before appointment</span></div>
+                        <ToggleSwitch aria-label="Send Reminder SMS/WhatsApp 24 hours before appointment" theme="purple" defaultChecked />
                     </div>
-                    <div className="flex items-center justify-between bg-gray-50 p-4 rounded-xl border border-gray-200">
-                        <div><span className="text-[13px] text-gray-800 font-bold block">Post-Consultation Follow-up</span><span className="text-[11px] text-gray-500">Send feedback link to user</span></div>
-                        <ToggleSwitch theme="purple" defaultChecked />
+                    <div className="flex items-center justify-between bg-app-subtle p-4 rounded-xl border border-app-border">
+                        <div><span className="text-[13px] text-app-text font-bold block">Post-Consultation Follow-up</span><span className="text-[11px] text-app-muted">Send feedback link to user</span></div>
+                        <ToggleSwitch aria-label="Post-Consultation Follow-up Send feedback link to user" theme="purple" defaultChecked />
                     </div>
                 </div>
             </div>
@@ -443,18 +443,19 @@ const AdminEyeCareServicesDetails: FC<Props> = ({ service }) => {
     );
 
     return (
-        <div className="bg-white rounded-[2rem] border border-gray-100 shadow-[0_4px_30px_-10px_rgba(0,0,0,0.05)] overflow-hidden animate-in fade-in slide-in-from-bottom-8 duration-500">
-            <div className="p-6 md:p-8 border-b border-gray-100 flex flex-col lg:flex-row lg:items-start justify-between gap-6">
-                <div className="flex gap-5">
-                    <div className={`w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 shadow-sm border border-purple-100 bg-purple-50 text-purple-600`}>
+        <div className="bg-app-surface rounded-lg border border-app-divider shadow-none overflow-hidden animate-in fade-in slide-in-from-bottom-8 duration-500">
+            <div className="p-4 md:p-4 border-b border-app-divider flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+                <div className="flex gap-4">
+                    <div className={`w-16 h-16 rounded-lg flex items-center justify-center shrink-0 shadow-sm border border-purple-100 bg-purple-50 text-purple-600`}>
                         <FiEye className="w-8 h-8" />
                     </div>
                     <div>
                         <div className="flex items-center gap-3 mb-1">
-                            <h2 className="font-heading text-[22px] font-bold text-gray-900">{service.name}</h2>
+                            <h2 className="font-heading text-[22px] font-bold text-app-text">{service.name}</h2>
+            <p className="dashboard-sample">Sample data</p>
                             <span className="bg-emerald-50 text-emerald-600 px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wide">Active</span>
                         </div>
-                        <p className="text-[13px] text-gray-500 font-medium">{service.desc}</p>
+                        <p className="text-[13px] text-app-muted font-medium">{service.desc}</p>
                     </div>
                 </div>
                 <div className="flex items-center gap-3">
@@ -463,25 +464,25 @@ const AdminEyeCareServicesDetails: FC<Props> = ({ service }) => {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-gray-100 border-b border-gray-100">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-gray-100 border-b border-app-divider">
                 {detailKpis.map((kpi, idx) => (
-                    <div key={idx} className="p-6 flex items-start gap-4 hover:bg-gray-50/50 transition-colors">
+                    <div key={idx} className="p-4 flex items-start gap-4 hover:bg-app-subtle/50 transition-colors">
                         <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>
                             {React.cloneElement(kpi.icon as React.ReactElement<{ className?: string }>, { className: "w-5 h-5" })}
                         </div>
                         <div>
-                            <p className="text-[11px] font-bold text-gray-500 mb-0.5">{kpi.title}</p>
-                            <h3 className="font-heading text-[22px] font-bold text-gray-900 leading-none">{kpi.value}</h3>
+                            <p className="text-[11px] font-bold text-app-muted mb-0.5">{kpi.title}</p>
+                            <h3 className="font-heading text-[22px] font-bold text-app-text leading-none">{kpi.value}</h3>
                             <p className="text-[11px] font-bold text-emerald-500 flex items-center mt-1">
-                                <FiArrowUpRight className="w-3 h-3 mr-0.5" /> {kpi.trend} <span className="text-gray-400 font-medium ml-1">vs last month</span>
+                                <FiArrowUpRight className="w-3 h-3 mr-0.5" /> {kpi.trend} <span className="text-app-muted font-medium ml-1">vs last month</span>
                             </p>
                         </div>
                     </div>
                 ))}
             </div>
 
-            <div className="px-6 md:px-8 border-b border-gray-100 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-                <div className="flex gap-8">
+            <div className="px-4 md:px-4 border-b border-app-divider overflow-x-auto   [scrollbar-width:thin]">
+                <div className="flex gap-4">
                     {tabs.map((tab) => (
                         <button 
                             key={tab} 
@@ -489,7 +490,7 @@ const AdminEyeCareServicesDetails: FC<Props> = ({ service }) => {
                                 setActiveTab(tab);
                                 setIsAddingPartner(false);
                             }}
-                            className={`py-4 text-[13px] font-bold whitespace-nowrap transition-colors border-b-2 ${activeTab === tab ? 'border-purple-600 text-purple-600' : 'border-transparent text-gray-500 hover:text-gray-800'}`}
+                            className={`py-4 text-[13px] font-bold whitespace-nowrap transition-colors border-b-2 ${activeTab === tab ? 'border-purple-600 text-purple-600' : 'border-transparent text-app-muted hover:text-app-text'}`}
                         >
                             {tab}
                         </button>
@@ -498,11 +499,11 @@ const AdminEyeCareServicesDetails: FC<Props> = ({ service }) => {
             </div>
 
             <div>
-                {activeTab === 'Overview' && <RenderOverview />}
-                {activeTab === 'Eye Clinic Partner' && <RenderPartners />}
-                {activeTab === 'Eye Request' && <RenderRequests />}
-                {activeTab === 'History' && <RenderHistory />}
-                {activeTab === 'Settings' && <RenderSettings />}
+                {activeTab === 'Overview' && renderOverview()}
+                {activeTab === 'Eye Clinic Partner' && renderPartners()}
+                {activeTab === 'Eye Request' && renderRequests()}
+                {activeTab === 'History' && renderHistory()}
+                {activeTab === 'Settings' && renderSettings()}
             </div>
         </div>
     );

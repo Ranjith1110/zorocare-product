@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { ProtectedRoute } from './ProtectedRoute';
+import { DashboardRedirect, ProtectedRoute } from './ProtectedRoute';
 
 // Layouts
 import SuperAdminLayout from '../layouts/SuperAdminLayout';
@@ -77,18 +77,7 @@ export const AppRoutes: FC = () => {
       <Route path="/packages" element={<Packages />} />
       <Route path="/contact" element={<Contact />} />
 
-      {/* Smart Dashboard Redirector based on authentication status across all roles */}
-      <Route
-        path="/dashboard"
-        element={
-          localStorage.getItem('superadmin_auth') === 'true' ? <Navigate to="/super-admin/dashboard" replace /> :
-            localStorage.getItem('admin_auth') === 'true' ? <Navigate to="/admin/dashboard" replace /> :
-              localStorage.getItem('insurance_auth') === 'true' ? <Navigate to="/insurance/dashboard" replace /> :
-                localStorage.getItem('corporate_auth') === 'true' ? <Navigate to="/corporate/dashboard" replace /> :
-                  localStorage.getItem('user_auth') === 'true' ? <Navigate to="/user/dashboard" replace /> :
-                    <Navigate to="/login" replace />
-        }
-      />
+      <Route path="/dashboard" element={<DashboardRedirect />} />
 
       {/* Public Login Routes */}
       <Route path="/login" element={<CommonLogin />} />
@@ -99,7 +88,7 @@ export const AppRoutes: FC = () => {
       <Route
         path="/super-admin"
         element={
-          <ProtectedRoute authKey="superadmin_auth" redirectTo="/super-admin-login">
+          <ProtectedRoute role="superadmin">
             <SuperAdminLayout />
           </ProtectedRoute>
         }
@@ -118,7 +107,7 @@ export const AppRoutes: FC = () => {
       <Route
         path="/admin"
         element={
-          <ProtectedRoute authKey="admin_auth" redirectTo="/admin-login">
+          <ProtectedRoute role="admin">
             <AdminLayout />
           </ProtectedRoute>
         }
@@ -136,13 +125,16 @@ export const AppRoutes: FC = () => {
       <Route
         path="/user"
         element={
-          <ProtectedRoute authKey="user_auth" redirectTo="/login">
+          <ProtectedRoute role="user">
             <UserLayout />
           </ProtectedRoute>
         }
       >
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<UserDashboard />} />
+        <Route path="dependents" element={null} />
+        <Route path="smart-ring" element={null} />
+        <Route path="subscription" element={null} />
         <Route path="benefits" element={<UserMyBenefits />} />
         <Route path="sponsored-services" element={<UserSponsoredServices />} />
         <Route path="health" element={<UserMyHealth />} />
@@ -154,7 +146,7 @@ export const AppRoutes: FC = () => {
       <Route
         path="/insurance"
         element={
-          <ProtectedRoute authKey="insurance_auth" redirectTo="/login">
+          <ProtectedRoute role="insurance">
             <InsuranceLayout />
           </ProtectedRoute>
         }
@@ -173,7 +165,7 @@ export const AppRoutes: FC = () => {
       <Route
         path="/corporate"
         element={
-          <ProtectedRoute authKey="corporate_auth" redirectTo="/login">
+          <ProtectedRoute role="corporate">
             <CorporateLayout />
           </ProtectedRoute>
         }
@@ -183,10 +175,14 @@ export const AppRoutes: FC = () => {
         <Route path="user-management" element={<CorporateUserManagement />} />
         <Route path="sponsored-services" element={<CorporateSponsoredServices />} />
         <Route path="healthcheckups" element={<CorporateHealthcheckups />} />
+        <Route path="wellness-services" element={<CorporateOtherServices />} />
+        <Route path="care-programs" element={<CorporateOtherServices />} />
+        <Route path="dental" element={<CorporateOtherServices />} />
         <Route path="other-services" element={<CorporateOtherServices />} />
         <Route path="history" element={<CorporateHistory />} />
       </Route>
 
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 };

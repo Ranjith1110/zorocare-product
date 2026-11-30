@@ -1,46 +1,33 @@
-import { Request, Response, NextFunction } from 'express';
-import jwt from 'jsonwebtoken';
+import type { Request, RequestHandler } from 'express';
+import { verifySession } from '../services/authService.js';
+import type { Session } from '../types/auth.js';
+import { HttpError } from '../utils/httpError.js';
 
-// Ensure this matches the explicit .env secret
-const JWT_SECRET = process.env.JWT_SECRET as string;
-
-// Extend the Express Request interface to hold the decoded token payload
 export interface AuthenticatedRequest extends Request {
-    user?: any;
+    session?: Session;
 }
 
-export const authenticateJWT = (req: AuthenticatedRequest, res: Response, next: NextFunction): void => {
-    const authHeader = req.headers.authorization;
+export function currentSession(req: AuthenticatedRequest): Session {
+    if (!req.session) throw new HttpError(401, 'Sign in to continue.');
+    return req.session;
+}
 
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        res.status(401).json({ success: false, message: 'Access denied. No token provided.' });
-        return;
-    }
-
-    const token = authHeader.split(' ')[1];
-
-    if (!JWT_SECRET) {
-        console.error('FATAL ERROR: JWT_SECRET is not defined.');
-        res.status(500).json({ success: false, message: 'Server configuration error.' });
-        return;
-    }
-
-    try {
-        const decoded = jwt.verify(token, JWT_SECRET);
-        req.user = decoded; // Attach the payload (id, email, role, permissions) to the request object
-        next();
-    } catch (err) {
-        res.status(403).json({ success: false, message: 'Invalid or expired token.' });
-    }
+export const authenticateJWT: RequestHandler = async (req: AuthenticatedRequest, _res, next) => {
+    const match = /^Bearer ([^\s]+)$/i.exec(req.get('authorization') ?? '');
+    if (!match || match[1].length > 4096) throw new HttpError(401, 'Sign in to continue.');
+    req.session = await verifySession(match[1]);
+    next();
 };
 
-// Optional: Role-based authorization middleware
-export const requireRole = (roles: string[]) => {
-    return (req: AuthenticatedRequest, res: Response, next: NextFunction): void => {
-        if (!req.user || !roles.includes(req.user.role)) {
-            res.status(403).json({ success: false, message: 'Forbidden. Insufficient permissions.' });
+export function requireManagement(...permissions: string[]): RequestHandler {
+    return (req, _res, next) => {
+        const session = currentSession(req);
+        if (session.accountRole === 'superadmin' ||
+            (session.accountRole === 'admin' && permissions.length > 0 &&
+                permissions.every(key => session.user.permissions?.[key] === true))) {
+            next();
             return;
         }
-        next();
+        next(new HttpError(403, 'You do not have permission to perform this operation.'));
     };
-};
+}

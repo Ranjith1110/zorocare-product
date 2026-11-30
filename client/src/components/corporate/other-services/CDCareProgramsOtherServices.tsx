@@ -38,7 +38,7 @@ interface ValueProp {
 const CDCareProgramsOtherServices: FC<Props> = ({ onBack }) => {
 
     const topKPIs: KPI[] = [
-        { title: 'Total Bookings', value: '362', trend: '18.6%', icon: <FiCalendar className="w-6 h-6" />, color: 'text-[#5301ab]', bg: 'bg-[#5301ab]/10' },
+        { title: 'Total Bookings', value: '362', trend: '18.6%', icon: <FiCalendar className="w-6 h-6" />, color: 'text-app-link', bg: 'bg-app-selected' },
         { title: 'Active Enrollments', value: '218', trend: '16.2%', icon: <FiShield className="w-6 h-6" />, color: 'text-emerald-500', bg: 'bg-emerald-50' },
         { title: 'Lives Impacted', value: '1,845', trend: '14.8%', icon: <FiUsers className="w-6 h-6" />, color: 'text-orange-500', bg: 'bg-orange-50' },
         { title: 'Amount Spent', value: '₹9.8 Lakhs', trend: '15.3%', icon: <FiFileText className="w-6 h-6" />, color: 'text-blue-500', bg: 'bg-blue-50' },
@@ -83,10 +83,10 @@ const CDCareProgramsOtherServices: FC<Props> = ({ onBack }) => {
             description: 'Recovery support at home with nursing care, physiotherapy and medication management.',
             image: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=400&h=250&fit=crop',
             icon: <FiUser className="w-5 h-5" />,
-            color: 'text-[#5301ab]', bg: 'bg-[#5301ab]/10',
+            color: 'text-app-link', bg: 'bg-app-selected',
             tags: [
-                { label: 'Recovery', color: 'text-[#5301ab]', bg: 'bg-[#5301ab]/10' },
-                { label: 'Home Care', color: 'text-[#5301ab]', bg: 'bg-[#5301ab]/10' }
+                { label: 'Recovery', color: 'text-app-link', bg: 'bg-app-selected' },
+                { label: 'Home Care', color: 'text-app-link', bg: 'bg-app-selected' }
             ]
         },
         {
@@ -149,74 +149,75 @@ const CDCareProgramsOtherServices: FC<Props> = ({ onBack }) => {
     ];
 
     const whyChooseProps: ValueProp[] = [
-        { title: 'Personalized Care', description: 'Programs tailored to individual needs', icon: <FiUsers />, color: 'text-[#5301ab]', bg: 'bg-[#5301ab]/10' },
+        { title: 'Personalized Care', description: 'Programs tailored to individual needs', icon: <FiUsers />, color: 'text-app-link', bg: 'bg-app-selected' },
         { title: 'Flexible Options', description: 'At home or at center as per convenience', icon: <FiCalendar />, color: 'text-orange-500', bg: 'bg-orange-50' },
-        { title: 'Verified Care Experts', description: 'Trained & experienced professionals', icon: <FiAward />, color: 'text-[#5301ab]', bg: 'bg-[#5301ab]/10' },
+        { title: 'Verified Care Experts', description: 'Trained & experienced professionals', icon: <FiAward />, color: 'text-app-link', bg: 'bg-app-selected' },
         { title: 'Continuous Support', description: 'Regular follow-ups & progress tracking', icon: <FiShield />, color: 'text-blue-500', bg: 'bg-blue-50' },
         { title: 'Holistic Approach', description: 'Physical, mental & emotional well-being', icon: <FiActivity />, color: 'text-emerald-500', bg: 'bg-emerald-50' },
         { title: 'Trusted & Secure', description: 'Your data and privacy are always protected', icon: <FiLock />, color: 'text-emerald-500', bg: 'bg-emerald-50' },
     ];
 
     return (
-        <div className="w-full space-y-6 animate-in fade-in duration-500 pb-10">
+        <div className="w-full space-y-4 animate-in fade-in duration-150 pb-10">
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
                 <div className="flex items-center gap-4">
-                    <button onClick={onBack} className="w-10 h-10 flex items-center justify-center rounded-md bg-white border border-gray-200 text-gray-600 hover:text-[#5301ab] hover:border-[#5301ab]/30 transition-colors shadow-sm shrink-0">
+                    <button onClick={onBack} className="w-10 h-10 flex items-center justify-center rounded-md bg-app-surface border border-app-border text-app-secondary hover:text-app-link hover:border-[#5301ab]/30 transition-colors shadow-sm shrink-0">
                         <FiArrowLeft className="w-5 h-5" />
                     </button>
-                    <div className="w-12 h-12 rounded-md bg-[#5301ab]/10 text-[#5301ab] flex items-center justify-center shrink-0 hidden md:flex">
+                    <div className="w-12 h-12 rounded-md bg-app-selected text-app-link flex items-center justify-center shrink-0 hidden md:flex">
                         <FiHeart className="w-6 h-6" />
                     </div>
                     <div>
-                        <h2 className="font-heading text-2xl lg:text-[28px] font-bold text-gray-900 leading-tight">Care Programs</h2>
-                        <p className="text-[13px] text-gray-500 font-medium mt-1">Personalized care programs designed to support your health at every stage of life.</p>
+                        <h2 className="font-heading text-2xl font-bold text-app-text leading-tight">Care Programs</h2>
+            <p className="dashboard-sample">Sample data</p>
+                        <p className="text-[13px] text-app-muted font-medium mt-1">Personalized care programs designed to support your health at every stage of life.</p>
                     </div>
                 </div>
             </div>
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {topKPIs.map((kpi, idx) => (
-                    <div key={idx} className="bg-white p-5 rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] flex items-center gap-4 hover:shadow-md transition-shadow">
+                    <div key={idx} className="bg-app-surface p-4 rounded-md border border-app-divider shadow-none flex items-center gap-4 hover:shadow-sm transition-shadow">
                         <div className={`w-12 h-12 rounded-md flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>
                             {kpi.icon}
                         </div>
                         <div>
-                            <p className="text-[10px] font-bold text-gray-500 mb-1 uppercase tracking-wider">{kpi.title}</p>
-                            <h3 className="font-heading text-xl font-bold text-gray-900 leading-none">{kpi.value}</h3>
+                            <p className="text-[10px] font-bold text-app-muted mb-1 uppercase tracking-wider">{kpi.title}</p>
+                            <h3 className="font-heading text-xl font-bold text-app-text leading-none">{kpi.value}</h3>
                             <p className={`text-[9px] font-bold flex items-center gap-0.5 mt-1.5 ${kpi.trend.includes('-') ? 'text-red-500' : 'text-emerald-500'}`}>
-                                <FiArrowUpRight className="w-3 h-3" /> {kpi.trend} <span className="text-gray-400 font-medium font-sans ml-0.5">vs last month</span>
+                                <FiArrowUpRight className="w-3 h-3" /> {kpi.trend} <span className="text-app-muted font-medium font-sans ml-0.5">vs last month</span>
                             </p>
                         </div>
                     </div>
                 ))}
             </div>
 
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-                <div className="xl:col-span-8 space-y-6">
-                    <div className="bg-white p-6 md:p-8 rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)]">
-                        <div className="flex items-center justify-between mb-6">
-                            <h3 className="font-bold text-gray-900 text-[18px]">Explore Care Programs</h3>
-                            <a href="#" className="text-[12px] font-bold text-[#5301ab] hover:underline flex items-center gap-1">View All Programs <FiArrowRight className="w-3.5 h-3.5" /></a>
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+                <div className="xl:col-span-8 space-y-4">
+                    <div className="bg-app-surface p-4 md:p-4 rounded-md border border-app-divider shadow-none">
+                        <div className="flex items-center justify-between mb-5">
+                            <h3 className="font-bold text-app-text text-[18px]">Explore Care Programs</h3>
+                            <a href="#" className="text-[12px] font-bold text-app-link hover:underline flex items-center gap-1">View All Programs <FiArrowRight className="w-3.5 h-3.5" /></a>
                         </div>
 
-                        <div className="flex gap-5 overflow-x-auto pb-4 scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                        <div className="flex gap-4 overflow-x-auto pb-4 scroll-smooth   [scrollbar-width:thin]">
                             {explorePrograms.map((program, idx) => (
-                                <div key={idx} className="bg-white rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.02)] flex flex-col min-w-[260px] max-w-[280px] shrink-0 hover:shadow-md transition-shadow relative overflow-hidden group">
-                                    <div className="relative h-[140px] w-full overflow-hidden bg-gray-50">
+                                <div key={idx} className="bg-app-surface rounded-md border border-app-divider shadow-none flex flex-col min-w-[260px] max-w-[280px] shrink-0 hover:shadow-sm transition-shadow relative overflow-hidden group">
+                                    <div className="relative h-[140px] w-full overflow-hidden bg-app-subtle">
                                         <img src={program.image} alt={program.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                                        <div className={`absolute -bottom-5 left-5 w-12 h-12 rounded-md flex items-center justify-center shadow-md bg-white border border-gray-50 z-10 ${program.color}`}>
+                                        <div className={`absolute -bottom-5 left-5 w-12 h-12 rounded-md flex items-center justify-center shadow-sm bg-app-surface border border-app-divider z-10 ${program.color}`}>
                                             <div className={`w-10 h-10 rounded-md flex items-center justify-center ${program.bg}`}>
                                                 {program.icon}
                                             </div>
                                         </div>
                                     </div>
 
-                                    <div className="pt-8 p-5 flex flex-col flex-1">
-                                        <h4 className="font-bold text-[15px] text-gray-900 leading-tight mb-2">{program.title}</h4>
-                                        <p className="text-[11px] text-gray-500 font-medium leading-relaxed mb-4 flex-1">{program.description}</p>
+                                    <div className="pt-8 p-4 flex flex-col flex-1">
+                                        <h4 className="font-bold text-[15px] text-app-text leading-tight mb-2">{program.title}</h4>
+                                        <p className="text-[11px] text-app-muted font-medium leading-relaxed mb-4 flex-1">{program.description}</p>
 
-                                        <div className="flex flex-wrap gap-2 mb-5 min-h-[24px]">
+                                        <div className="flex flex-wrap gap-2 mb-4 min-h-[24px]">
                                             {program.tags.map((tag, tIdx) => (
                                                 <span key={tIdx} className={`px-2 py-1 rounded-md text-[9px] font-bold tracking-wide ${tag.bg} ${tag.color}`}>
                                                     {tag.label}
@@ -233,16 +234,16 @@ const CDCareProgramsOtherServices: FC<Props> = ({ onBack }) => {
                         </div>
                     </div>
 
-                    <div className="bg-white p-6 md:p-8 rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)]">
-                        <div className="flex items-center justify-between mb-6">
-                            <h3 className="font-bold text-gray-900 text-[18px]">Featured Care Programs</h3>
-                            <a href="#" className="text-[12px] font-bold text-[#5301ab] hover:underline flex items-center gap-1">View All <FiArrowRight className="w-3.5 h-3.5" /></a>
+                    <div className="bg-app-surface p-4 md:p-4 rounded-md border border-app-divider shadow-none">
+                        <div className="flex items-center justify-between mb-5">
+                            <h3 className="font-bold text-app-text text-[18px]">Featured Care Programs</h3>
+                            <a href="#" className="text-[12px] font-bold text-app-link hover:underline flex items-center gap-1">View All <FiArrowRight className="w-3.5 h-3.5" /></a>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-5">
+                        <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-4">
                             {featuredPrograms.map((program, idx) => (
-                                <div key={idx} className="bg-white rounded-md border border-gray-100 shadow-sm flex flex-col overflow-hidden group hover:shadow-md transition-shadow">
-                                    <div className="relative h-[130px] w-full overflow-hidden bg-gray-100">
+                                <div key={idx} className="bg-app-surface rounded-md border border-app-divider shadow-sm flex flex-col overflow-hidden group hover:shadow-sm transition-shadow">
+                                    <div className="relative h-[130px] w-full overflow-hidden bg-app-subtle">
                                         <img src={program.image} alt={program.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                                         <span className={`absolute top-3 left-3 text-white text-[9px] font-bold px-2.5 py-1 rounded-md shadow-sm ${program.badgeColor}`}>
                                             {program.badge}
@@ -250,15 +251,15 @@ const CDCareProgramsOtherServices: FC<Props> = ({ onBack }) => {
                                     </div>
 
                                     <div className="p-4 flex flex-col flex-1">
-                                        <h4 className="font-bold text-[14px] text-gray-900 leading-tight mb-1 truncate" title={program.title}>{program.title}</h4>
-                                        <p className="text-[11px] text-gray-500 font-medium mb-3 min-h-[32px]">{program.description}</p>
+                                        <h4 className="font-bold text-[14px] text-app-text leading-tight mb-1 truncate" title={program.title}>{program.title}</h4>
+                                        <p className="text-[11px] text-app-muted font-medium mb-3 min-h-[32px]">{program.description}</p>
 
                                         <div className="flex items-center justify-between mb-4">
-                                            <div className="flex items-center gap-3 text-[10px] font-bold text-gray-600">
-                                                <span className="flex items-center gap-1"><FiCalendar className="w-3.5 h-3.5 text-gray-400" /> {program.duration}</span>
-                                                <span className="flex items-center gap-1"><FiMapPin className="w-3.5 h-3.5 text-gray-400" /> {program.mode}</span>
+                                            <div className="flex items-center gap-3 text-[10px] font-bold text-app-secondary">
+                                                <span className="flex items-center gap-1"><FiCalendar className="w-3.5 h-3.5 text-app-muted" /> {program.duration}</span>
+                                                <span className="flex items-center gap-1"><FiMapPin className="w-3.5 h-3.5 text-app-muted" /> {program.mode}</span>
                                             </div>
-                                            <span className="font-heading font-bold text-[18px] text-[#5301ab] leading-none">{program.price}</span>
+                                            <span className="font-heading font-bold text-[18px] text-app-link leading-none">{program.price}</span>
                                         </div>
 
                                         <Button variant="primary" className="w-full !bg-[#5301ab] hover:!bg-[#43008a] !py-2 !text-[12px] transition-colors">
@@ -272,20 +273,20 @@ const CDCareProgramsOtherServices: FC<Props> = ({ onBack }) => {
 
                 </div>
 
-                <div className="xl:col-span-4 space-y-6">
+                <div className="xl:col-span-4 space-y-4">
 
-                    <div className="bg-white p-6 md:p-8 rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] relative">
-                        <h3 className="font-bold text-gray-900 text-[16px] mb-6">How to Book a Care Program</h3>
+                    <div className="bg-app-surface p-4 md:p-4 rounded-md border border-app-divider shadow-none relative">
+                        <h3 className="font-bold text-app-text text-[16px] mb-5">How to Book a Care Program</h3>
                         <div className="relative">
-                            <div className="absolute left-[23px] top-6 bottom-6 w-[1px] bg-gray-100 z-0 border-l border-dashed border-gray-200"></div>
-                            <div className="space-y-6 relative z-10">
+                            <div className="absolute left-[23px] top-6 bottom-6 w-[1px] bg-app-subtle z-0 border-l border-dashed border-app-border"></div>
+                            <div className="space-y-4 relative z-10">
                                 {bookingSteps.map((step, idx) => {
                                     const stepColors = [
-                                        { bg: 'bg-[#5301ab]/10', color: 'text-[#5301ab]' },
+                                        { bg: 'bg-app-selected', color: 'text-app-link' },
                                         { bg: 'bg-emerald-50', color: 'text-emerald-500' },
                                         { bg: 'bg-orange-50', color: 'text-orange-500' },
                                         { bg: 'bg-blue-50', color: 'text-blue-500' },
-                                        { bg: 'bg-[#5301ab]/10', color: 'text-[#5301ab]' }
+                                        { bg: 'bg-app-selected', color: 'text-app-link' }
                                     ];
                                     const stepStyle = stepColors[idx] || stepColors[0];
 
@@ -295,13 +296,13 @@ const CDCareProgramsOtherServices: FC<Props> = ({ onBack }) => {
                                                 <div className={`w-12 h-12 rounded-md flex items-center justify-center shadow-sm border border-white transition-transform group-hover:scale-105 ${stepStyle.bg} ${stepStyle.color}`}>
                                                     {step.icon}
                                                 </div>
-                                                <div className="absolute -right-2 top-1/2 transform -translate-y-1/2 w-5 h-5 rounded-full bg-white border border-gray-100 shadow-sm flex items-center justify-center text-[10px] font-bold text-gray-700">
+                                                <div className="absolute -right-2 top-1/2 transform -translate-y-1/2 w-5 h-5 rounded-full bg-app-surface border border-app-divider shadow-sm flex items-center justify-center text-[10px] font-bold text-app-secondary">
                                                     {step.id}
                                                 </div>
                                             </div>
                                             <div className="pt-1.5">
-                                                <h4 className="font-bold text-[13px] text-gray-900 leading-tight mb-1">{step.title}</h4>
-                                                <p className="text-[11px] text-gray-500 font-medium leading-relaxed">{step.description}</p>
+                                                <h4 className="font-bold text-[13px] text-app-text leading-tight mb-1">{step.title}</h4>
+                                                <p className="text-[11px] text-app-muted font-medium leading-relaxed">{step.description}</p>
                                             </div>
                                         </div>
                                     )
@@ -310,27 +311,27 @@ const CDCareProgramsOtherServices: FC<Props> = ({ onBack }) => {
                         </div>
                     </div>
 
-                    <div className="bg-white p-6 md:p-8 rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)]">
-                        <h3 className="font-bold text-gray-900 text-[16px] mb-6">Why Choose Our Care Programs?</h3>
-                        <div className="grid grid-cols-2 gap-y-6 gap-x-4">
+                    <div className="bg-app-surface p-4 md:p-4 rounded-md border border-app-divider shadow-none">
+                        <h3 className="font-bold text-app-text text-[16px] mb-5">Why Choose Our Care Programs?</h3>
+                        <div className="grid grid-cols-2 gap-y-4 gap-x-4">
                             {whyChooseProps.map((prop, idx) => (
                                 <div key={idx} className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-3">
                                     <div className={`w-8 h-8 rounded-md flex items-center justify-center shrink-0 ${prop.bg} ${prop.color}`}>
                                         {prop.icon}
                                     </div>
                                     <div>
-                                        <h4 className="font-bold text-[11px] text-gray-900 leading-tight mb-0.5">{prop.title}</h4>
-                                        <p className="text-[9px] text-gray-500 font-medium">{prop.description}</p>
+                                        <h4 className="font-bold text-[11px] text-app-text leading-tight mb-0.5">{prop.title}</h4>
+                                        <p className="text-[9px] text-app-muted font-medium">{prop.description}</p>
                                     </div>
                                 </div>
                             ))}
                         </div>
                     </div>
 
-                    <div className="bg-gradient-to-br from-[#f8f9ff] to-purple-50 p-6 rounded-md border border-purple-100/50 shadow-sm relative overflow-hidden flex flex-col justify-center min-h-[180px]">
+                    <div className="bg-gradient-to-br from-app-subtle to-purple-50 p-4 rounded-md border border-purple-100/50 shadow-sm relative overflow-hidden flex flex-col justify-center min-h-[180px]">
                         <div className="relative z-10 w-[65%] text-left">
-                            <h3 className="font-bold text-gray-900 text-[16px] mb-2 leading-tight">Need Help?</h3>
-                            <p className="text-[11px] text-gray-600 font-medium mb-5 leading-relaxed">Our care team is available 24x7 to assist you with bookings and program related queries.</p>
+                            <h3 className="font-bold text-app-text text-[16px] mb-2 leading-tight">Need Help?</h3>
+                            <p className="text-[11px] text-app-secondary font-medium mb-4 leading-relaxed">Our care team is available 24x7 to assist you with bookings and program related queries.</p>
                             <Button variant="primary" className="!bg-[#5301ab] hover:!bg-[#43008a] !py-2.5 !text-[12px] shadow-sm w-fit" icon={<FiPhoneCall className="w-3.5 h-3.5" />}>
                                 Contact Support
                             </Button>
