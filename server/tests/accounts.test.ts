@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { gzipSync } from 'node:zlib';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import type { ManagementDashboard } from '../src/types/dashboard.js';
 import { accountInput, recordId } from '../src/validators/accounts.js';
 
 test('account validation preserves case-normalized identity, optional updates and known permissions', () => {
@@ -51,6 +52,28 @@ test('isolated PostgreSQL API integration', { skip: !socketDirectory }, async t 
     t.after(() => pool.end());
     const migration = await readFile(new URL('../migrations/001_account_baseline.sql', import.meta.url), 'utf8');
     await pool.query(migration);
+
+    await t.test('dashboard aggregates report real zeros before accounts are populated', async () => {
+        const { loadDashboard } = await import('../src/services/dashboardService.js');
+        const empty = await pool.query<{ empty: boolean }>(`
+            SELECT NOT EXISTS (SELECT 1 FROM admins)
+                AND NOT EXISTS (SELECT 1 FROM insurance_brokers)
+                AND NOT EXISTS (SELECT 1 FROM corporates)
+                AND NOT EXISTS (SELECT 1 FROM platform_users) AS empty
+        `);
+        const data = await loadDashboard({
+            accountRole: 'superadmin',
+            user: { id: 1, name: 'Fixture', email: 'root@example.test', role: 'Super Admin' },
+            expiresAt: 0,
+        }, 7) as ManagementDashboard;
+        assert.equal(data.accounts.length, 4);
+        assert.equal(data.trend.length, 7);
+        if (empty.rows[0]?.empty) {
+            assert.ok(data.accounts.every(account => account.total === 0 && account.active === 0 && account.inactive === 0));
+            assert.ok(data.trend.every(day => day.count === 0));
+            assert.deepEqual(data.memberTypes, []);
+        }
+    });
 
     const fixtures = [
         ['super_admins', 'root@example.test', 'Fixture Super Admin'],
@@ -257,6 +280,115 @@ test('isolated PostgreSQL API integration', { skip: !socketDirectory }, async t 
             assert.match(listed.raw, new RegExp(body.email.replaceAll('.', '\\.')));
             if (fixture.fields.logo_url) assert.ok(listed.raw.includes(logo));
             assert.equal((await request(base + '/' + id, { method: 'DELETE', token: fixture.token })).status, 200);
+        }
+    });
+
+    await t.test('dashboard UTC windows and aggregates reflect the authorized current records', async () => {
+        const root = tokens.get('superadmin');
+        const dashboard = '/api/dashboard';
+        assert.equal((await request(dashboard)).status, 401);
+        assert.equal((await request(dashboard, { token: 'invalid' })).status, 401);
+        for (const query of ['?days=0', '?days=7&days=30', '?days=7x', '?role=superadmin']) {
+            assert.equal((await request(dashboard + query, { token: root })).status, 400);
+        }
+        const today = new Date();
+        today.setUTCHours(0, 0, 0, 0);
+        const sevenStart = new Date(today);
+        sevenStart.setUTCDate(sevenStart.getUTCDate() - 6);
+        const beforeStart = new Date(sevenStart.getTime() - 1);
+        const tomorrow = new Date(today);
+        tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+        await pool.query('UPDATE corporates SET created_at=$1, employee_count=$2 WHERE email=$3',
+            [sevenStart, '77', roles.corporate[1]]);
+        await pool.query("UPDATE corporates SET created_at=$1, employee_count=$2, status='Blocked' WHERE email=$3",
+            [beforeStart, '999', 'other@example.test']);
+
+        const getReport = async (days: 7 | 30) => {
+            const response = await request(dashboard + '?days=' + days, { token: root });
+            assert.equal(response.status, 200, response.raw);
+            assert.doesNotMatch(response.raw, /example\.test|password|actor #/i);
+            return (JSON.parse(response.raw) as { data: ManagementDashboard }).data;
+        };
+        const short = await getReport(7);
+        const long = await getReport(30);
+        assert.deepEqual(short.period, { days: 7, from: sevenStart.toISOString().slice(0, 10),
+            until: tomorrow.toISOString().slice(0, 10), timezone: 'UTC' });
+        assert.equal(short.trend.length, 7);
+        assert.equal(long.trend.length, 30);
+        assert.equal(short.trend[0].date, short.period.from);
+        assert.equal(short.trend.at(-1)?.date, today.toISOString().slice(0, 10));
+        for (const report of [short, long]) {
+            assert.equal(report.trend.reduce((sum, day) => sum + day.count, 0),
+                report.accounts.reduce((sum, account) => sum + account.registrations, 0));
+        }
+        const expectedCorporate = await pool.query<{ total: number; active: number; inactive: number }>(`
+            SELECT count(*)::int AS total, count(*) FILTER (WHERE status='Active')::int AS active,
+                count(*) FILTER (WHERE status IN ('Inactive', 'Blocked'))::int AS inactive FROM corporates
+        `);
+        const corporate = short.accounts.find(account => account.group === 'corporate');
+        assert.ok(corporate);
+        const { total, active, inactive } = corporate;
+        assert.deepEqual({ total, active, inactive }, expectedCorporate.rows[0]);
+        assert.equal(long.accounts.find(account => account.group === 'corporate')!.registrations, corporate.registrations + 1);
+        await pool.query("UPDATE corporates SET created_at=$1 WHERE email='other@example.test'", [tomorrow]);
+        assert.equal((await getReport(30)).accounts.find(account => account.group === 'corporate')!.registrations,
+            corporate.registrations);
+        await pool.query("UPDATE corporates SET created_at=$1 WHERE email='other@example.test'", [beforeStart]);
+        assert.equal(long.memberTypes?.reduce((sum, row) => sum + row.count, 0),
+            long.accounts.find(account => account.group === 'user')?.total);
+        assert.ok(short.activities?.some(entry => entry.operation === 'Created' && entry.group === 'corporate'));
+    });
+
+    await t.test('dashboard denies restricted accounts and returns tenant data only for the verified principal', async () => {
+        const dashboard = '/api/dashboard';
+        const admin = tokens.get('admin');
+        const root = tokens.get('superadmin');
+        const original = await request('/api/auth/session', { token: admin });
+        const originalPermissions = original.body.data?.user?.permissions;
+        try {
+            await pool.query('UPDATE admins SET permissions=$1 WHERE email=$2', [
+                { viewDashboard: true, manageInsurance: true }, roles.admin[1],
+            ]);
+            const restricted = await request(dashboard, { token: admin });
+            assert.equal(restricted.status, 200);
+            const report = (JSON.parse(restricted.raw) as { data: ManagementDashboard }).data;
+            assert.deepEqual(report.accounts.map(account => account.group), ['insurance']);
+            assert.equal(report.memberTypes, undefined);
+            assert.equal(report.activities, undefined);
+            const platform = await request(dashboard, { token: root });
+            const full = (JSON.parse(platform.raw) as { data: ManagementDashboard }).data;
+            assert.deepEqual(report.trend.map(day => day.count).reduce((a, b) => a + b, 0),
+                full.accounts.find(account => account.group === 'insurance')?.registrations);
+
+            await pool.query('UPDATE admins SET permissions=$1 WHERE email=$2', [{ viewDashboard: true }, roles.admin[1]]);
+            const noModules = await request(dashboard, { token: admin });
+            const empty = (JSON.parse(noModules.raw) as { data: ManagementDashboard }).data;
+            assert.deepEqual(empty.accounts, []);
+            assert.deepEqual(empty.trend, []);
+            await pool.query('UPDATE admins SET permissions=$1 WHERE email=$2', [{ manageInsurance: true }, roles.admin[1]]);
+            assert.equal((await request(dashboard, { token: admin })).status, 403);
+        } finally {
+            await pool.query('UPDATE admins SET permissions=$1 WHERE email=$2', [originalPermissions, roles.admin[1]]);
+        }
+        for (const role of ['insurance', 'corporate', 'user']) {
+            const token = tokens.get(role);
+            const result = await request(dashboard, { token });
+            assert.equal(result.status, 200);
+            const data = JSON.parse(result.raw).data;
+            assert.deepEqual(Object.keys(data).sort(), ['account', 'role']);
+            assert.equal(data.role, role);
+            assert.equal(data.account.status, 'Active');
+            assert.deepEqual(Object.keys(data.account).sort(), role === 'corporate' ?
+                ['recordedEmployeeCount', 'registeredAt', 'status'] : ['registeredAt', 'status']);
+            if (role === 'corporate') assert.equal(data.account.recordedEmployeeCount, '77');
+            assert.equal((await request(dashboard + '?accountId=2&tenantId=2', { token })).status, 400);
+            assert.doesNotMatch(result.raw, /"recordedEmployeeCount":"999"|Other Corporate|example\.test/);
+        }
+        await pool.query("UPDATE platform_users SET status='Blocked' WHERE email=$1", [roles.user[1]]);
+        try {
+            assert.equal((await request(dashboard, { token: tokens.get('user') })).status, 403);
+        } finally {
+            await pool.query("UPDATE platform_users SET status='Active' WHERE email=$1", [roles.user[1]]);
         }
     });
 

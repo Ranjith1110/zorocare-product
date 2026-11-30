@@ -50,12 +50,14 @@ interface ApiOptions {
     body?: unknown;
     authenticated?: boolean;
     signal?: AbortSignal;
+    query?: Record<string, string>;
     notify?: boolean;
 }
 
 export async function api<T>(path: string, options: ApiOptions = {}): Promise<T> {
     if (!/^\/api\/[a-z0-9/-]+$/.test(path)) throw new Error('Invalid API path.');
     const url = apiUrl(path);
+    if (options.query) url.search = new URLSearchParams(options.query).toString();
     const token = options.authenticated === false ? null : getToken();
     const headers = new Headers({ Accept: 'application/json' });
     if (token) headers.set('Authorization', 'Bearer ' + token);

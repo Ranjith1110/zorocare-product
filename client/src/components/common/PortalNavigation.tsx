@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Activity, Bell, BriefcaseBusiness, CalendarDays, ChevronDown, ClipboardList, Grid2X2, HeartPulse, House, LogOut, ShieldCheck, UserRound, Users, WalletCards, Watch, X } from 'lucide-react';
+import { Activity, Bell, BriefcaseBusiness, CalendarDays, ChevronDown, ClipboardList, Grid2X2, HeartPulse, House, LogOut, ShieldCheck, SunMoon, UserRound, Users, WalletCards, Watch, X } from 'lucide-react';
 import { canOpen, portalHome, portals } from '../../constants/portals';
 import { useAuth } from '../../hooks/useAuth';
 import { usePortalMenu } from '../../hooks/usePortalMenu';
@@ -30,8 +30,10 @@ export default function PortalNavigation({ role }: { role: AccountRole }) {
     const { isMobileMenuOpen, setIsMobileMenuOpen } = usePortalMenu(pathname);
     const popoverId = useId();
     const moreId = useId();
+    const themeId = useId();
     const more = useRef<HTMLDivElement>(null);
     const profile = useRef<HTMLDivElement>(null);
+    const appearance = useRef<HTMLDivElement>(null);
     const portal = portals[role];
     const user = session?.user;
     const allowed = portal.links.filter(link => canOpen(link, user?.permissions));
@@ -42,6 +44,7 @@ export default function PortalNavigation({ role }: { role: AccountRole }) {
     useEffect(() => {
         more.current?.hidePopover();
         profile.current?.hidePopover();
+        appearance.current?.hidePopover();
     }, [pathname]);
 
     const moduleLink = (item: typeof allowed[number]) => {
@@ -87,6 +90,11 @@ export default function PortalNavigation({ role }: { role: AccountRole }) {
                     <div className="workspace-global">
                         <button type="button" className="workspace-icon" aria-label="Notifications unavailable"
                             title="Notifications are unavailable" disabled><Bell size={17} aria-hidden="true" /></button>
+                        <button type="button" className="workspace-icon workspace-theme-button" popoverTarget={themeId}
+                            aria-label="Appearance" title="Appearance"><SunMoon size={17} aria-hidden="true" /></button>
+                        <div className="workspace-popover workspace-theme-panel" id={themeId} popover="auto" ref={appearance}>
+                            <ThemeToggle />
+                        </div>
                         <button type="button" className="workspace-profile" popoverTarget={popoverId} aria-label="Profile and appearance">
                             <span className="workspace-avatar" aria-hidden="true">{user?.name?.charAt(0).toUpperCase() || 'Z'}</span>
                             <span className="workspace-profile-name">{user?.name || portal.label}</span>
@@ -98,7 +106,7 @@ export default function PortalNavigation({ role }: { role: AccountRole }) {
                                 <span>{user?.email}</span>
                                 {role === 'user' && user?.organization && <span>{user.organization}</span>}
                             </div>
-                            <div className="workspace-appearance"><span>Appearance</span><ThemeToggle /></div>
+                            <div className="workspace-appearance workspace-profile-appearance"><span>Appearance</span><ThemeToggle /></div>
                             {role !== 'user' && <button type="button" className="workspace-popover-action" disabled>
                                 <WalletCards size={16} aria-hidden="true" /> Subscriptions unavailable
                             </button>}

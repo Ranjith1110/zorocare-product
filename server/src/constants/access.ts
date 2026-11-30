@@ -1,3 +1,5 @@
+import type { Session } from '../types/auth.js';
+
 export const accountTables = {
     superadmin: 'super_admins',
     admin: 'admins',
@@ -22,3 +24,15 @@ export const assignablePermissions = {
     corporate: ['viewDashboard', ...organizationPermissions, ...carePermissions, ...additionalCarePermissions],
     user: ['viewDashboard', 'dependent', 'smartRing', ...carePermissions, ...additionalCarePermissions],
 } as const;
+
+export const moduleManagementPermissions = {
+    admin: [],
+    insurance: ['manageInsurance'],
+    corporate: ['manageCorporate'],
+    user: ['manageUsers'],
+} as const;
+
+export function hasManagementPermissions(session: Session, permissions: readonly string[]) {
+    return session.accountRole === 'superadmin' || (session.accountRole === 'admin' &&
+        permissions.length > 0 && permissions.every(key => session.user.permissions?.[key] === true));
+}

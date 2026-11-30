@@ -1,4 +1,5 @@
 import type { Request, RequestHandler } from 'express';
+import { hasManagementPermissions } from '../constants/access.js';
 import { verifySession } from '../services/authService.js';
 import type { Session } from '../types/auth.js';
 import { HttpError } from '../utils/httpError.js';
@@ -22,9 +23,7 @@ export const authenticateJWT: RequestHandler = async (req: AuthenticatedRequest,
 export function requireManagement(...permissions: string[]): RequestHandler {
     return (req, _res, next) => {
         const session = currentSession(req);
-        if (session.accountRole === 'superadmin' ||
-            (session.accountRole === 'admin' && permissions.length > 0 &&
-                permissions.every(key => session.user.permissions?.[key] === true))) {
+        if (hasManagementPermissions(session, permissions)) {
             next();
             return;
         }

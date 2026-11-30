@@ -9,6 +9,7 @@ export interface AccountProfile {
     permissions?: Permissions;
     logo_url?: string | null;
     organization?: string;
+    type?: string;
 }
 
 export interface Session {

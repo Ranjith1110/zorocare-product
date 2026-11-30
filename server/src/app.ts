@@ -3,6 +3,7 @@ import type { ErrorRequestHandler } from 'express';
 import cors from 'cors';
 import { allowedOrigins, trustProxy } from './config/env.js';
 import { accountRoutes } from './routes/accountRoutes.js';
+import { dashboardRoutes } from './routes/dashboardRoutes.js';
 import { authRoutes } from './routes/authRoutes.js';
 import { HttpError } from './utils/httpError.js';
 
@@ -52,6 +53,7 @@ export function createApp() {
     app.get('/health', (_req, res) => res.json({ status: 'healthy', timestamp: new Date().toISOString() }));
 
     const api = Router();
+    api.use(dashboardRoutes);
     api.use('/superadmin', accountRoutes());
     api.use(express.json({ limit: '8kb', inflate: false }), authRoutes());
     app.use('/api', api);
