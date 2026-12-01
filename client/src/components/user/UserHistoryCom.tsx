@@ -1,361 +1,787 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import type { FC, ReactNode } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
-    FiCalendar, FiHeart, FiSearch,
-    FiArrowRight, FiMapPin, FiMonitor, FiActivity, FiEye, FiDownload, FiPhoneCall, FiFilter, FiPaperclip
+  FiClock, FiCalendar, FiCheckCircle, FiXCircle, FiDownload,
+  FiUser, FiVideo, FiEye, FiActivity, FiTruck, FiSun, FiShield,
+  FiSliders, FiSearch, FiChevronRight, FiFileText, FiMapPin,
+  FiCreditCard, FiBarChart2, FiHeart, FiStar, FiCheck, FiX
 } from 'react-icons/fi';
-import { TbDental, TbBuildingCommunity, TbPill } from "react-icons/tb";
+import { TbDental, TbFlask } from 'react-icons/tb';
 
-import Button from '../common/Button';
+type ServiceCategory =
+  | 'All Services'
+  | 'Tele Consultation'
+  | 'Lab Test'
+  | 'Dental Care'
+  | 'Eye Care'
+  | 'Health Checkup'
+  | 'Ambulance'
+  | 'Care Program'
+  | 'Sponsored Services';
 
-// --- Interfaces ---
-interface HistoryKPI {
-    title: string;
-    value: string;
-    subtitle: string;
-    icon: ReactNode;
-    color: string;
-    bg: string;
+type StatusTab = 'All History' | 'Completed' | 'Upcoming' | 'Cancelled';
+type BookingStatus = 'Completed' | 'Ongoing' | 'Upcoming' | 'Cancelled';
+
+interface ReportFile {
+  id: string;
+  title: string;
+  format: string;
+  size: string;
+  type: 'lab' | 'summary';
 }
 
-interface TimelineEvent {
-    id: string;
-    date: string;
-    time: string;
-    title: string;
-    provider: string;
-    description: string;
-    type: 'consultation' | 'lab' | 'prescription' | 'procedure';
-    icon: ReactNode;
-    color: string;
-    bg: string;
+interface HistoryBooking {
+  id: string;
+  title: string;
+  category: Exclude<ServiceCategory, 'All Services'>;
+  date: string;
+  dateTime: string;
+  status: BookingStatus;
+  location: string;
+  member: string;
+  plan: string;
+  amount: string;
+  paymentStatus: 'Paid' | 'Sponsored' | 'Refunded' | 'Pending';
+  reports: ReportFile[];
+  recommendation: string;
+  monthsAgo: number;
 }
 
-interface PastConsultation {
-    id: string;
-    date: string;
-    service: string;
-    doctor: string;
-    diagnosis: string;
-    status: string;
-    statusColor: string;
-    statusBg: string;
-    icon: ReactNode;
-    color: string;
-    bg: string;
-}
-
-interface MedicalRecord {
-    id: string;
-    name: string;
-    date: string;
-    size: string;
-    type: string;
-    icon: ReactNode;
-    color: string;
-    bg: string;
-}
+const historyData: HistoryBooking[] = [
+  {
+    id: 'ZC-89421',
+    title: 'Lab Test – Full Body Checkup',
+    category: 'Lab Test',
+    date: 'Oct 28, 2026',
+    dateTime: 'Oct 28, 2026, 09:00 AM',
+    status: 'Completed',
+    location: 'Zoro Care Diagnostic Center – Anna Nagar',
+    member: 'Arjun Kumar (Self)',
+    plan: 'Full Body Checkup (58 Parameters)',
+    amount: '₹1,499',
+    paymentStatus: 'Paid',
+    reports: [
+      { id: 'R-101', title: 'Lab Report – Full Body Checkup', format: 'PDF', size: '2.4 MB', type: 'lab' },
+      { id: 'R-102', title: 'Health Summary', format: 'PDF', size: '0.8 MB', type: 'summary' }
+    ],
+    recommendation: 'Based on your report, we recommend a follow-up checkup in 6 months.',
+    monthsAgo: 1
+  },
+  {
+    id: 'ZC-88214',
+    title: 'Tele Consultation – General Physician',
+    category: 'Tele Consultation',
+    date: 'Oct 20, 2026',
+    dateTime: 'Oct 20, 2026, 10:30 AM',
+    status: 'Completed',
+    location: 'Online Video Consultation • Dr. Priya Sharma',
+    member: 'Arjun Kumar (Self)',
+    plan: 'General Physician Consultation',
+    amount: '₹0',
+    paymentStatus: 'Sponsored',
+    reports: [
+      { id: 'R-103', title: 'Digital Prescription – Dr. Priya Sharma', format: 'PDF', size: '0.6 MB', type: 'summary' }
+    ],
+    recommendation: 'Keep monitoring your hydration and schedule a routine follow-up if symptoms recur.',
+    monthsAgo: 1
+  },
+  {
+    id: 'ZC-87540',
+    title: 'Dental Care – Checkup & Cleaning',
+    category: 'Dental Care',
+    date: 'Oct 10, 2026',
+    dateTime: 'Oct 10, 2026, 11:00 AM',
+    status: 'Completed',
+    location: 'Smile Craft Dental Clinic – Adyar',
+    member: 'Arjun Kumar (Self)',
+    plan: 'Comprehensive Dental Scaling & Polish',
+    amount: '₹499',
+    paymentStatus: 'Paid',
+    reports: [
+      { id: 'R-104', title: 'Dental Checkup Report', format: 'PDF', size: '1.1 MB', type: 'lab' }
+    ],
+    recommendation: 'Routine dental cleaning is recommended every 6 months for optimal oral hygiene.',
+    monthsAgo: 2
+  },
+  {
+    id: 'ZC-86920',
+    title: 'Eye Care – Eye Checkup',
+    category: 'Eye Care',
+    date: 'Sep 20, 2026',
+    dateTime: 'Sep 20, 2026, 04:00 PM',
+    status: 'Completed',
+    location: 'ClearVision Eye Hospital – Velachery',
+    member: 'Priya Kumar (Spouse)',
+    plan: 'Vision Screening & Refraction Test',
+    amount: '₹0',
+    paymentStatus: 'Sponsored',
+    reports: [
+      { id: 'R-105', title: 'Eye Checkup & Vision Report', format: 'PDF', size: '1.8 MB', type: 'lab' }
+    ],
+    recommendation: 'Annual vision screening is advised for screen-heavy work schedules.',
+    monthsAgo: 2
+  },
+  {
+    id: 'ZC-86011',
+    title: 'Ambulance Service',
+    category: 'Ambulance',
+    date: 'Sep 05, 2026',
+    dateTime: 'Sep 05, 2026, 07:45 PM',
+    status: 'Completed',
+    location: 'Anna Nagar to Apollo Hospitals, Greams Road',
+    member: 'Lakshmi Amma (Mother)',
+    plan: '24/7 Emergency BLS Ambulance Support',
+    amount: '₹0',
+    paymentStatus: 'Sponsored',
+    reports: [
+      { id: 'R-106', title: 'Emergency Dispatch Summary', format: 'PDF', size: '0.5 MB', type: 'summary' }
+    ],
+    recommendation: 'Keep emergency contacts updated in your Zorocare profile for rapid dispatch.',
+    monthsAgo: 3
+  },
+  {
+    id: 'ZC-84872',
+    title: 'Health Checkup – Executive Plan',
+    category: 'Health Checkup',
+    date: 'Aug 18, 2026',
+    dateTime: 'Aug 18, 2026, 08:30 AM',
+    status: 'Completed',
+    location: 'Zoro Care Diagnostic Center – T. Nagar',
+    member: 'Arjun Kumar (Self)',
+    plan: 'Executive Preventive Health Package (82 Tests)',
+    amount: '₹2,499',
+    paymentStatus: 'Paid',
+    reports: [
+      { id: 'R-107', title: 'Executive Health Checkup Report', format: 'PDF', size: '3.2 MB', type: 'lab' },
+      { id: 'R-108', title: 'Doctor Review Notes', format: 'PDF', size: '0.7 MB', type: 'summary' }
+    ],
+    recommendation: 'All key markers look healthy. Next preventive screening is recommended in 12 months.',
+    monthsAgo: 4
+  },
+  {
+    id: 'ZC-83691',
+    title: 'Care Program – Diabetes Care',
+    category: 'Care Program',
+    date: 'Aug 04, 2026',
+    dateTime: 'Aug 04, 2026, 09:30 AM',
+    status: 'Ongoing',
+    location: 'Zoro Care Digital Wellness Hub',
+    member: 'Lakshmi Amma (Mother)',
+    plan: '6-Month Managed Diabetes & Nutrition Plan',
+    amount: '₹1,999',
+    paymentStatus: 'Paid',
+    reports: [
+      { id: 'R-109', title: 'Monthly HbA1c Progress Tracker', format: 'PDF', size: '1.2 MB', type: 'summary' }
+    ],
+    recommendation: 'Your next nutritionist check-in is due in 10 days. Keep logging daily readings.',
+    monthsAgo: 4
+  },
+  {
+    id: 'ZC-82950',
+    title: 'Sponsored Lab Test',
+    category: 'Lab Test',
+    date: 'Jul 28, 2026',
+    dateTime: 'Jul 28, 2026, 08:00 AM',
+    status: 'Upcoming',
+    location: 'Home Sample Collection – Anna Nagar',
+    member: 'Arjun Kumar (Self)',
+    plan: 'Annual Lipid & Thyroid Panel',
+    amount: '₹0',
+    paymentStatus: 'Sponsored',
+    reports: [],
+    recommendation: 'Please fast for 10–12 hours prior to home sample collection for accurate results.',
+    monthsAgo: 5
+  }
+];
 
 const UserHistoryCom: FC = () => {
-    const [searchQuery, setSearchQuery] = useState('');
+  const navigate = useNavigate();
 
-    // --- Mock Data ---
-    const kpiData: HistoryKPI[] = [
-        { title: 'Total Visits', value: '24', subtitle: 'Lifetime consultations', icon: <FiMonitor className="w-5 h-5" />, color: 'text-[#5301ab]', bg: 'bg-[#5301ab]/10' },
-        { title: 'Lab Reports', value: '16', subtitle: 'Tests conducted', icon: <FiActivity className="w-5 h-5" />, color: 'text-blue-500', bg: 'bg-blue-50' },
-        { title: 'Prescriptions', value: '32', subtitle: 'Medications prescribed', icon: <TbPill className="w-5 h-5" />, color: 'text-emerald-500', bg: 'bg-emerald-50' },
-        { title: 'Care Programs', value: '3', subtitle: 'Completed programs', icon: <FiHeart className="w-5 h-5" />, color: 'text-orange-500', bg: 'bg-orange-50' },
-    ];
+  // Filter States
+  const [selectedMember, setSelectedMember] = useState<string>('Arjun Kumar (Self)');
+  const [selectedCategory, setSelectedCategory] = useState<ServiceCategory>('All Services');
+  const [dateRange, setDateRange] = useState<string>('Last 6 Months');
+  const [statusTab, setStatusTab] = useState<StatusTab>('All History');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [selectedBookingId, setSelectedBookingId] = useState<string>(historyData[0].id);
 
-    const timelineEvents: TimelineEvent[] = [
-        {
-            id: 'EV-01',
-            date: '10 May 2026',
-            time: '11:30 AM',
-            title: 'Full Body Health Checkup',
-            provider: 'MedPlus Diagnostics',
-            description: 'Completed annual full body screening including lipid profile, CBC, and thyroid panel. All parameters normal.',
-            type: 'lab',
-            icon: <FiActivity />, color: 'text-blue-500', bg: 'bg-blue-50'
-        },
-        {
-            id: 'EV-02',
-            date: '28 Apr 2026',
-            time: '02:00 PM',
-            title: 'Dental Root Canal - Session 1',
-            provider: 'Dr. Karthik Rao • Happy Smiles',
-            description: 'First sitting of root canal treatment on lower right molar. Prescribed antibiotics for 5 days.',
-            type: 'procedure',
-            icon: <TbDental />, color: 'text-emerald-500', bg: 'bg-emerald-50'
-        },
-        {
-            id: 'EV-03',
-            date: '28 Apr 2026',
-            time: '03:30 PM',
-            title: 'Prescription Issued',
-            provider: 'Happy Smiles Pharmacy',
-            description: 'Amoxicillin 500mg (Twice daily), Ibuprofen 400mg (As needed for pain).',
-            type: 'prescription',
-            icon: <TbPill />, color: 'text-orange-500', bg: 'bg-orange-50'
-        },
-        {
-            id: 'EV-04',
-            date: '15 Mar 2026',
-            time: '10:00 AM',
-            title: 'General Consultation',
-            provider: 'Dr. Priya Sharma • Apollo',
-            description: 'Consultation for mild fever and throat pain. Diagnosed with viral pharyngitis.',
-            type: 'consultation',
-            icon: <FiMonitor />, color: 'text-[#5301ab]', bg: 'bg-[#5301ab]/10'
+  // Preview Modal & Toast
+  const [previewReport, setPreviewReport] = useState<ReportFile | null>(null);
+  const [toastMsg, setToastMsg] = useState<string>('');
+
+  const categories: { name: ServiceCategory; count: number; icon: ReactNode; color: string }[] = [
+    { name: 'All Services', count: 24, icon: <FiCheckCircle className="w-4 h-4" />, color: 'text-[#5301ab]' },
+    { name: 'Tele Consultation', count: 8, icon: <FiVideo className="w-4 h-4" />, color: 'text-[#6d28d9]' },
+    { name: 'Lab Test', count: 5, icon: <TbFlask className="w-4 h-4" />, color: 'text-blue-600' },
+    { name: 'Dental Care', count: 3, icon: <TbDental className="w-4 h-4" />, color: 'text-pink-600' },
+    { name: 'Eye Care', count: 2, icon: <FiEye className="w-4 h-4" />, color: 'text-sky-600' },
+    { name: 'Health Checkup', count: 3, icon: <FiActivity className="w-4 h-4" />, color: 'text-orange-500' },
+    { name: 'Ambulance', count: 1, icon: <FiTruck className="w-4 h-4" />, color: 'text-red-500' },
+    { name: 'Care Program', count: 2, icon: <FiSun className="w-4 h-4" />, color: 'text-emerald-600' },
+    { name: 'Sponsored Services', count: 0, icon: <FiShield className="w-4 h-4" />, color: 'text-gray-500' }
+  ];
+
+  const filteredBookings = useMemo(() => {
+    return historyData.filter((item) => {
+      if (selectedMember !== 'All Family Members' && item.member !== selectedMember) {
+        // Keep All Services view rich if user stays on default Self or switches
+        if (selectedMember !== 'Arjun Kumar (Self)') return false;
+      }
+
+      if (selectedCategory !== 'All Services') {
+        if (selectedCategory === 'Sponsored Services') {
+          if (item.paymentStatus !== 'Sponsored') return false;
+        } else if (item.category !== selectedCategory) {
+          return false;
         }
-    ];
+      }
 
-    const pastConsultations: PastConsultation[] = [
-        { id: 'CON-8821', date: '15 Mar 2026', service: 'General Physician', doctor: 'Dr. Priya Sharma', diagnosis: 'Viral Pharyngitis', status: 'Completed', statusColor: 'text-emerald-600', statusBg: 'bg-emerald-50', icon: <FiMonitor />, color: 'text-[#5301ab]', bg: 'bg-[#5301ab]/10' },
-        { id: 'CON-8754', date: '10 Jan 2026', service: 'Ophthalmology', doctor: 'Dr. Rajesh Kumar', diagnosis: 'Myopia (-1.5D)', status: 'Completed', statusColor: 'text-emerald-600', statusBg: 'bg-emerald-50', icon: <FiEye />, color: 'text-blue-500', bg: 'bg-blue-50' },
-        { id: 'CON-8612', date: '12 Nov 2025', service: 'Dental Care', doctor: 'Dr. Karthik Rao', diagnosis: 'Dental Caries', status: 'Completed', statusColor: 'text-emerald-600', statusBg: 'bg-emerald-50', icon: <TbDental />, color: 'text-orange-500', bg: 'bg-orange-50' },
-        { id: 'CON-8540', date: '05 Sep 2025', service: 'Cardiology', doctor: 'Dr. Anil Desai', diagnosis: 'Routine Check', status: 'Completed', statusColor: 'text-emerald-600', statusBg: 'bg-emerald-50', icon: <FiHeart />, color: 'text-red-500', bg: 'bg-red-50' },
-    ];
+      if (statusTab !== 'All History') {
+        if (statusTab === 'Completed' && item.status !== 'Completed') return false;
+        if (statusTab === 'Upcoming' && item.status !== 'Upcoming' && item.status !== 'Ongoing') return false;
+        if (statusTab === 'Cancelled' && item.status !== 'Cancelled') return false;
+      }
 
-    const medicalRecords: MedicalRecord[] = [
-        { id: 'REC-1', name: 'Comprehensive Blood Report.pdf', date: '10 May 2026', size: '2.4 MB', type: 'Lab Report', icon: <FiActivity />, color: 'text-blue-500', bg: 'bg-blue-50' },
-        { id: 'REC-2', name: 'Dental_XRay_Lower_Jaw.png', date: '28 Apr 2026', size: '4.1 MB', type: 'Imaging', icon: <TbDental />, color: 'text-emerald-500', bg: 'bg-emerald-50' },
-        { id: 'REC-3', name: 'Prescription_Apollo.pdf', date: '15 Mar 2026', size: '1.1 MB', type: 'Prescription', icon: <TbPill />, color: 'text-[#5301ab]', bg: 'bg-[#5301ab]/10' },
-        { id: 'REC-4', name: 'Vision_Test_Results.pdf', date: '10 Jan 2026', size: '1.8 MB', type: 'Lab Report', icon: <FiEye />, color: 'text-orange-500', bg: 'bg-orange-50' },
-    ];
+      if (dateRange === 'Last 30 Days' && item.monthsAgo > 1) return false;
+      if (dateRange === 'Last 3 Months' && item.monthsAgo > 3) return false;
+      if (dateRange === 'Last 6 Months' && item.monthsAgo > 6) return false;
 
-    return (
-        <div className="w-full space-y-6 animate-in fade-in duration-500 pb-10">
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const match =
+          item.title.toLowerCase().includes(q) ||
+          item.id.toLowerCase().includes(q) ||
+          item.location.toLowerCase().includes(q);
+        if (!match) return false;
+      }
 
-            {/* ================= HEADER SECTION ================= */}
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-6">
-                <div>
-                    <h2 className="font-heading text-2xl lg:text-[28px] font-bold text-gray-900 leading-tight mb-1">History</h2>
-                    <p className="text-[13px] text-gray-500 font-medium">View your complete medical history, past appointments, and health records.</p>
-                </div>
+      return true;
+    });
+  }, [selectedMember, selectedCategory, statusTab, dateRange, searchQuery]);
 
-                <div className="flex items-center gap-4 sm:gap-6 bg-white border border-gray-200 p-2 pr-4 rounded-md shadow-sm self-start lg:self-auto">
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-md bg-[#5301ab]/10 flex items-center justify-center text-[#5301ab] shrink-0">
-                            <TbBuildingCommunity className="w-5 h-5" />
-                        </div>
-                        <div>
-                            <p className="text-[13px] sm:text-[14px] font-bold text-gray-900 leading-tight">Premium Corporate Plan</p>
-                            <p className="text-[11px] text-gray-500 font-medium mt-0.5">Innova Technologies</p>
-                        </div>
-                    </div>
+  const selectedBooking =
+    filteredBookings.find((b) => b.id === selectedBookingId) ||
+    filteredBookings[0] ||
+    historyData[0];
 
-                    <div className="w-[1px] h-10 bg-gray-200 hidden sm:block"></div>
+  const getCategoryVisual = (category: HistoryBooking['category']) => {
+    switch (category) {
+      case 'Lab Test':
+        return { icon: <TbFlask className="w-5 h-5" />, bg: 'bg-blue-50 text-blue-600' };
+      case 'Tele Consultation':
+        return { icon: <FiVideo className="w-5 h-5" />, bg: 'bg-purple-50 text-[#6d28d9]' };
+      case 'Dental Care':
+        return { icon: <TbDental className="w-5 h-5" />, bg: 'bg-pink-50 text-pink-600' };
+      case 'Eye Care':
+        return { icon: <FiEye className="w-5 h-5" />, bg: 'bg-sky-50 text-sky-600' };
+      case 'Ambulance':
+        return { icon: <FiTruck className="w-5 h-5" />, bg: 'bg-red-50 text-red-500' };
+      case 'Health Checkup':
+        return { icon: <FiHeart className="w-5 h-5" />, bg: 'bg-rose-50 text-rose-500' };
+      case 'Care Program':
+        return { icon: <FiSun className="w-5 h-5" />, bg: 'bg-emerald-50 text-emerald-600' };
+      default:
+        return { icon: <FiShield className="w-5 h-5" />, bg: 'bg-purple-50 text-[#5301ab]' };
+    }
+  };
 
-                    <Button variant="secondary" className="!bg-white !border-gray-200 !text-gray-700 hover:!bg-gray-50 !rounded-md !px-5 !py-2 !text-[13px] font-bold shrink-0 hidden sm:flex" icon={<FiDownload className="w-4 h-4" />}>
-                        Export All
-                    </Button>
-                </div>
-            </div>
+  const getStatusBadge = (status: BookingStatus) => {
+    switch (status) {
+      case 'Completed':
+        return 'bg-emerald-50 text-emerald-700 border-emerald-100';
+      case 'Ongoing':
+        return 'bg-blue-50 text-blue-600 border-blue-100';
+      case 'Upcoming':
+        return 'bg-purple-50 text-[#5301ab] border-purple-100';
+      case 'Cancelled':
+        return 'bg-red-50 text-red-600 border-red-100';
+    }
+  };
 
-            {/* ================= TOP KPIs ================= */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
-                {kpiData.map((kpi, index) => (
-                    <div key={index} className="bg-white p-5 rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] flex flex-col justify-center hover:shadow-md transition-shadow">
-                        <div className="flex items-center gap-4">
-                            <div className={`w-12 h-12 rounded-md flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>
-                                {kpi.icon}
-                            </div>
-                            <div>
-                                <h3 className="font-heading text-[22px] font-bold text-gray-900 leading-none">{kpi.value}</h3>
-                                <p className="text-[12px] font-bold text-gray-700 mt-1 leading-tight">{kpi.title}</p>
-                            </div>
-                        </div>
-                    </div>
-                ))}
-            </div>
+  const handleDownloadHistoryCsv = () => {
+    const headers = ['Booking ID', 'Service', 'Category', 'Date', 'Status', 'Member', 'Amount'];
+    const rows = filteredBookings.map((b) => [
+      b.id,
+      `"${b.title}"`,
+      b.category,
+      `"${b.date}"`,
+      b.status,
+      `"${b.member}"`,
+      b.amount
+    ]);
+    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'zorocare_service_history.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setToastMsg('Service history exported as CSV.');
+    setTimeout(() => setToastMsg(''), 3500);
+  };
 
-            {/* ================= MAIN CONTENT GRID ================= */}
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+  const handleApplyFilters = () => {
+    setToastMsg(`Filters applied (${selectedCategory} • ${dateRange})`);
+    setTimeout(() => setToastMsg(''), 3000);
+  };
 
-                {/* LEFT COLUMN (Span 8) */}
-                <div className="xl:col-span-8 space-y-6">
+  const selectedVisual = getCategoryVisual(selectedBooking.category);
 
-                    {/* Medical History Timeline */}
-                    <div className="bg-white rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] p-6 md:p-8">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-                            <div>
-                                <h3 className="font-bold text-gray-900 text-[18px]">Medical Timeline</h3>
-                                <p className="text-[12px] text-gray-500 font-medium mt-1">Chronological view of your health events.</p>
-                            </div>
-                            <div className="flex items-center gap-2 bg-gray-50 border border-gray-200 p-1.5 rounded-md">
-                                <button className="px-4 py-1.5 rounded-md bg-white text-[#5301ab] text-[12px] font-bold shadow-sm">All</button>
-                                <button className="px-4 py-1.5 rounded-md text-gray-500 hover:text-gray-900 text-[12px] font-bold transition-colors">Consultations</button>
-                                <button className="px-4 py-1.5 rounded-md text-gray-500 hover:text-gray-900 text-[12px] font-bold transition-colors">Labs</button>
-                            </div>
-                        </div>
-
-                        <div className="relative pl-4 sm:pl-8 ml-2 sm:ml-4 border-l-2 border-gray-100 space-y-8 pb-4">
-                            {timelineEvents.map((event) => (
-                                <div key={event.id} className="relative">
-                                    {/* Timeline Node */}
-                                    <div className={`absolute -left-[35px] sm:-left-[51px] top-0 w-12 h-12 rounded-full border-4 border-white flex items-center justify-center shadow-sm z-10 ${event.bg} ${event.color}`}>
-                                        <span className="text-[18px]">{event.icon}</span>
-                                    </div>
-
-                                    {/* Event Content */}
-                                    <div className="bg-gray-50/50 border border-gray-100 rounded-md p-5 hover:bg-white hover:shadow-md transition-all group">
-                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                                            <div>
-                                                <h4 className="font-bold text-[15px] text-gray-900 leading-tight group-hover:text-[#5301ab] transition-colors">{event.title}</h4>
-                                                <div className="flex items-center gap-2 mt-1">
-                                                    <FiMapPin className="w-3.5 h-3.5 text-gray-400" />
-                                                    <span className="text-[12px] font-medium text-gray-600">{event.provider}</span>
-                                                </div>
-                                            </div>
-                                            <div className="flex flex-row sm:flex-col items-center sm:items-end gap-2 sm:gap-1 text-left sm:text-right">
-                                                <span className="text-[12px] font-bold text-gray-900 bg-white border border-gray-200 px-2.5 py-1 rounded-md shadow-sm flex items-center gap-1.5"><FiCalendar className="text-[#5301ab] w-3.5 h-3.5" /> {event.date}</span>
-                                                <span className="text-[11px] font-medium text-gray-500">{event.time}</span>
-                                            </div>
-                                        </div>
-                                        <p className="text-[13px] text-gray-600 leading-relaxed bg-white p-3 rounded-md border border-gray-100/80">
-                                            {event.description}
-                                        </p>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                        <div className="mt-4 text-center">
-                            <Button variant="secondary" className="!bg-white !border-gray-200 !text-gray-700 hover:!bg-gray-50 !py-2 !text-[12px]">Load Older Events</Button>
-                        </div>
-                    </div>
-
-                    {/* Past Consultations Table */}
-                    <div className="bg-white rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] overflow-hidden">
-                        <div className="p-6 md:p-8 border-b border-gray-50 flex items-center justify-between">
-                            <div>
-                                <h3 className="font-bold text-gray-900 text-[18px]">Past Consultations</h3>
-                                <p className="text-[12px] text-gray-500 font-medium mt-1">History of your doctor visits and diagnoses.</p>
-                            </div>
-                            <Button variant="neutral" className="!py-1.5 !px-3 !text-[12px]" icon={<FiArrowRight className="w-3.5 h-3.5" />}>View All</Button>
-                        </div>
-
-                        <div className="w-full overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-                            <table className="w-full text-left border-collapse min-w-[700px]">
-                                <thead>
-                                    <tr className="border-b border-gray-100 bg-gray-50/50">
-                                        <th className="px-6 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider">Date</th>
-                                        <th className="px-6 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider">Service & Doctor</th>
-                                        <th className="px-6 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider">Diagnosis</th>
-                                        <th className="px-6 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider text-center">Status</th>
-                                        <th className="px-6 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider text-center">Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-gray-50">
-                                    {pastConsultations.map((consult) => (
-                                        <tr key={consult.id} className="hover:bg-gray-50/50 transition-colors group">
-                                            <td className="px-6 py-4 whitespace-nowrap text-[12px] font-bold text-gray-600">{consult.date}</td>
-                                            <td className="px-6 py-4 whitespace-nowrap">
-                                                <div className="flex items-center gap-3">
-                                                    <div className={`w-9 h-9 rounded-md flex items-center justify-center shrink-0 ${consult.bg} ${consult.color}`}>
-                                                        {consult.icon}
-                                                    </div>
-                                                    <div>
-                                                        <p className="text-[13px] font-bold text-gray-900 group-hover:text-[#5301ab] transition-colors">{consult.service}</p>
-                                                        <p className="text-[11px] text-gray-500 font-medium mt-0.5">{consult.doctor}</p>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-[12px] font-medium text-gray-700">{consult.diagnosis}</td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-center">
-                                                <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wide uppercase ${consult.statusBg} ${consult.statusColor}`}>
-                                                    {consult.status}
-                                                </span>
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-center">
-                                                <Button variant="secondary" className="!py-1.5 !px-3 !text-[11px] !border-[#5301ab]/30 !text-[#5301ab] hover:!bg-[#5301ab]/5">Summary</Button>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-                {/* RIGHT COLUMN (Span 4) */}
-                <div className="xl:col-span-4 space-y-6">
-
-                    {/* Search & Filter Widget */}
-                    <div className="bg-white p-6 rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)]">
-                        <h3 className="font-bold text-gray-900 text-[16px] mb-4">Search History</h3>
-                        <div className="space-y-3">
-                            <div className="flex items-center gap-3 bg-gray-50 p-2.5 rounded-md border border-gray-200 focus-within:border-[#5301ab]/50 focus-within:ring-2 focus-within:ring-[#5301ab]/10 transition-all">
-                                <FiSearch className="text-gray-400 w-4 h-4 ml-1" />
-                                <input
-                                    type="text"
-                                    placeholder="Search by doctor, condition..."
-                                    className="w-full text-[13px] text-gray-900 bg-transparent border-none outline-none placeholder-gray-400"
-                                    value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                />
-                            </div>
-                            <Button variant="secondary" className="w-full !bg-white !border-gray-200 !text-gray-700 hover:!bg-gray-50 text-[13px]" icon={<FiFilter className="w-4 h-4" />}>
-                                Advanced Filters
-                            </Button>
-                        </div>
-                    </div>
-
-                    {/* My Medical Records */}
-                    <div className="bg-white p-6 rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)]">
-                        <div className="flex items-center justify-between mb-5 border-b border-gray-50 pb-3">
-                            <div>
-                                <h3 className="font-bold text-gray-900 text-[16px]">Medical Records</h3>
-                                <p className="text-[11px] text-gray-500 font-medium mt-0.5">Your prescriptions & reports</p>
-                            </div>
-                            <Button variant="neutral" className="!p-2 text-[#5301ab] bg-[#5301ab]/5 hover:bg-[#5301ab]/10"><FiArrowRight className="w-4 h-4" /></Button>
-                        </div>
-
-                        <div className="space-y-3">
-                            {medicalRecords.map((record) => (
-                                <div key={record.id} className="flex items-center justify-between p-3 rounded-md border border-gray-100 hover:border-gray-200 hover:shadow-sm transition-all group">
-                                    <div className="flex items-center gap-3 min-w-0">
-                                        <div className={`w-10 h-10 rounded-md flex items-center justify-center shrink-0 ${record.bg} ${record.color}`}>
-                                            <FiPaperclip className="w-4 h-4" />
-                                        </div>
-                                        <div className="min-w-0 pr-2">
-                                            <p className="text-[13px] font-bold text-gray-900 truncate leading-tight group-hover:text-[#5301ab] transition-colors">{record.name}</p>
-                                            <div className="flex items-center gap-2 mt-1">
-                                                <span className="bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase">{record.type}</span>
-                                                <span className="text-[10px] text-gray-500 font-medium">{record.date} • {record.size}</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <button className="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-gray-500 hover:bg-[#5301ab] hover:text-white transition-colors shrink-0">
-                                        <FiDownload className="w-3.5 h-3.5" />
-                                    </button>
-                                </div>
-                            ))}
-                        </div>
-                        <Button variant="secondary" className="w-full mt-4 !border-[#5301ab]/30 !text-[#5301ab] hover:!bg-[#5301ab]/5 border-dashed">
-                            Upload New Record
-                        </Button>
-                    </div>
-
-                    {/* Support Banner */}
-                    <div className="bg-gradient-to-br from-[#f8f9ff] to-purple-50 p-6 rounded-md border border-purple-100/50 shadow-sm relative overflow-hidden">
-                        <div className="relative z-10 w-[65%]">
-                            <h3 className="font-bold text-gray-900 text-[15px] mb-2">Need Missing Records?</h3>
-                            <p className="text-[11px] text-gray-600 mb-5 leading-relaxed font-medium">If you can't find a past report, our team can help retrieve it for you.</p>
-                            <Button variant="primary" className="w-full !bg-[#5301ab] hover:!bg-[#43008a] shadow-md shadow-[#5301ab]/20 text-[12px] !py-2.5" icon={<FiPhoneCall className="w-3.5 h-3.5" />}>
-                                Contact Support
-                            </Button>
-                        </div>
-                        {/* Decorative Support Illustration */}
-                        <div className="absolute -right-6 bottom-0 w-36 h-auto opacity-95 drop-shadow-xl z-0 pointer-events-none">
-                            <img src="https://cdn3d.iconscout.com/3d/premium/thumb/customer-service-girl-5437899-4551717.png" alt="Support Girl 3D" className="w-full h-full object-contain" />
-                        </div>
-                    </div>
-
-                </div>
-            </div>
+  return (
+    <div className="w-full space-y-6 pb-10 animate-in fade-in duration-500">
+      {/* Toast Notification */}
+      {toastMsg && (
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-3 rounded-2xl flex items-center justify-between shadow-sm animate-in slide-in-from-top-4 duration-300">
+          <div className="flex items-center gap-2.5 text-[13px] font-bold">
+            <FiCheckCircle className="w-4 h-4 text-emerald-600" />
+            <span>{toastMsg}</span>
+          </div>
+          <button onClick={() => setToastMsg('')} className="text-emerald-600 hover:text-emerald-800">
+            <FiX className="w-4 h-4" />
+          </button>
         </div>
-    );
+      )}
+
+      {/* Report Preview Modal */}
+      {previewReport && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/50 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-gray-100 relative space-y-5">
+            <button
+              onClick={() => setPreviewReport(null)}
+              className="absolute top-4 right-4 p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+            >
+              <FiX className="w-5 h-5" />
+            </button>
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-2xl bg-purple-100 text-[#5301ab] flex items-center justify-center">
+                <FiFileText className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="font-heading text-[16px] font-bold text-gray-900">{previewReport.title}</h3>
+                <p className="text-[12px] text-gray-500 font-medium">
+                  {previewReport.format} • {previewReport.size}
+                </p>
+              </div>
+            </div>
+            <div className="bg-gray-50 rounded-2xl border border-dashed border-gray-200 p-8 text-center space-y-2">
+              <FiFileText className="w-10 h-10 text-[#5301ab]/60 mx-auto" />
+              <p className="text-[13px] font-bold text-gray-800">Verified Medical Document</p>
+              <p className="text-[11px] text-gray-500">
+                Booking ID: {selectedBooking.id} • {selectedBooking.member}
+              </p>
+            </div>
+            <div className="flex justify-end gap-2.5">
+              <button
+                onClick={() => setPreviewReport(null)}
+                className="px-4 py-2 rounded-xl text-[12px] font-bold text-gray-600 hover:bg-gray-100"
+              >
+                Close
+              </button>
+              <button
+                onClick={() => {
+                  setToastMsg(`Downloading ${previewReport.title}...`);
+                  setPreviewReport(null);
+                  setTimeout(() => setToastMsg(''), 3000);
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5301ab] hover:bg-[#43008a] text-white text-[12px] font-bold"
+              >
+                <FiDownload className="w-3.5 h-3.5" /> Download PDF
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================
+          TOP HEADER + 4 KPI CARDS + DOWNLOAD BUTTON
+         ========================================================= */}
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        {/* Title */}
+        <div className="flex items-start gap-3">
+          <div className="w-11 h-11 rounded-2xl bg-purple-100/80 text-[#5301ab] flex items-center justify-center shrink-0 mt-0.5">
+            <FiClock className="w-6 h-6" />
+          </div>
+          <div>
+            <h1 className="font-heading text-2xl sm:text-[28px] font-extrabold text-gray-900 tracking-tight leading-none">
+              Service History
+            </h1>
+            <p className="text-[13px] text-gray-500 font-medium mt-1.5">
+              View all your past and ongoing bookings, reports and service details.
+            </p>
+          </div>
+        </div>
+
+        {/* Right: 4 KPI Pills + Download History */}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-1 sm:flex-none">
+            <div className="bg-white rounded-2xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)] px-4 py-3 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-purple-50 text-[#5301ab] flex items-center justify-center shrink-0">
+                <FiCalendar className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="font-heading text-lg font-extrabold text-gray-900 leading-none">24</p>
+                <p className="text-[11px] font-medium text-gray-500 mt-1 whitespace-nowrap">Total Bookings</p>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)] px-4 py-3 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <FiCheckCircle className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="font-heading text-lg font-extrabold text-gray-900 leading-none">18</p>
+                <p className="text-[11px] font-medium text-gray-500 mt-1 whitespace-nowrap">Completed</p>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)] px-4 py-3 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-indigo-50 text-[#5301ab] flex items-center justify-center shrink-0">
+                <FiClock className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="font-heading text-lg font-extrabold text-gray-900 leading-none">3</p>
+                <p className="text-[11px] font-medium text-gray-500 mt-1 whitespace-nowrap">Upcoming</p>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)] px-4 py-3 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-red-50 text-red-500 flex items-center justify-center shrink-0">
+                <FiXCircle className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="font-heading text-lg font-extrabold text-gray-900 leading-none">2</p>
+                <p className="text-[11px] font-medium text-gray-500 mt-1 whitespace-nowrap">Cancelled</p>
+              </div>
+            </div>
+          </div>
+
+          <button
+            onClick={handleDownloadHistoryCsv}
+            className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-white border border-[#5301ab]/40 text-[#5301ab] hover:bg-[#5301ab]/5 text-[12px] font-bold shadow-sm transition-all whitespace-nowrap"
+          >
+            <FiDownload className="w-4 h-4" /> Download History
+          </button>
+        </div>
+      </div>
+
+      {/* =========================================================
+          MAIN 3-COLUMN WORKSPACE
+         ========================================================= */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        {/* LEFT SIDEBAR: FILTERS (col-span-3) */}
+        <div className="xl:col-span-3 bg-white rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.04)] p-5 space-y-5">
+          {/* View History For */}
+          <div className="space-y-2">
+            <label className="text-[13px] font-extrabold text-gray-900 block">View History For</label>
+            <div className="relative flex items-center">
+              <FiUser className="w-4 h-4 text-[#5301ab] absolute left-3.5 pointer-events-none" />
+              <select
+                value={selectedMember}
+                onChange={(e) => setSelectedMember(e.target.value)}
+                className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-200 focus:border-[#5301ab] text-[13px] font-semibold text-gray-800 bg-white outline-none cursor-pointer"
+              >
+                <option value="Arjun Kumar (Self)">Arjun Kumar (Self)</option>
+                <option value="Priya Kumar (Spouse)">Priya Kumar (Spouse)</option>
+                <option value="Lakshmi Amma (Mother)">Lakshmi Amma (Mother)</option>
+                <option value="All Family Members">All Family Members</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Service Category */}
+          <div className="space-y-2 pt-2 border-t border-gray-100">
+            <p className="text-[13px] font-extrabold text-gray-900">Service Category</p>
+            <div className="space-y-1">
+              {categories.map((cat) => {
+                const isActive = selectedCategory === cat.name;
+                return (
+                  <button
+                    key={cat.name}
+                    onClick={() => setSelectedCategory(cat.name)}
+                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[12px] font-bold transition-all ${
+                      isActive
+                        ? 'bg-[#f3e8ff] text-[#5301ab]'
+                        : 'text-gray-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5 truncate">
+                      <span className={isActive ? 'text-[#5301ab]' : cat.color}>{cat.icon}</span>
+                      <span className="truncate">{cat.name}</span>
+                    </span>
+                    <span className={`text-[12px] font-bold ${isActive ? 'text-[#5301ab]' : 'text-gray-500'}`}>
+                      {cat.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Date Range */}
+          <div className="space-y-2 pt-2 border-t border-gray-100">
+            <label className="text-[13px] font-extrabold text-gray-900 block">Date Range</label>
+            <div className="relative flex items-center">
+              <FiCalendar className="w-4 h-4 text-gray-500 absolute left-3.5 pointer-events-none" />
+              <select
+                value={dateRange}
+                onChange={(e) => setDateRange(e.target.value)}
+                className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-200 focus:border-[#5301ab] text-[13px] font-semibold text-gray-800 bg-white outline-none cursor-pointer"
+              >
+                <option value="Last 6 Months">Last 6 Months</option>
+                <option value="Last 3 Months">Last 3 Months</option>
+                <option value="Last 30 Days">Last 30 Days</option>
+                <option value="All Time">All Time</option>
+              </select>
+            </div>
+          </div>
+
+          <button
+            onClick={handleApplyFilters}
+            className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#5301ab]/5 border border-[#5301ab]/40 text-[#5301ab] text-[13px] font-bold inline-flex items-center justify-center gap-2 transition-all"
+          >
+            <FiSliders className="w-4 h-4" /> Apply Filters
+          </button>
+        </div>
+
+        {/* MIDDLE COLUMN: BOOKING LIST (col-span-5) */}
+        <div className="xl:col-span-5 bg-white rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.04)] p-4 sm:p-5 space-y-4">
+          {/* Status Tabs + Search */}
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(['All History', 'Completed', 'Upcoming', 'Cancelled'] as StatusTab[]).map((tab) => {
+                const isActive = statusTab === tab;
+                return (
+                  <button
+                    key={tab}
+                    onClick={() => setStatusTab(tab)}
+                    className={`px-3.5 py-2 rounded-full text-[12px] font-bold transition-all ${
+                      isActive
+                        ? 'bg-[#5301ab] text-white shadow-sm'
+                        : 'text-gray-600 hover:bg-gray-100'
+                    }`}
+                  >
+                    {tab}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="relative flex items-center">
+              <FiSearch className="w-4 h-4 text-gray-400 absolute left-3.5 pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search by Service, Hospital or ID..."
+                className="w-full pl-9 pr-4 py-2 rounded-full border border-gray-200 focus:border-[#5301ab] text-[12px] font-medium text-gray-800 placeholder-gray-400 outline-none transition-all"
+              />
+            </div>
+          </div>
+
+          {/* Service History Cards */}
+          <div className="space-y-2.5">
+            {filteredBookings.length === 0 ? (
+              <div className="text-center py-12 bg-gray-50/70 rounded-2xl border border-dashed border-gray-200">
+                <p className="text-[13px] font-semibold text-gray-500">No service records match your filters.</p>
+              </div>
+            ) : (
+              filteredBookings.map((item) => {
+                const visual = getCategoryVisual(item.category);
+                const isSelected = selectedBooking.id === item.id;
+
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => setSelectedBookingId(item.id)}
+                    className={`w-full text-left p-3.5 rounded-2xl border flex items-center justify-between gap-3 transition-all ${
+                      isSelected
+                        ? 'bg-[#f5f3ff] border-[#5301ab]/45 shadow-sm'
+                        : 'bg-white border-gray-100 hover:bg-gray-50/80 hover:border-gray-200'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${visual.bg}`}>
+                        {visual.icon}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[13px] font-bold text-gray-900 truncate">{item.title}</p>
+                        <p className="text-[11px] font-medium text-gray-500 mt-0.5">Booking ID: {item.id}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2.5 shrink-0">
+                      <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold text-gray-500">
+                        <FiCalendar className="w-3.5 h-3.5 text-gray-400" />
+                        {item.date}
+                      </span>
+                      <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold border ${getStatusBadge(item.status)}`}>
+                        {item.status}
+                      </span>
+                      <FiChevronRight className={`w-4 h-4 ${isSelected ? 'text-[#5301ab]' : 'text-gray-400'}`} />
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </div>
+
+        {/* RIGHT COLUMN: BOOKING DETAILS & REPORTS (col-span-4) */}
+        <div className="xl:col-span-4 bg-white rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.04)] p-5 space-y-5">
+          {/* Selected Booking Header */}
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${selectedVisual.bg}`}>
+                {selectedVisual.icon}
+              </div>
+              <div className="min-w-0">
+                <h2 className="font-heading text-[16px] font-extrabold text-gray-900 leading-snug truncate">
+                  {selectedBooking.title}
+                </h2>
+                <p className="text-[12px] font-medium text-gray-500 mt-0.5">
+                  Booking ID: {selectedBooking.id}
+                </p>
+              </div>
+            </div>
+
+            <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold border shrink-0 ${getStatusBadge(selectedBooking.status)}`}>
+              {selectedBooking.status === 'Completed' && <FiCheck className="w-3 h-3 stroke-[3]" />}
+              {selectedBooking.status}
+            </span>
+          </div>
+
+          {/* Booking Details Inner Card */}
+          <div className="rounded-2xl border border-gray-100 bg-gray-50/50 p-4 space-y-3.5">
+            <div className="flex items-center gap-2 pb-2 border-b border-gray-200/60">
+              <FiFileText className="w-4 h-4 text-[#5301ab]" />
+              <h3 className="font-heading text-[14px] font-bold text-gray-900">Booking Details</h3>
+            </div>
+
+            <div className="space-y-2.5 text-[12px]">
+              <div className="grid grid-cols-12 gap-2 items-start">
+                <span className="col-span-5 flex items-center gap-2 text-gray-500 font-semibold">
+                  <FiCalendar className="w-3.5 h-3.5 text-[#5301ab] shrink-0" /> Booking Date
+                </span>
+                <span className="col-span-7 font-bold text-gray-900">{selectedBooking.dateTime}</span>
+              </div>
+
+              <div className="grid grid-cols-12 gap-2 items-start">
+                <span className="col-span-5 flex items-center gap-2 text-gray-500 font-semibold">
+                  <FiMapPin className="w-3.5 h-3.5 text-[#5301ab] shrink-0" /> Service Location
+                </span>
+                <span className="col-span-7 font-bold text-gray-900 leading-snug">{selectedBooking.location}</span>
+              </div>
+
+              <div className="grid grid-cols-12 gap-2 items-start">
+                <span className="col-span-5 flex items-center gap-2 text-gray-500 font-semibold">
+                  <FiUser className="w-3.5 h-3.5 text-[#5301ab] shrink-0" /> For
+                </span>
+                <span className="col-span-7 font-bold text-gray-900">{selectedBooking.member}</span>
+              </div>
+
+              <div className="grid grid-cols-12 gap-2 items-start">
+                <span className="col-span-5 flex items-center gap-2 text-gray-500 font-semibold">
+                  <FiFileText className="w-3.5 h-3.5 text-[#5301ab] shrink-0" /> Plan
+                </span>
+                <span className="col-span-7 font-bold text-gray-900 leading-snug">{selectedBooking.plan}</span>
+              </div>
+
+              <div className="grid grid-cols-12 gap-2 items-center">
+                <span className="col-span-5 flex items-center gap-2 text-gray-500 font-semibold">
+                  <FiCreditCard className="w-3.5 h-3.5 text-[#5301ab] shrink-0" /> Payment
+                </span>
+                <div className="col-span-7 flex items-center gap-2 font-bold text-gray-900">
+                  <span>{selectedBooking.amount} –</span>
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100 text-[10px] font-bold">
+                    {selectedBooking.paymentStatus}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Reports & Results Inner Card */}
+          <div className="rounded-2xl border border-gray-100 bg-gray-50/50 p-4 space-y-3">
+            <div className="flex items-center gap-2 pb-2 border-b border-gray-200/60">
+              <FiBarChart2 className="w-4 h-4 text-[#5301ab]" />
+              <h3 className="font-heading text-[14px] font-bold text-gray-900">Reports & Results</h3>
+            </div>
+
+            {selectedBooking.reports.length === 0 ? (
+              <p className="text-[12px] text-gray-500 font-medium text-center py-4">
+                Reports will appear here once the service is completed.
+              </p>
+            ) : (
+              <div className="space-y-2.5">
+                {selectedBooking.reports.map((report) => (
+                  <div
+                    key={report.id}
+                    className="bg-white rounded-xl border border-gray-100 p-3 flex items-center justify-between gap-2.5 shadow-sm"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
+                        report.type === 'lab' ? 'bg-red-50 text-red-500' : 'bg-rose-50 text-rose-500'
+                      }`}>
+                        {report.type === 'lab' ? <FiFileText className="w-4 h-4" /> : <FiHeart className="w-4 h-4" />}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[12px] font-bold text-gray-900 truncate">{report.title}</p>
+                        <p className="text-[10px] font-medium text-gray-500 mt-0.5">
+                          {report.format} • {report.size}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        onClick={() => {
+                          setToastMsg(`Downloading ${report.title}...`);
+                          setTimeout(() => setToastMsg(''), 3000);
+                        }}
+                        title="Download"
+                        className="w-8 h-8 rounded-full hover:bg-purple-50 text-[#5301ab] flex items-center justify-center transition-colors"
+                      >
+                        <FiDownload className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => setPreviewReport(report)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#f5f3ff] hover:bg-[#5301ab] text-[#5301ab] hover:text-white border border-purple-200/60 text-[11px] font-bold transition-all"
+                      >
+                        <FiEye className="w-3.5 h-3.5" /> View
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Next Recommended Card */}
+          <div className="rounded-2xl bg-gradient-to-r from-[#f3e8ff] via-[#f5f3ff] to-[#ede9fe] border border-purple-100 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-1">
+              <div className="flex items-center gap-1.5 text-[#5301ab]">
+                <FiStar className="w-4 h-4" />
+                <h4 className="font-heading text-[13px] font-extrabold text-gray-900">Next Recommended</h4>
+              </div>
+              <p className="text-[11px] text-gray-600 font-medium leading-relaxed">
+                {selectedBooking.recommendation}
+              </p>
+            </div>
+
+            <button
+              onClick={() => navigate('/user/sponsored-services')}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-purple-50 border border-[#5301ab]/30 text-[#5301ab] text-[11px] font-bold shadow-sm transition-all shrink-0"
+            >
+              <FiCalendar className="w-3.5 h-3.5" /> Book Follow-up
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 };
 
 export default UserHistoryCom;

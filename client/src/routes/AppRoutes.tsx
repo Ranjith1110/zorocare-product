@@ -33,6 +33,8 @@ import AdminServiceHub from '../pages/admin/AdminServiceHub';
 
 // User Pages
 import UserDashboard from '../pages/user/UserDashboard';
+import UserDependents from '../pages/user/UserDependents';
+import UserSmartRing from '../pages/user/UserSmartRing';
 import UserMyBenefits from '../pages/user/UserMyBenefits';
 import UserSponsoredServices from '../pages/user/UserSponsoredServices';
 import UserMyHealth from '../pages/user/UserMyHealth';
@@ -143,6 +145,8 @@ export const AppRoutes: FC = () => {
       >
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<UserDashboard />} />
+        <Route path="dependents" element={<UserDependents />} />
+        <Route path="smart-ring" element={<UserSmartRing />} />
         <Route path="benefits" element={<UserMyBenefits />} />
         <Route path="sponsored-services" element={<UserSponsoredServices />} />
         <Route path="health" element={<UserMyHealth />} />

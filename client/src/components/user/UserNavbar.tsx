@@ -144,12 +144,6 @@ const UserNavbar: FC = () => {
                     </div>
 
                     <div className="flex items-center gap-3 shrink-0">
-                        <div className="hidden xl:flex items-center space-x-3">
-                            <button className="flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold text-gray-600 bg-white shadow-sm border border-gray-100 transition-all hover:border-[#5301ab]/30 hover:text-[#5301ab]">
-                                <MdSubscriptions className="w-4 h-4" />
-                                My Plan
-                            </button>
-                        </div>
 
                         <button className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white text-gray-500 shadow-sm border border-gray-100 transition-all hover:border-[#fd5800]/30 hover:text-[#fd5800]">
                             <span className="absolute top-2.5 right-2.5 h-1.5 w-1.5 rounded-full bg-[#fd5800] ring-2 ring-white"></span>
@@ -259,10 +253,6 @@ const UserNavbar: FC = () => {
                             <p className="text-[11px] font-medium text-gray-500 truncate">{userOrg}</p>
                         </div>
                     </div>
-                    <button className="flex w-full items-center gap-3 rounded-2xl bg-white px-5 py-3.5 text-[14px] font-bold text-gray-700 shadow-sm border border-gray-200 hover:text-[#5301ab] transition-colors">
-                        <MdSubscriptions className="w-5 h-5 text-gray-400" />
-                        My Plan
-                    </button>
                     <button
                         onClick={handleLogout}
                         className="flex w-full items-center gap-3 rounded-2xl bg-[#fd5800]/10 px-5 py-3.5 text-[14px] font-bold text-[#fd5800] hover:bg-[#fd5800]/20 transition-colors"

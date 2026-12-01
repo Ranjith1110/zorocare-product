@@ -1,365 +1,509 @@
+import { useState, useEffect } from 'react';
 import type { FC, ReactNode } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
-  FiShield, FiHeart, FiActivity, FiEye, FiTruck,
-  FiMonitor, FiFileText, FiArrowUpRight,
-  FiChevronDown, FiMaximize2,
-  FiPlay, FiPause, FiCheck, FiCheckCircle, FiPhoneCall
+  FiCalendar, FiCheckCircle, FiHeart, FiChevronRight, FiVideo,
+  FiActivity, FiTruck, FiSun, FiShield, FiEye, FiFileText,
+  FiBell, FiClock, FiArrowRight, FiCheck, FiPhoneCall
 } from 'react-icons/fi';
-import { TbDental } from "react-icons/tb";
+import { TbDental } from 'react-icons/tb';
 
-interface TopMetric {
-  label: string;
-  value: string;
-  color: string;
-}
-
-interface KPI {
+interface ServiceCard {
+  id: string;
   title: string;
-  value: string;
-  trend: string;
-  color: 'purple' | 'orange';
+  description: string;
+  tag: string;
+  buttonText: string;
+  path: string;
   icon: ReactNode;
+  iconBg: string;
+  iconColor: string;
+  tagBg: string;
+  hoverBorder: string;
 }
 
-interface WeeklyProgress {
-  day: string;
-  hrs: number;
-  active?: boolean;
-}
-
-interface ScheduleEvent {
+interface HealthReminder {
   id: number;
   title: string;
-  time: string;
-  type: string;
-  desc?: string;
-  images?: string[];
-}
-
-interface OnboardingTask {
-  id: number;
-  title: string;
-  time: string;
-  done: boolean;
+  dueText: string;
+  completed: boolean;
+  badgeStyle: string;
 }
 
 const UserDashboardCom: FC = () => {
-  const topMetrics: TopMetric[] = [
-    { label: 'Doctor Consult', value: '66%', color: 'bg-[#5301ab]' },
-    { label: 'Health Checkup', value: '100%', color: 'bg-[#fd5800]' },
-    { label: 'Dental Care', value: '50%', color: 'bg-[#5301ab]' },
-    { label: 'Eye Care', value: '25%', color: 'bg-gray-200' }
-  ];
+  const navigate = useNavigate();
+  const [userName, setUserName] = useState<string>('Arjun');
+  const [userOrg, setUserOrg] = useState<string>('Zorocare Member');
 
-  const kpiData: KPI[] = [
-    { title: 'Doctor Consult', value: 'Available', trend: '24/7', color: 'purple', icon: <FiMonitor className="w-6 h-6" /> },
-    { title: 'Health Checkup', value: 'Book Now', trend: 'Covered', color: 'orange', icon: <FiActivity className="w-6 h-6" /> },
-    { title: 'Dental Care', value: 'Book Now', trend: 'Covered', color: 'purple', icon: <TbDental className="w-6 h-6" /> },
-    { title: 'Eye Care', value: 'Book Now', trend: 'Covered', color: 'orange', icon: <FiEye className="w-6 h-6" /> },
-    { title: 'Ambulance', value: 'Get Help', trend: 'Emergency', color: 'purple', icon: <FiTruck className="w-6 h-6" /> },
-    { title: 'Wellness', value: 'Explore', trend: 'Unlimited', color: 'orange', icon: <FiHeart className="w-6 h-6" /> },
-    { title: 'Care Programs', value: 'Explore', trend: '2 Active', color: 'purple', icon: <FiShield className="w-6 h-6" /> },
-    { title: 'Health Records', value: 'View All', trend: 'Updated', color: 'orange', icon: <FiFileText className="w-6 h-6" /> }
-  ];
-
-  const weeklyProgress: WeeklyProgress[] = [
-    { day: 'S', hrs: 30 }, { day: 'M', hrs: 75 }, { day: 'T', hrs: 50 },
-    { day: 'W', hrs: 40 }, { day: 'T', hrs: 90, active: true },
-    { day: 'F', hrs: 65 }, { day: 'S', hrs: 20 }
-  ];
-
-  const scheduleEvents: ScheduleEvent[] = [
+  const [reminders, setReminders] = useState<HealthReminder[]>([
     {
       id: 1,
-      title: 'Speciality Consultation',
-      time: '10:30 am',
-      type: 'team',
-      desc: 'Dr. Priya Sharma • Cardiologist',
-      images: ['https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=100']
+      title: 'Annual Health Checkup',
+      dueText: 'Due in 15 days',
+      completed: true,
+      badgeStyle: 'bg-emerald-50 text-emerald-700 border-emerald-200/60'
     },
     {
       id: 2,
+      title: 'Eye Checkup',
+      dueText: 'Due in 30 days',
+      completed: false,
+      badgeStyle: 'bg-sky-50 text-sky-700 border-sky-200/60'
+    },
+    {
+      id: 3,
       title: 'Dental Checkup',
-      time: 'Completed',
-      type: 'session',
-      desc: 'Smile Craft Dental',
+      dueText: 'Due in 45 days',
+      completed: false,
+      badgeStyle: 'bg-purple-50 text-[#5301ab] border-purple-200/60'
+    }
+  ]);
+
+  useEffect(() => {
+    const storedUser = sessionStorage.getItem('user_data') || localStorage.getItem('user_data');
+    if (storedUser) {
+      try {
+        const parsed = JSON.parse(storedUser);
+        if (parsed.name) {
+          setUserName(parsed.name.split(' ')[0]);
+        }
+        if (parsed.organization) {
+          setUserOrg(parsed.organization);
+        }
+      } catch (err) {
+        console.error('Failed to parse user data:', err);
+      }
+    }
+  }, []);
+
+  const toggleReminder = (id: number) => {
+    setReminders((prev) =>
+      prev.map((item) =>
+        item.id === id ? { ...item, completed: !item.completed } : item
+      )
+    );
+  };
+
+  const completedRemindersCount = reminders.filter((r) => r.completed).length;
+
+  const serviceCards: ServiceCard[] = [
+    {
+      id: 'tele-consultation',
+      title: 'Tele Consultation',
+      description: 'Consult certified doctors online anytime, anywhere.',
+      tag: '24/7 Live',
+      buttonText: 'Book Now',
+      path: '/user/sponsored-services',
+      icon: <FiVideo className="w-5 h-5" />,
+      iconBg: 'bg-purple-50',
+      iconColor: 'text-[#5301ab]',
+      tagBg: 'bg-purple-50 text-[#5301ab]',
+      hoverBorder: 'hover:border-[#5301ab]/40'
+    },
+    {
+      id: 'lab-test',
+      title: 'Book Lab Test',
+      description: 'Diagnostic tests with free home sample collection.',
+      tag: 'Home Pickup',
+      buttonText: 'Book Test',
+      path: '/user/sponsored-services',
+      icon: <FiActivity className="w-5 h-5" />,
+      iconBg: 'bg-blue-50',
+      iconColor: 'text-blue-600',
+      tagBg: 'bg-blue-50 text-blue-600',
+      hoverBorder: 'hover:border-blue-300'
+    },
+    {
+      id: 'ambulance',
+      title: 'Ambulance Services',
+      description: 'Rapid 24/7 emergency ambulance dispatch support.',
+      tag: 'Emergency',
+      buttonText: 'Get Help',
+      path: '/user/sponsored-services',
+      icon: <FiTruck className="w-5 h-5" />,
+      iconBg: 'bg-red-50',
+      iconColor: 'text-red-500',
+      tagBg: 'bg-red-50 text-red-600',
+      hoverBorder: 'hover:border-red-300'
+    },
+    {
+      id: 'wellness',
+      title: 'Wellness Services',
+      description: 'Preventive care, nutrition & fitness programs.',
+      tag: 'Preventive',
+      buttonText: 'Explore',
+      path: '/user/sponsored-services',
+      icon: <FiSun className="w-5 h-5" />,
+      iconBg: 'bg-emerald-50',
+      iconColor: 'text-emerald-600',
+      tagBg: 'bg-emerald-50 text-emerald-700',
+      hoverBorder: 'hover:border-emerald-300'
+    },
+    {
+      id: 'care-programs',
+      title: 'Care Programs',
+      description: 'Personalized chronic & family care management.',
+      tag: '2 Active',
+      buttonText: 'View Plans',
+      path: '/user/sponsored-services',
+      icon: <FiShield className="w-5 h-5" />,
+      iconBg: 'bg-amber-50',
+      iconColor: 'text-amber-600',
+      tagBg: 'bg-amber-50 text-amber-700',
+      hoverBorder: 'hover:border-amber-300'
+    },
+    {
+      id: 'dental',
+      title: 'Dental Consultation',
+      description: 'Routine checkups & expert dental treatments.',
+      tag: 'Covered',
+      buttonText: 'Book Dental',
+      path: '/user/sponsored-services',
+      icon: <TbDental className="w-5 h-5" />,
+      iconBg: 'bg-pink-50',
+      iconColor: 'text-pink-600',
+      tagBg: 'bg-pink-50 text-pink-600',
+      hoverBorder: 'hover:border-pink-300'
+    },
+    {
+      id: 'eye',
+      title: 'Eye Consultation',
+      description: 'Vision screening & specialist eye care clinics.',
+      tag: 'Covered',
+      buttonText: 'Book Eye Care',
+      path: '/user/sponsored-services',
+      icon: <FiEye className="w-5 h-5" />,
+      iconBg: 'bg-sky-50',
+      iconColor: 'text-sky-600',
+      tagBg: 'bg-sky-50 text-sky-600',
+      hoverBorder: 'hover:border-sky-300'
+    },
+    {
+      id: 'reports',
+      title: 'Health Reports',
+      description: 'Access, download & share your medical records.',
+      tag: 'Updated',
+      buttonText: 'View Reports',
+      path: '/user/history',
+      icon: <FiFileText className="w-5 h-5" />,
+      iconBg: 'bg-indigo-50',
+      iconColor: 'text-indigo-600',
+      tagBg: 'bg-indigo-50 text-indigo-600',
+      hoverBorder: 'hover:border-indigo-300'
     }
   ];
 
-  const onboardingTasks: OnboardingTask[] = [
-    { id: 1, title: 'Call Ambulance', time: '24x7 Support', done: true },
-    { id: 2, title: 'Emergency Contact', time: 'Reach out to support', done: true },
-    { id: 3, title: 'Find Nearest Hospital', time: 'Location based routing', done: true },
-    { id: 4, title: 'SOS Alert to Family', time: 'Set up required', done: false },
-    { id: 5, title: 'View Medical ID', time: 'Profile settings', done: false }
+  const scoreMetrics = [
+    { label: 'Consultations', status: 'On Track' },
+    { label: 'Lab Tests', status: 'Up to Date' },
+    { label: 'Wellness', status: 'Active' },
+    { label: 'Care Plan', status: 'Active' }
   ];
 
   return (
-    <div className="w-full space-y-6 pb-10">
+    <div className="w-full space-y-6 pb-10 animate-in fade-in duration-500">
+      {/* 1. HERO BANNER */}
+      <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#5301ab] via-[#6610c7] to-[#3c007d] text-white p-6 sm:p-8 lg:p-9 shadow-[0_12px_36px_-12px_rgba(83,1,171,0.45)]">
+        {/* Decorative ambient glow */}
+        <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#fd5800]/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/4 w-72 h-72 rounded-full bg-purple-400/20 blur-3xl" />
 
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <h2 className="font-heading text-2xl lg:text-[32px] font-semibold tracking-tight text-gray-900 leading-none">
-            Good Morning, Arjun 👋
-          </h2>
+        <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
+          {/* Greeting & Actions */}
+          <div className="space-y-3 max-w-xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/15 text-[11px] font-bold tracking-wide">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span>{userOrg} • Active Coverage</span>
+            </div>
+
+            <h1 className="font-heading text-2xl sm:text-3xl lg:text-[34px] font-extrabold tracking-tight leading-tight">
+              Good Morning, {userName} 👋
+            </h1>
+            <p className="text-[14px] text-purple-100/90 font-medium leading-relaxed">
+              Your one-stop platform for everyday healthcare, preventive checkups, and family wellness.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <button
+                onClick={() => navigate('/user/sponsored-services')}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#fd5800] hover:bg-[#e55000] text-white text-[13px] font-bold shadow-md shadow-[#fd5800]/30 transition-all"
+              >
+                Book a Service <FiArrowRight className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => navigate('/user/sponsored-services')}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[13px] font-semibold backdrop-blur-md transition-all"
+              >
+                <FiPhoneCall className="w-3.5 h-3.5 text-orange-300" />
+                24/7 Emergency
+              </button>
+            </div>
+          </div>
+
+          {/* Right Glassmorphic Stats Card */}
+          <div
+            onClick={() => navigate('/user/history')}
+            className="bg-white/10 backdrop-blur-xl rounded-2xl p-5 border border-white/15 w-full xl:w-auto xl:min-w-[390px] cursor-pointer hover:bg-white/15 transition-all group"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center">
+                  <FiHeart className="w-4 h-4 text-orange-300" />
+                </div>
+                <span className="text-[13px] font-bold tracking-wide">Your Health at a Glance</span>
+              </div>
+              <FiChevronRight className="w-4 h-4 text-white/70 group-hover:translate-x-0.5 transition-transform" />
+            </div>
+
+            <div className="grid grid-cols-3 divide-x divide-white/15">
+              <div className="pr-3">
+                <p className="text-[11px] font-medium text-purple-200">Bookings</p>
+                <p className="font-heading text-2xl font-extrabold mt-1 leading-none">12</p>
+              </div>
+              <div className="px-4">
+                <p className="text-[11px] font-medium text-purple-200">Completed</p>
+                <p className="font-heading text-2xl font-extrabold mt-1 leading-none">8</p>
+              </div>
+              <div className="pl-4">
+                <p className="text-[11px] font-medium text-purple-200">Health Score</p>
+                <p className="font-heading text-2xl font-extrabold text-emerald-300 mt-1 leading-none">82</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 2. BOOK A SERVICE SECTION */}
+      <div className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+          <div>
+            <h2 className="font-heading text-xl font-extrabold text-gray-900 tracking-tight">
+              Book a Service
+            </h2>
+            <p className="text-[13px] text-gray-500 font-medium mt-0.5">
+              Quick, easy, and reliable healthcare — just a few clicks away.
+            </p>
+          </div>
+          <button
+            onClick={() => navigate('/user/sponsored-services')}
+            className="inline-flex items-center gap-1 text-[13px] font-bold text-[#5301ab] hover:text-[#43008a] transition-colors self-start sm:self-auto"
+          >
+            View All Services <FiChevronRight className="w-4 h-4" />
+          </button>
         </div>
 
-        <div className="flex items-center gap-6 lg:gap-10 self-end md:self-auto">
-          <div className="text-center flex items-baseline gap-2">
-            <FiShield className="w-5 h-5 text-gray-400 hidden sm:block" />
-            <p className="text-2xl lg:text-[28px] font-bold text-gray-900 font-heading">12</p>
-            <p className="text-[11px] font-medium text-gray-500 uppercase tracking-wider">Covered</p>
-          </div>
-          <div className="text-center flex items-baseline gap-2">
-            <FiCheckCircle className="w-5 h-5 text-gray-400 hidden sm:block" />
-            <p className="text-2xl lg:text-[28px] font-bold text-gray-900 font-heading">8</p>
-            <p className="text-[11px] font-medium text-gray-500 uppercase tracking-wider">Used</p>
-          </div>
-          <div className="text-center flex items-baseline gap-2">
-            <FiHeart className="w-5 h-5 text-emerald-500 hidden sm:block" />
-            <p className="text-2xl lg:text-[28px] font-bold text-emerald-500 font-heading">82</p>
-            <p className="text-[11px] font-medium text-emerald-600 uppercase tracking-wider">Score</p>
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {serviceCards.map((service) => (
+            <div
+              key={service.id}
+              onClick={() => navigate(service.path)}
+              className={`bg-white rounded-3xl border border-gray-100 p-5 flex flex-col justify-between shadow-[0_4px_20px_-10px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_28px_-12px_rgba(83,1,171,0.14)] hover:-translate-y-0.5 transition-all duration-300 cursor-pointer group ${service.hoverBorder}`}
+            >
+              <div className="space-y-3.5">
+                <div className="flex items-center justify-between">
+                  <div className={`w-11 h-11 rounded-2xl flex items-center justify-center ${service.iconBg} ${service.iconColor} group-hover:scale-105 transition-transform`}>
+                    {service.icon}
+                  </div>
+                  <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wide ${service.tagBg}`}>
+                    {service.tag}
+                  </span>
+                </div>
+
+                <div>
+                  <h3 className="font-heading text-[15px] font-bold text-gray-900 group-hover:text-[#5301ab] transition-colors">
+                    {service.title}
+                  </h3>
+                  <p className="text-[12px] text-gray-500 font-medium mt-1 leading-relaxed">
+                    {service.description}
+                  </p>
+                </div>
+              </div>
+
+              <div className="pt-4 mt-4 border-t border-gray-50 flex items-center justify-between">
+                <span className="text-[12px] font-bold text-gray-800 group-hover:text-[#5301ab] transition-colors">
+                  {service.buttonText}
+                </span>
+                <div className="w-7 h-7 rounded-full bg-gray-50 group-hover:bg-[#5301ab] text-gray-500 group-hover:text-white flex items-center justify-center transition-all">
+                  <FiArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-6 items-center bg-white p-4 rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)]">
-        {topMetrics.map((metric, idx) => (
-          <div key={idx} className="flex items-center justify-between w-full px-2">
-            <span className="text-[13px] font-semibold text-gray-500 w-28">{metric.label}</span>
-            <div className="flex-1 mx-4 bg-gray-100 h-1.5 rounded-full overflow-hidden">
-              <div className={`${metric.color} h-full rounded-full transition-all duration-1000`} style={{ width: metric.value }}></div>
-            </div>
-            <span className="text-[13px] font-bold text-gray-900 w-10 text-right">{metric.value}</span>
-          </div>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
-        {kpiData.map((kpi, index) => (
-          <div key={index} className="bg-white p-5 rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] flex flex-col justify-between hover:shadow-md transition-shadow cursor-pointer">
-            <div className="flex items-start gap-4">
-              <div className={`w-12 h-12 rounded-md flex items-center justify-center shrink-0 ${kpi.color === 'purple' ? 'bg-[#5301ab]/10 text-[#5301ab]' : 'bg-[#fd5800]/10 text-[#fd5800]'}`}>
-                {kpi.icon}
+      {/* 3. BOTTOM 3-COLUMN WIDGETS */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+        {/* Widget 1: Upcoming Booking */}
+        <div className="bg-white rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.04)] p-6 flex flex-col justify-between">
+          <div className="flex items-center justify-between mb-5">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-purple-50 text-[#5301ab] flex items-center justify-center">
+                <FiCalendar className="w-4 h-4" />
               </div>
-              <div className="space-y-1">
-                <p className="text-[12px] font-semibold text-gray-500 leading-tight">{kpi.title}</p>
-                <h3 className="font-heading text-[22px] font-bold text-gray-900 leading-none">{kpi.value}</h3>
-                <p className="text-[10px] font-semibold text-[#10b981] flex items-center gap-1">
-                  <FiArrowUpRight className="w-3 h-3" />
-                  {kpi.trend}
-                </p>
-              </div>
+              <h3 className="font-heading text-[15px] font-bold text-gray-900">Upcoming Booking</h3>
             </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-
-        <div className="lg:col-span-3 space-y-5">
-          <div className="bg-gradient-to-br from-[#7315e0] to-[#5301ab] p-5 rounded-md border border-[#5301ab]/40 shadow-lg relative overflow-hidden flex flex-col h-[230px]">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl"></div>
-            <div className="flex-1 flex items-end justify-center pb-2">
-              <img src="https://i.pravatar.cc/300?img=11" alt="Arjun Kumar" className="w-32 h-32 object-cover rounded-t-md rounded-b-md border-2 border-white/20 drop-shadow-2xl z-10" />
-            </div>
-            <div className="relative z-20 flex items-center justify-between mt-2">
-              <div>
-                <h3 className="font-heading text-[16px] font-bold text-white leading-tight">Arjun Kumar</h3>
-                <p className="text-[11px] text-white/70 font-medium">Innova Technologies</p>
-              </div>
-              <div className="bg-[#fd5800] px-4 py-1.5 rounded-full text-[12px] font-bold text-white shadow-sm">
-                Premium Plan
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white p-3 rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] space-y-1">
-            <button className="w-full flex items-center justify-between p-3 rounded-md hover:bg-gray-50 text-left transition-colors">
-              <span className="text-[13px] font-semibold text-gray-700">Sponsored Services</span>
-              <FiChevronDown className="w-4 h-4 text-gray-400" />
+            <button
+              onClick={() => navigate('/user/history')}
+              className="text-[12px] font-bold text-[#5301ab] hover:underline"
+            >
+              View All
             </button>
+          </div>
 
-            <div className="p-3 rounded-md bg-white border border-gray-100 shadow-sm space-y-3">
-              <div className="flex items-center justify-between cursor-pointer">
-                <span className="text-[13px] font-semibold text-gray-800">Available to You (₹0)</span>
-                <FiChevronDown className="w-4 h-4 text-gray-600" />
-              </div>
-              <div className="flex items-center justify-between bg-[#fd5800]/5 p-2.5 rounded-md border border-[#fd5800]/10">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-md bg-[#fd5800] flex items-center justify-center text-white shadow-md">
-                    <FiMonitor className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <p className="text-[13px] font-bold text-gray-900 leading-tight">Doctor Consult</p>
-                    <p className="text-[10px] text-gray-500 font-medium">General Physician</p>
-                  </div>
+          <div
+            onClick={() => navigate('/user/history')}
+            className="bg-gray-50/80 hover:bg-purple-50/50 transition-colors rounded-2xl p-4 border border-gray-100 hover:border-purple-100 cursor-pointer space-y-4 flex-1 flex flex-col justify-between"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-11 h-11 rounded-2xl bg-[#5301ab] text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-sm">
+                  PS
                 </div>
-                <button className="text-gray-400 hover:text-[#fd5800] transition-colors px-2">
-                  <FiArrowUpRight className="w-4 h-4" />
-                </button>
+                <div className="min-w-0">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#5301ab] bg-purple-100/70 px-2 py-0.5 rounded-md">
+                    <FiVideo className="w-3 h-3" /> Tele Consultation
+                  </span>
+                  <h4 className="text-[14px] font-bold text-gray-900 truncate mt-1">Dr. Priya Sharma</h4>
+                  <p className="text-[12px] text-gray-500 font-medium truncate">General Physician</p>
+                </div>
               </div>
+            </div>
+
+            <div className="flex items-center justify-between pt-3 border-t border-gray-200/70 text-[12px]">
+              <div className="flex items-center gap-3 text-gray-700 font-semibold">
+                <span className="inline-flex items-center gap-1.5">
+                  <FiCalendar className="w-3.5 h-3.5 text-gray-400" /> Thu, Oct 30
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <FiClock className="w-3.5 h-3.5 text-gray-400" /> 11:30 AM
+                </span>
+              </div>
+              <FiChevronRight className="w-4 h-4 text-gray-400" />
             </div>
           </div>
         </div>
 
-        <div className="lg:col-span-6 space-y-5">
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <div className="bg-white p-5 rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] flex flex-col justify-between h-[210px] relative">
-              <button className="absolute top-5 right-5 text-gray-300 hover:text-gray-500 transition-colors">
-                <FiMaximize2 className="w-4 h-4" />
-              </button>
+        {/* Widget 2: Health Reminders */}
+        <div className="bg-white rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.04)] p-6 flex flex-col">
+          <div className="flex items-center justify-between mb-5">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-orange-50 text-[#fd5800] flex items-center justify-center">
+                <FiBell className="w-4 h-4" />
+              </div>
               <div>
-                <h4 className="text-[15px] font-bold text-gray-900">Health Activity</h4>
-                <div className="flex items-baseline gap-2 mt-1">
-                  <span className="font-heading text-[28px] font-bold text-gray-900 leading-none">4 Days</span>
-                  <p className="text-[10px] text-gray-400 font-medium leading-tight w-12">Active this week</p>
-                </div>
-              </div>
-              <div className="flex items-end justify-between h-20 pt-2 px-1 relative">
-                {weeklyProgress.map((item, i) => (
-                  <div key={i} className="flex flex-col items-center gap-2 relative">
-                    {item.active && (
-                      <div className="absolute -top-8 bg-[#5301ab] text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-md whitespace-nowrap z-10">
-                        10,245 steps
-                        <div className="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-2 h-2 bg-[#5301ab] rotate-45"></div>
-                      </div>
-                    )}
-                    <div className="w-1.5 h-[55px] flex items-end">
-                      <div className={`w-full rounded-full transition-all duration-500 ${item.active ? 'bg-[#5301ab] shadow-sm' : 'bg-gray-200'}`} style={{ height: `${item.hrs}%` }}></div>
-                    </div>
-                    <div className={`w-1.5 h-1.5 rounded-full ${item.active ? 'bg-[#fd5800]' : 'bg-transparent'}`}></div>
-                    <span className={`text-[10px] font-bold ${item.active ? 'text-gray-900' : 'text-gray-400'}`}>{item.day}</span>
-                  </div>
-                ))}
+                <h3 className="font-heading text-[15px] font-bold text-gray-900 leading-tight">Health Reminders</h3>
+                <p className="text-[11px] font-medium text-gray-400">{completedRemindersCount} of {reminders.length} completed</p>
               </div>
             </div>
-
-            <div className="bg-white p-5 rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] flex flex-col justify-between h-[210px] relative">
-              <button className="absolute top-5 right-5 text-gray-300 hover:text-gray-500 transition-colors">
-                <FiMaximize2 className="w-4 h-4" />
-              </button>
-              <h4 className="text-[15px] font-bold text-gray-900">My Health Score</h4>
-              <div className="flex items-center justify-center flex-1 mt-2">
-                <div className="relative w-28 h-28 flex items-center justify-center">
-                  <svg className="absolute w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-                    <path className="text-gray-100" strokeWidth="2.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                  </svg>
-                  <svg className="w-[85%] h-[85%] transform -rotate-90 drop-shadow-sm" viewBox="0 0 36 36">
-                    <path className="text-gray-100" strokeWidth="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                    <path className="text-[#5301ab]" strokeDasharray="82, 100" strokeWidth="3" strokeLinecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                  </svg>
-                  <div className="absolute text-center mt-1">
-                    <p className="text-[19px] font-bold text-gray-900 font-heading leading-tight">82/100</p>
-                    <p className="text-[9px] font-semibold text-gray-400 mt-0.5">Health Score</p>
-                  </div>
-                </div>
-              </div>
-              <div className="flex items-center justify-center gap-6 mt-1">
-                <button className="text-gray-400 hover:text-[#5301ab] transition-colors"><FiPlay className="w-4 h-4" /></button>
-                <button className="text-gray-400 hover:text-[#5301ab] transition-colors"><FiPause className="w-4 h-4" /></button>
-              </div>
-            </div>
+            <button
+              onClick={() => navigate('/user/history')}
+              className="text-[12px] font-bold text-[#5301ab] hover:underline"
+            >
+              View All
+            </button>
           </div>
 
-          <div className="bg-white p-6 rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] space-y-6 min-h-[220px]">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">August</span>
-              <span className="text-[14px] font-bold text-gray-900">September 2026</span>
-              <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">October</span>
-            </div>
-
-            <div className="flex justify-between items-center text-center px-4">
-              {['Mon 16', 'Tue 17', 'Wed 18', 'Thu 19', 'Fri 20', 'Sat 21'].map((day, idx) => (
-                <div key={idx} className={`flex flex-col items-center justify-center w-12 h-14 rounded-md ${idx === 2 ? 'bg-[#5301ab] text-white shadow-md' : 'text-gray-500 hover:bg-gray-50 cursor-pointer'}`}>
-                  <p className={`text-[10px] font-semibold ${idx === 2 ? 'text-white/80' : 'text-gray-400'}`}>{day.split(' ')[0]}</p>
-                  <p className="text-[14px] font-bold font-heading leading-tight mt-1">{day.split(' ')[1]}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="relative pl-16 py-2">
-              <div className="absolute left-[3.5rem] top-0 bottom-0 w-[1.5px] bg-gray-100"></div>
-              <div className="absolute left-0 top-0 bottom-0 flex flex-col justify-between py-2 text-[11px] font-semibold text-gray-400">
-                <span>9:00 am</span><span>10:00 am</span><span>11:00 am</span><span>12:00 pm</span>
-              </div>
-
-              <div className="relative z-10 space-y-4">
-                {scheduleEvents.map((event) => (
+          <div className="space-y-2.5 flex-1 flex flex-col justify-center">
+            {reminders.map((reminder) => (
+              <div
+                key={reminder.id}
+                onClick={() => toggleReminder(reminder.id)}
+                className="p-3 rounded-2xl bg-gray-50/70 hover:bg-gray-50 border border-gray-100 flex items-center justify-between gap-3 cursor-pointer group transition-colors"
+              >
+                <div className="flex items-center gap-3 min-w-0">
                   <div
-                    key={event.id}
-                    className={`relative ${event.type === 'session' ? 'bg-[#fd5800] rounded-md p-3.5 flex justify-between items-center shadow-md w-full text-white' : 'flex items-center gap-4 group'}`}
+                    className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all ${
+                      reminder.completed
+                        ? 'bg-emerald-500 text-white'
+                        : 'border-2 border-gray-300 bg-white group-hover:border-[#5301ab]'
+                    }`}
                   >
-                    {event.type === 'team' && (
-                      <div className="absolute -left-6 top-1/2 transform -translate-y-1/2 w-4 h-4 bg-white rounded-full border-2 border-gray-200"></div>
-                    )}
-
-                    <div className={event.type === 'team' ? "flex-1 flex justify-between items-center pr-4" : ""}>
-                      <div>
-                        <p className={`text-[13px] font-bold ${event.type === 'team' ? 'text-gray-900 group-hover:text-[#5301ab] transition-colors' : ''}`}>{event.title}</p>
-                        <p className={`text-[11px] font-medium mt-0.5 ${event.type === 'team' ? 'text-gray-400' : 'text-white/80'}`}>{event.desc}</p>
-                      </div>
-                      {event.images && (
-                        <div className="flex -space-x-2">
-                          {event.images.map((img, idx) => (
-                            <img key={idx} className={`w-7 h-7 rounded-full ring-2 ${event.type === 'team' ? 'ring-white' : 'ring-[#fd5800]'}`} src={img} alt="" />
-                          ))}
-                        </div>
-                      )}
-                    </div>
+                    {reminder.completed && <FiCheck className="w-3 h-3 stroke-[3]" />}
                   </div>
-                ))}
+                  <span
+                    className={`text-[13px] font-semibold truncate transition-colors ${
+                      reminder.completed ? 'text-gray-400 line-through' : 'text-gray-800'
+                    }`}
+                  >
+                    {reminder.title}
+                  </span>
+                </div>
+                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${reminder.badgeStyle}`}>
+                  {reminder.dueText}
+                </span>
               </div>
-            </div>
+            ))}
           </div>
         </div>
 
-        <div className="lg:col-span-3 space-y-5">
-
-          <div className="bg-white p-5 rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] space-y-4 h-[120px] flex flex-col justify-center">
-            <div className="flex items-center justify-between">
-              <h4 className="text-[15px] font-bold text-gray-900">Benefits Usage</h4>
-              <span className="font-heading text-[18px] font-bold text-gray-900">66%</span>
+        {/* Widget 3: My Health Score */}
+        <div className="bg-white rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.04)] p-6 flex flex-col justify-between">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <FiHeart className="w-4 h-4" />
+              </div>
+              <h3 className="font-heading text-[15px] font-bold text-gray-900">My Health Score</h3>
             </div>
-            <div className="flex gap-1.5 h-6 rounded-md overflow-hidden">
-              <div className="bg-[#5301ab] h-full" style={{ width: '66%' }}></div>
-              <div className="bg-gray-100 h-full flex-1"></div>
-            </div>
-            <div className="flex justify-between text-[10px] font-bold text-gray-400">
-              <div className="w-[66%] text-left pl-1">Used (8)</div>
-              <div className="flex-1 text-right pr-1">Available (4)</div>
-            </div>
+            <button
+              onClick={() => navigate('/user/smart-ring')}
+              className="text-[12px] font-bold text-[#5301ab] hover:underline"
+            >
+              Details
+            </button>
           </div>
 
-          <div className="bg-[#1c2333] text-white p-6 rounded-md shadow-xl space-y-6">
-            <div className="flex items-start justify-between border-b border-white/10 pb-4">
-              <div>
-                <h4 className="text-[15px] font-bold text-white">Emergency Help</h4>
-                <p className="text-[11px] font-medium text-slate-400 mt-0.5">24x7 immediate assistance</p>
+          <div className="flex items-center justify-between gap-5 flex-1">
+            {/* Circular Progress Gauge */}
+            <div className="relative w-28 h-28 flex items-center justify-center shrink-0">
+              <svg className="w-full h-full transform rotate-[135deg]" viewBox="0 0 36 36">
+                <defs>
+                  <linearGradient id="healthScoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#5301ab" />
+                    <stop offset="100%" stopColor="#fd5800" />
+                  </linearGradient>
+                </defs>
+                <path
+                  className="text-gray-100"
+                  strokeDasharray="75, 100"
+                  strokeWidth="3.2"
+                  strokeLinecap="round"
+                  stroke="currentColor"
+                  fill="none"
+                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                />
+                <path
+                  stroke="url(#healthScoreGrad)"
+                  strokeDasharray="61.5, 100"
+                  strokeWidth="3.2"
+                  strokeLinecap="round"
+                  fill="none"
+                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="font-heading text-[20px] font-extrabold text-gray-900 leading-none">
+                  82
+                </span>
+                <span className="text-[10px] font-bold text-emerald-600 mt-1 uppercase tracking-wider">Good</span>
               </div>
-              <span className="font-heading text-2xl font-bold text-[#fd5800] leading-none mt-1"><FiPhoneCall /></span>
             </div>
 
-            <div className="space-y-5">
-              {onboardingTasks.map((task) => (
-                <div key={task.id} className="flex items-start gap-4 cursor-pointer group">
-                  <div className={`w-[20px] h-[20px] mt-0.5 shrink-0 rounded-md flex items-center justify-center transition-all ${task.done ? 'bg-[#fd5800]' : 'border-2 border-slate-600 bg-transparent'}`}>
-                    {task.done && <FiCheck className="w-3.5 h-3.5 text-white" />}
+            {/* Score Breakdown */}
+            <div className="flex-1 space-y-2.5">
+              {scoreMetrics.map((metric) => (
+                <div key={metric.label} className="flex items-center justify-between text-[12px] bg-gray-50/80 px-3 py-1.5 rounded-xl border border-gray-100">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <FiCheckCircle className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                    <span className="font-bold text-gray-800 truncate">{metric.label}</span>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between">
-                      <p className={`text-[13px] font-semibold truncate ${task.done ? 'text-slate-400 line-through' : 'text-slate-100'}`}>{task.title}</p>
-                      {task.done && <FiCheckCircle className="w-4 h-4 text-[#fd5800] shrink-0 ml-2" />}
-                    </div>
-                    <p className="text-[11px] font-medium text-slate-500 mt-1">{task.time}</p>
-                  </div>
+                  <span className="text-[11px] font-semibold text-gray-500 shrink-0 ml-2">{metric.status}</span>
                 </div>
               ))}
             </div>
           </div>
         </div>
-
       </div>
     </div>
   );
