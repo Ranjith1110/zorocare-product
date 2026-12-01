@@ -1,33 +1,73 @@
-import { createApp } from './app.js';
-import pool from './config/db.js';
-import { host, initializeSchema, jwtSecret, port } from './config/env.js';
-import { initializeLocalSchema } from './models/schemaModel.js';
+import express from 'express';
+import cors from 'cors';
+import dotenv from 'dotenv';
 
-async function startServer() {
-    jwtSecret();
-    const app = createApp();
-    if (initializeSchema) await initializeLocalSchema();
-    const result = await pool.query<{ ready: boolean }>(`
-        SELECT to_regclass('super_admins') IS NOT NULL AND to_regclass('admins') IS NOT NULL
-            AND to_regclass('insurance_brokers') IS NOT NULL AND to_regclass('corporates') IS NOT NULL
-            AND to_regclass('platform_users') IS NOT NULL AND to_regclass('admin_activities') IS NOT NULL
-            AND to_regclass('member_dependents') IS NOT NULL AND to_regclass('member_service_requests') IS NOT NULL
-            AND to_regclass('member_offerings') IS NOT NULL AND to_regclass('member_offering_slots') IS NOT NULL AS ready
-    `);
-    if (!result.rows[0]?.ready) throw new Error('Database schema is incomplete. Apply the account and member portal migrations before starting.');
-    const server = app.listen(port, host, () => console.log('API listening on port ' + port));
-    server.on('error', () => {
-        console.error('Unable to listen on the configured API port.');
-        void pool.end().finally(() => { process.exitCode = 1; });
-    });
-}
+// SuperAdmin & Admin Routes
+import saAuthRoutes from './routes/superadmin/saAuthRoutes.js';
+import saAdminRoutes from './routes/superadmin/saAdminRoutes.js';
+import saInsuranceBrokerRoutes from './routes/superadmin/saInsuranceBrokerRoutes.js'; 
+import saCorporateRoutes from './routes/superadmin/saCorporateRoutes.js'; 
+import saUserRoutes from './routes/superadmin/saUserRoutes.js'; 
+import adminAuthRoutes from './routes/admin/adminAuthRoutes.js'; 
 
-startServer().catch(async error => {
-    const message = error instanceof Error && (
-        error.message.startsWith('JWT_SECRET') || error.message.startsWith('FRONTEND_URL') ||
-        error.message.startsWith('Database schema')
-    ) ? error.message : 'Database startup check failed. Check the schema, credentials, network and TLS configuration.';
-    console.error(message);
-    await pool.end();
-    process.exitCode = 1;
+// Entity Auth Routes
+import insuranceAuthRoutes from './routes/insurance/insuranceAuthRoutes.js';
+import corporateAuthRoutes from './routes/corporate/corporateAuthRoutes.js'; // <-- NEW
+import userAuthRoutes from './routes/user/userAuthRoutes.js'; // <-- NEW
+
+// DB Initialization
+import { initSuperAdminDb } from './models/superadmin/saAuthModel.js';
+import { initInsuranceBrokersDb } from './models/superadmin/saInsuranceBrokerModel.js'; 
+import { initCorporateDb } from './models/superadmin/saCorporateModel.js'; 
+import { initUsersDb } from './models/superadmin/saUserModel.js'; 
+
+dotenv.config();
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5173';
+
+app.use(cors({
+    origin: [FRONTEND_URL, 'http://localhost:5173', 'http://localhost:5174'],
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization']
+}));
+
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
+
+// System Routes
+app.use('/api/auth', saAuthRoutes);
+app.use('/api/superadmin/admins', saAdminRoutes);
+app.use('/api/superadmin/insurance-brokers', saInsuranceBrokerRoutes); 
+app.use('/api/superadmin/corporates', saCorporateRoutes); 
+app.use('/api/superadmin/users', saUserRoutes); 
+
+app.use('/api/admin/auth', adminAuthRoutes);
+
+// Portal Auth Routes
+app.use('/api/insurance/auth', insuranceAuthRoutes);
+app.use('/api/corporate/auth', corporateAuthRoutes); // <-- NEW
+app.use('/api/user/auth', userAuthRoutes); // <-- NEW
+
+app.get('/health', (_req, res) => {
+    res.json({ status: 'healthy', timestamp: new Date().toISOString() });
 });
+
+const startServer = async () => {
+    try {
+        await initSuperAdminDb();
+        await initInsuranceBrokersDb();
+        await initCorporateDb(); 
+        await initUsersDb(); 
+        app.listen(PORT, () => {
+            console.log(`Server listening on http://localhost:${PORT}`);
+        });
+    } catch (err) {
+        console.error('Failed to initialize database tables:', err);
+        process.exit(1);
+    }
+};
+
+startServer();

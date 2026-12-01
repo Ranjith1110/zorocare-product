@@ -25,7 +25,7 @@ interface ValueProp {
 const InsuranceHealthcheckupsCom: FC = () => {
 
     const topKPIs: KPI[] = [
-        { title: 'Total Bookings', value: '1,256', trend: '18.4%', icon: <FiCalendar className="w-6 h-6" />, color: 'text-app-link', bg: 'bg-app-selected' },
+        { title: 'Total Bookings', value: '1,256', trend: '18.4%', icon: <FiCalendar className="w-6 h-6" />, color: 'text-[#5301ab]', bg: 'bg-[#5301ab]/10' },
         { title: 'Completed', value: '856', trend: '16.7%', icon: <FiCheckCircle className="w-6 h-6" />, color: 'text-emerald-500', bg: 'bg-emerald-50' },
         { title: 'Upcoming', value: '312', trend: '12.2%', icon: <FiClock className="w-6 h-6" />, color: 'text-orange-500', bg: 'bg-orange-50' },
         { title: 'Reports Generated', value: '1,102', trend: '15.3%', icon: <FiFileText className="w-6 h-6" />, color: 'text-blue-500', bg: 'bg-blue-50' },
@@ -36,7 +36,7 @@ const InsuranceHealthcheckupsCom: FC = () => {
             title: 'Basic Health Checkup',
             description: 'Essential tests to assess your overall health and fitness.',
             image: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=400&h=250&fit=crop',
-            icon: <FiUser className="w-5 h-5" />, iconColor: 'text-app-link', iconBg: 'bg-app-selected',
+            icon: <FiUser className="w-5 h-5" />, iconColor: 'text-[#5301ab]', iconBg: 'bg-[#5301ab]/10',
             parametersCount: 28,
             tests: ['CBC', 'Fasting Blood Sugar', 'Lipid Profile', 'TSH'],
             buttonText: 'Book Now', buttonColor: '!bg-[#5301ab] hover:!bg-[#43008a]'
@@ -84,7 +84,7 @@ const InsuranceHealthcheckupsCom: FC = () => {
             title: 'Executive Health Checkup',
             description: 'Comprehensive checkup for busy professionals.',
             image: 'https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?w=400&h=250&fit=crop',
-            icon: <FiUser className="w-5 h-5" />, iconColor: 'text-app-link', iconBg: 'bg-app-selected',
+            icon: <FiUser className="w-5 h-5" />, iconColor: 'text-[#5301ab]', iconBg: 'bg-[#5301ab]/10',
             parametersCount: 70, price: '₹2,499', buttonText: 'Pay & Book Now', buttonColor: '!bg-[#fd5800] hover:!bg-[#e04e00]'
         },
         {
@@ -133,83 +133,82 @@ const InsuranceHealthcheckupsCom: FC = () => {
     ];
 
     return (
-        <div className="w-full space-y-4 animate-in fade-in duration-150 pb-10">
+        <div className="w-full space-y-6 animate-in fade-in duration-500 pb-10">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
                 <div>
-                    <h2 className="font-heading text-2xl font-bold text-app-text leading-tight">Healthcheckups</h2>
-            <p className="dashboard-sample">Sample data</p>
-                    <p className="text-[13px] text-app-muted font-medium mt-1">Choose from a wide range of health checkups to keep you and your family healthy.</p>
+                    <h2 className="font-heading text-2xl lg:text-[28px] font-bold text-gray-900 leading-tight">Healthcheckups</h2>
+                    <p className="text-[13px] text-gray-500 font-medium mt-1">Choose from a wide range of health checkups to keep you and your family healthy.</p>
                 </div>
             </div>
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {topKPIs.map((kpi, idx) => (
-                    <div key={idx} className="bg-app-surface p-4 rounded-md border border-app-divider shadow-none flex items-center gap-4 hover:shadow-sm transition-shadow">
+                    <div key={idx} className="bg-white p-5 rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] flex items-center gap-4 hover:shadow-md transition-shadow">
                         <div className={`w-12 h-12 rounded-md flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>
                             {kpi.icon}
                         </div>
                         <div>
-                            <p className="text-[10px] font-bold text-app-muted mb-1 uppercase tracking-wider">{kpi.title}</p>
-                            <h3 className="font-heading text-xl font-bold text-app-text leading-none">{kpi.value}</h3>
+                            <p className="text-[10px] font-bold text-gray-500 mb-1 uppercase tracking-wider">{kpi.title}</p>
+                            <h3 className="font-heading text-xl font-bold text-gray-900 leading-none">{kpi.value}</h3>
                             <p className="text-[9px] font-bold flex items-center gap-0.5 mt-1.5 text-emerald-500">
-                                <FiArrowUpRight className="w-3 h-3" /> {kpi.trend} <span className="text-app-muted font-medium font-sans ml-0.5">vs last month</span>
+                                <FiArrowUpRight className="w-3 h-3" /> {kpi.trend} <span className="text-gray-400 font-medium font-sans ml-0.5">vs last month</span>
                             </p>
                         </div>
                     </div>
                 ))}
             </div>
 
-            <div className="bg-app-surface rounded-md border border-app-divider shadow-none p-4 md:p-4">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5 border-b border-app-divider pb-6">
+            <div className="bg-white rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] p-6 md:p-8">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 border-b border-gray-50 pb-6">
                     <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-md bg-app-selected text-app-link flex items-center justify-center shrink-0">
+                        <div className="w-12 h-12 rounded-md bg-[#5301ab]/10 text-[#5301ab] flex items-center justify-center shrink-0">
                             <FiGift className="w-6 h-6" />
                         </div>
                         <div>
-                            <h3 className="font-bold text-app-text text-[18px]">Sponsored Health Checkups</h3>
-                            <p className="text-[12px] text-app-muted font-medium mt-0.5">Health checkups sponsored by your employer or insurance partner.</p>
+                            <h3 className="font-bold text-gray-900 text-[18px]">Sponsored Health Checkups</h3>
+                            <p className="text-[12px] text-gray-500 font-medium mt-0.5">Health checkups sponsored by your employer or insurance partner.</p>
                         </div>
                     </div>
                     <div className="flex items-center gap-4">
-                        <div className="hidden sm:flex items-center gap-2 bg-app-subtle border border-app-divider px-3 py-2 rounded-md">
-                            <FiShield className="text-app-link w-4 h-4" />
+                        <div className="hidden sm:flex items-center gap-2 bg-gray-50 border border-gray-100 px-3 py-2 rounded-md">
+                            <FiShield className="text-[#5301ab] w-4 h-4" />
                             <div>
-                                <p className="text-[11px] font-bold text-app-text leading-tight">100% Cashless</p>
-                                <p className="text-[9px] text-app-muted font-medium">No payment required</p>
+                                <p className="text-[11px] font-bold text-gray-900 leading-tight">100% Cashless</p>
+                                <p className="text-[9px] text-gray-500 font-medium">No payment required</p>
                             </div>
                         </div>
-                        <Button variant="secondary" className="!text-app-link !border-[#5301ab]/20 hover:!bg-app-selected !py-2 !px-4" icon={<FiArrowRight className="w-4 h-4" />}>
+                        <Button variant="secondary" className="!text-[#5301ab] !border-[#5301ab]/20 hover:!bg-[#5301ab]/5 !py-2 !px-4" icon={<FiArrowRight className="w-4 h-4" />}>
                             View All
                         </Button>
                     </div>
                 </div>
 
-                <div className="flex flex-col xl:flex-row gap-4">
-                    <div className="xl:w-[75%] flex gap-4 overflow-x-auto pb-4 scroll-smooth   [scrollbar-width:thin]">
+                <div className="flex flex-col xl:flex-row gap-8">
+                    <div className="xl:w-[75%] flex gap-5 overflow-x-auto pb-4 scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                         {sponsoredCheckups.map((card, idx) => (
-                            <div key={idx} className="bg-app-surface rounded-md border border-app-divider shadow-none flex flex-col min-w-[280px] max-w-[300px] shrink-0 hover:shadow-sm transition-shadow relative overflow-hidden group">
-                                <div className="relative h-[150px] w-full overflow-hidden bg-app-subtle">
+                            <div key={idx} className="bg-white rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.02)] flex flex-col min-w-[280px] max-w-[300px] shrink-0 hover:shadow-md transition-shadow relative overflow-hidden group">
+                                <div className="relative h-[150px] w-full overflow-hidden bg-gray-50">
                                     <img src={card.image} alt={card.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                                    <div className={`absolute -bottom-5 left-5 w-10 h-10 rounded-full flex items-center justify-center shadow-sm bg-app-surface border border-app-divider z-10 ${card.iconColor}`}>
+                                    <div className={`absolute -bottom-5 left-5 w-10 h-10 rounded-full flex items-center justify-center shadow-md bg-white border border-gray-50 z-10 ${card.iconColor}`}>
                                         <div className={`w-8 h-8 rounded-full flex items-center justify-center ${card.iconBg}`}>
                                             {card.icon}
                                         </div>
                                     </div>
                                 </div>
-                                <div className="pt-8 p-4 flex flex-col flex-1">
-                                    <h4 className="font-bold text-[15px] text-app-text leading-tight mb-1.5">{card.title}</h4>
-                                    <p className="text-[11px] text-app-muted font-medium leading-relaxed mb-4 min-h-[34px]">{card.description}</p>
+                                <div className="pt-8 p-5 flex flex-col flex-1">
+                                    <h4 className="font-bold text-[15px] text-gray-900 leading-tight mb-1.5">{card.title}</h4>
+                                    <p className="text-[11px] text-gray-500 font-medium leading-relaxed mb-4 min-h-[34px]">{card.description}</p>
                                     <div className="mb-4">
-                                        <span className="bg-app-selected text-app-link px-2.5 py-1 rounded text-[10px] font-bold tracking-wide">
+                                        <span className="bg-[#5301ab]/5 text-[#5301ab] px-2.5 py-1 rounded text-[10px] font-bold tracking-wide">
                                             Parameters ({card.parametersCount})
                                         </span>
                                     </div>
                                     {card.tests && (
-                                        <div className="flex flex-wrap gap-x-3 gap-y-1.5 mb-4 min-h-[40px]">
+                                        <div className="flex flex-wrap gap-x-3 gap-y-1.5 mb-5 min-h-[40px]">
                                             {card.tests.map((test, i) => (
                                                 <div key={i} className="flex items-center gap-1.5">
-                                                    <span className="w-1 h-1 rounded-full bg-app-muted"></span>
-                                                    <span className="text-[11px] font-bold text-app-secondary">{test}</span>
+                                                    <span className="w-1 h-1 rounded-full bg-gray-400"></span>
+                                                    <span className="text-[11px] font-bold text-gray-600">{test}</span>
                                                 </div>
                                             ))}
                                         </div>
@@ -222,27 +221,27 @@ const InsuranceHealthcheckupsCom: FC = () => {
                         ))}
                     </div>
 
-                    <div className="xl:w-[25%] bg-app-subtle/80 rounded-md border border-app-divider p-4 flex flex-col relative overflow-hidden">
-                        <div className="flex items-start justify-between mb-5 relative z-10">
-                            <h3 className="font-bold text-app-text text-[16px] leading-tight">How Sponsored<br />Checkups Work?</h3>
-                            <div className="w-12 h-12 bg-app-surface rounded-md shadow-sm border border-app-divider flex items-center justify-center text-app-link">
+                    <div className="xl:w-[25%] bg-gray-50/80 rounded-md border border-gray-100 p-6 flex flex-col relative overflow-hidden">
+                        <div className="flex items-start justify-between mb-8 relative z-10">
+                            <h3 className="font-bold text-gray-900 text-[16px] leading-tight">How Sponsored<br />Checkups Work?</h3>
+                            <div className="w-12 h-12 bg-white rounded-md shadow-sm border border-gray-100 flex items-center justify-center text-[#5301ab]">
                                 <FiFileText className="w-6 h-6" />
                             </div>
                         </div>
 
                         <div className="relative flex-1 z-10 ml-2">
-                            <div className="absolute left-[11px] top-4 bottom-8 w-[1px] bg-app-border border-l border-dashed border-app-border"></div>
-                            <div className="space-y-4">
+                            <div className="absolute left-[11px] top-4 bottom-8 w-[1px] bg-gray-200 border-l border-dashed border-gray-300"></div>
+                            <div className="space-y-6">
                                 {howItWorksSteps.map((step, idx) => (
                                     <div key={idx} className="flex items-start gap-4 group">
                                         <div className="relative shrink-0 mt-0.5">
-                                            <div className="w-6 h-6 rounded-full bg-app-surface border border-[#5301ab]/30 flex items-center justify-center shadow-sm relative z-10 group-hover:border-[#5301ab] group-hover:bg-app-selected transition-colors">
-                                                <span className="text-[9px] font-bold text-app-link">{step.id}</span>
+                                            <div className="w-6 h-6 rounded-full bg-white border border-[#5301ab]/30 flex items-center justify-center shadow-sm relative z-10 group-hover:border-[#5301ab] group-hover:bg-[#5301ab]/5 transition-colors">
+                                                <span className="text-[9px] font-bold text-[#5301ab]">{step.id}</span>
                                             </div>
                                         </div>
                                         <div>
-                                            <p className="text-[12px] font-bold text-app-text leading-tight">{step.title}</p>
-                                            <p className="text-[11px] font-medium text-app-muted">{step.description}</p>
+                                            <p className="text-[12px] font-bold text-gray-900 leading-tight">{step.title}</p>
+                                            <p className="text-[11px] font-medium text-gray-500">{step.description}</p>
                                         </div>
                                     </div>
                                 ))}
@@ -252,49 +251,49 @@ const InsuranceHealthcheckupsCom: FC = () => {
                 </div>
             </div>
 
-            <div className="bg-app-surface rounded-md border border-app-divider shadow-none p-4 md:p-4">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5 border-b border-app-divider pb-6">
+            <div className="bg-white rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] p-6 md:p-8">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 border-b border-gray-50 pb-6">
                     <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-md bg-orange-50 text-orange-700 flex items-center justify-center shrink-0">
+                        <div className="w-12 h-12 rounded-md bg-orange-50 text-[#fd5800] flex items-center justify-center shrink-0">
                             <FiBriefcase className="w-6 h-6" />
                         </div>
                         <div>
-                            <h3 className="font-bold text-app-text text-[18px]">Paid Health Checkup Booking</h3>
-                            <p className="text-[12px] text-app-muted font-medium mt-0.5">Book premium health checkups with best prices and offers.</p>
+                            <h3 className="font-bold text-gray-900 text-[18px]">Paid Health Checkup Booking</h3>
+                            <p className="text-[12px] text-gray-500 font-medium mt-0.5">Book premium health checkups with best prices and offers.</p>
                         </div>
                     </div>
-                    <div className="hidden sm:flex items-center gap-2 bg-app-subtle border border-app-divider px-3 py-2 rounded-md">
-                        <FiTag className="text-orange-700 w-4 h-4" />
+                    <div className="hidden sm:flex items-center gap-2 bg-gray-50 border border-gray-100 px-3 py-2 rounded-md">
+                        <FiTag className="text-[#fd5800] w-4 h-4" />
                         <div>
-                            <p className="text-[11px] font-bold text-app-text leading-tight">Affordable Prices</p>
-                            <p className="text-[9px] text-app-muted font-medium">Best value for your health</p>
+                            <p className="text-[11px] font-bold text-gray-900 leading-tight">Affordable Prices</p>
+                            <p className="text-[9px] text-gray-500 font-medium">Best value for your health</p>
                         </div>
                     </div>
                 </div>
 
-                <div className="flex flex-col xl:flex-row gap-4">
-                    <div className="xl:w-[75%] flex gap-4 overflow-x-auto pb-4 scroll-smooth   [scrollbar-width:thin]">
+                <div className="flex flex-col xl:flex-row gap-8">
+                    <div className="xl:w-[75%] flex gap-5 overflow-x-auto pb-4 scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                         {paidCheckups.map((card, idx) => (
-                            <div key={idx} className="bg-app-surface rounded-md border border-app-divider shadow-none flex flex-col min-w-[280px] max-w-[300px] shrink-0 hover:shadow-sm transition-shadow relative overflow-hidden group">
-                                <div className="relative h-[150px] w-full overflow-hidden bg-app-subtle">
+                            <div key={idx} className="bg-white rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] flex flex-col min-w-[280px] max-w-[300px] shrink-0 hover:shadow-md transition-shadow relative overflow-hidden group">
+                                <div className="relative h-[150px] w-full overflow-hidden bg-gray-50">
                                     <img src={card.image} alt={card.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                                    <div className={`absolute -bottom-5 left-5 w-10 h-10 rounded-full flex items-center justify-center shadow-sm bg-app-surface border border-app-divider z-10 ${card.iconColor}`}>
+                                    <div className={`absolute -bottom-5 left-5 w-10 h-10 rounded-full flex items-center justify-center shadow-md bg-white border border-gray-50 z-10 ${card.iconColor}`}>
                                         <div className={`w-8 h-8 rounded-full flex items-center justify-center ${card.iconBg}`}>
                                             {card.icon}
                                         </div>
                                     </div>
                                 </div>
-                                <div className="pt-8 p-4 flex flex-col flex-1">
-                                    <h4 className="font-bold text-[15px] text-app-text leading-tight mb-1.5">{card.title}</h4>
-                                    <p className="text-[11px] text-app-muted font-medium leading-relaxed mb-4 min-h-[34px]">{card.description}</p>
+                                <div className="pt-8 p-5 flex flex-col flex-1">
+                                    <h4 className="font-bold text-[15px] text-gray-900 leading-tight mb-1.5">{card.title}</h4>
+                                    <p className="text-[11px] text-gray-500 font-medium leading-relaxed mb-4 min-h-[34px]">{card.description}</p>
                                     <div className="mb-auto">
-                                        <span className="bg-app-subtle border border-app-divider text-app-secondary px-2.5 py-1 rounded text-[10px] font-bold tracking-wide">
+                                        <span className="bg-gray-50 border border-gray-100 text-gray-600 px-2.5 py-1 rounded text-[10px] font-bold tracking-wide">
                                             Parameters ({card.parametersCount})
                                         </span>
                                     </div>
-                                    <div className="flex flex-col gap-3 mt-4">
+                                    <div className="flex flex-col gap-3 mt-5">
                                         <div className="text-right w-full">
-                                            <span className="font-heading text-[22px] font-bold text-orange-700 leading-none">{card.price}</span>
+                                            <span className="font-heading text-[22px] font-bold text-[#fd5800] leading-none">{card.price}</span>
                                         </div>
                                         <Button variant="primary" className={`w-full !py-2.5 !text-[13px] ${card.buttonColor}`}>
                                             {card.buttonText}
@@ -305,21 +304,21 @@ const InsuranceHealthcheckupsCom: FC = () => {
                         ))}
                     </div>
 
-                    <div className="xl:w-[25%] bg-app-subtle/80 rounded-md border border-app-divider p-4 flex flex-col relative overflow-hidden">
-                        <h3 className="font-bold text-app-text text-[16px] leading-tight mb-5">Why Choose Paid<br />Health Checkups?</h3>
-                        <div className="space-y-4 flex-1">
+                    <div className="xl:w-[25%] bg-gray-50/80 rounded-md border border-gray-100 p-6 flex flex-col relative overflow-hidden">
+                        <h3 className="font-bold text-gray-900 text-[16px] leading-tight mb-6">Why Choose Paid<br />Health Checkups?</h3>
+                        <div className="space-y-5 flex-1">
                             {whyChooseProps.map((prop, idx) => (
                                 <div key={idx} className="flex items-start gap-3">
-                                    <div className="w-8 h-8 rounded-md bg-orange-50 text-orange-700 flex items-center justify-center shrink-0">
+                                    <div className="w-8 h-8 rounded-md bg-orange-50 text-[#fd5800] flex items-center justify-center shrink-0">
                                         {prop.icon}
                                     </div>
-                                    <p className="text-[12px] font-bold text-app-secondary leading-snug pt-1">{prop.title} health parameters</p>
+                                    <p className="text-[12px] font-bold text-gray-700 leading-snug pt-1">{prop.title} health parameters</p>
                                 </div>
                             ))}
                         </div>
-                        <div className="bg-orange-50/50 border border-orange-100 rounded-md p-3 flex items-start gap-3 mt-5">
-                            <FiCheckCircle className="text-orange-700 w-5 h-5 shrink-0 mt-0.5" />
-                            <p className="text-[11px] font-bold text-app-text leading-relaxed">All tests are conducted at NABL accredited labs.</p>
+                        <div className="bg-orange-50/50 border border-orange-100 rounded-md p-3 flex items-start gap-3 mt-6">
+                            <FiCheckCircle className="text-[#fd5800] w-5 h-5 shrink-0 mt-0.5" />
+                            <p className="text-[11px] font-bold text-gray-800 leading-relaxed">All tests are conducted at NABL accredited labs.</p>
                         </div>
                     </div>
                 </div>

@@ -1,28 +1,60 @@
-import bcrypt from 'bcrypt';
 import pool from '../config/db.js';
-import { initializeSchema } from '../config/env.js';
-import { initializeLocalSchema } from '../models/schemaModel.js';
-import { emailAddress, passwordInput } from '../validators/accounts.js';
-import { HttpError } from '../utils/httpError.js';
-import { prompt, reportCliFailure } from '../utils/superAdminCli.js';
+import { initSuperAdminDb } from '../models/superadmin/saAuthModel.js';
+import bcrypt from 'bcrypt';
+import readline from 'readline';
 
-async function createSuperAdmin() {
+const ask = (query: string): Promise<string> => {
+    const rl = readline.createInterface({
+        input: process.stdin,
+        output: process.stdout,
+    });
+    return new Promise((resolve) =>
+        rl.question(query, (ans) => {
+            rl.close();
+            resolve(ans.trim());
+        })
+    );
+};
+
+async function createSuperAdmin(): Promise<void> {
     try {
-        if (initializeSchema) await initializeLocalSchema();
-        const email = emailAddress(process.argv[2] || await prompt('Super Admin email: '));
-        const password = passwordInput(process.argv[3] || await prompt('Super Admin password: ', true), 8);
-        const name = (process.argv[4] || await prompt('Name (optional): ')).trim() || 'Super Admin';
-        if (name.length > 100 || name.includes('\0')) throw new HttpError(400, 'Enter a name of at most 100 characters.');
-        const existing = await pool.query('SELECT id FROM super_admins WHERE LOWER(email) = $1', [email]);
-        if (existing.rows.length) throw new HttpError(409, 'A Super Admin already exists for this email.');
-        const hash = await bcrypt.hash(password, 10);
-        await pool.query('INSERT INTO super_admins (email, password, name) VALUES ($1, $2, $3)', [email, hash, name]);
-        console.log('Super Admin created.');
+        await initSuperAdminDb();
+
+        const argEmail = process.argv[2];
+        const argPassword = process.argv[3];
+        const argName = process.argv[4];
+
+        const email = argEmail || (await ask('Enter Super Admin Email: '));
+        const password = argPassword || (await ask('Enter Super Admin Password: '));
+        const name = argName || (await ask('Enter Name (optional, default: Super Admin): ')) || 'Super Admin';
+
+        if (!email || !password) {
+            console.error('Email and password are required.');
+            process.exit(1);
+        }
+
+        const existing = await pool.query('SELECT id FROM super_admins WHERE email = $1', [email]);
+        if (existing.rows.length > 0) {
+            console.error(`Super Admin with email "${email}" already exists.`);
+            process.exit(1);
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        await pool.query(
+            'INSERT INTO super_admins (email, password, name, role) VALUES ($1, $2, $3, $4)',
+            [email, hashedPassword, name, 'superadmin']
+        );
+
+        console.log(`\n✅ Super Admin created successfully!`);
+        console.log(`Email: ${email}`);
+        console.log(`Name:  ${name}\n`);
     } catch (error) {
-        reportCliFailure(error, 'Could not create the Super Admin. Check database configuration and schema.');
+        console.error('Error creating super admin:', error);
     } finally {
         await pool.end();
+        process.exit(0);
     }
 }
 
-void createSuperAdmin();
+createSuperAdmin();

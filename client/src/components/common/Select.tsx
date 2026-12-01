@@ -1,4 +1,3 @@
-import { useId } from 'react';
 import type { FC, SelectHTMLAttributes } from 'react';
 import { BiChevronDown } from 'react-icons/bi';
 
@@ -14,7 +13,6 @@ interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
 const Select: FC<SelectProps> = ({
     label,
     name,
-    id,
     options = [],
     value,
     defaultValue,
@@ -25,8 +23,6 @@ const Select: FC<SelectProps> = ({
     className = '',
     ...props
 }) => {
-    const generatedId = useId();
-    const selectId = id || generatedId;
     const themeRings: Record<string, string> = {
         purple: 'focus:ring-[#5301ab]/20 focus:border-[#5301ab]',
         pink: 'focus:ring-pink-500/20 focus:border-pink-500',
@@ -42,20 +38,18 @@ const Select: FC<SelectProps> = ({
     return (
         <div className={`space-y-1.5 w-full ${className}`}>
             {label && (
-                <label htmlFor={selectId} className="text-[12px] font-bold text-app-secondary block">
+                <label className="text-[12px] font-bold text-gray-700 block">
                     {label} {required && <span className="text-red-500">*</span>}
                 </label>
             )}
             <div className="relative">
                 <select
-                    id={selectId}
                     name={name}
                     value={value}
                     defaultValue={defaultValue}
                     onChange={onChange}
                     required={required}
-                    className={`control-field control-input w-full bg-app-subtle border border-app-border text-app-text text-[13px] rounded-xl px-4 py-2.5 focus:bg-app-surface focus:ring-2 ${focusStyles} outline-none transition-all appearance-none cursor-pointer pr-10`}
-                    aria-invalid={props['aria-invalid'] ?? (className.includes('border-red-500') || undefined)}
+                    className={`w-full bg-gray-50 border border-gray-200 text-gray-900 text-[13px] rounded-xl px-4 py-2.5 focus:bg-white focus:ring-2 ${focusStyles} outline-none transition-all appearance-none cursor-pointer pr-10`}
                     {...props}
                 >
                     {placeholder && (
@@ -67,7 +61,7 @@ const Select: FC<SelectProps> = ({
                         </option>
                     ))}
                 </select>
-                <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-app-muted">
+                <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                     <BiChevronDown className="w-4 h-4" />
                 </div>
             </div>

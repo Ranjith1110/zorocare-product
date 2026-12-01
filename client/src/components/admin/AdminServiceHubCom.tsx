@@ -88,13 +88,12 @@ const AdminServiceHubCom: FC = () => {
     };
 
     return (
-        <div className="w-full space-y-4 animate-in fade-in duration-150 pb-10">
+        <div className="w-full space-y-6 animate-in fade-in duration-500 pb-10">
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h2 className="font-heading text-2xl font-bold text-app-text leading-tight">Service Management</h2>
-            <p className="dashboard-sample">Sample data</p>
-                    <p className="text-[13px] text-app-muted font-medium mt-1">Manage all platform services, partners, configurations and operations</p>
+                    <h2 className="font-heading text-2xl lg:text-[28px] font-bold text-gray-900 leading-tight">Service Management</h2>
+                    <p className="text-[13px] text-gray-500 font-medium mt-1">Manage all platform services, partners, configurations and operations</p>
                 </div>
                 {viewMode !== 'catalog' && (
                     <Button variant="neutral" onClick={handleCancel} className="w-full sm:w-auto shrink-0" icon={<FiArrowLeft className="w-4 h-4" />}>
@@ -104,23 +103,23 @@ const AdminServiceHubCom: FC = () => {
             </div>
 
             {viewMode === 'catalog' && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 lg:gap-4 animate-in fade-in slide-in-from-top-4 duration-500">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 lg:gap-5 animate-in fade-in slide-in-from-top-4 duration-500">
                     {topKpis.map((kpi, idx) => (
-                        <div key={idx} className="bg-app-surface p-4 xl:p-4 rounded-lg border border-app-divider shadow-none flex flex-col justify-center hover:shadow-sm transition-shadow">
+                        <div key={idx} className="bg-white p-4 xl:p-5 rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] flex flex-col justify-center hover:shadow-md transition-shadow">
                             <div className="flex items-start gap-4">
-                                <div className={`w-11 h-11 rounded-lg flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>
+                                <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>
                                     {kpi.icon}
                                 </div>
                                 <div>
-                                    <p className="text-[11px] font-bold text-app-muted mb-0.5">{kpi.title}</p>
-                                    <h3 className="font-heading text-2xl font-bold text-app-text leading-none">{kpi.value}</h3>
+                                    <p className="text-[11px] font-bold text-gray-500 mb-0.5">{kpi.title}</p>
+                                    <h3 className="font-heading text-2xl font-bold text-gray-900 leading-none">{kpi.value}</h3>
                                     <div className="flex items-center gap-1 mt-1.5">
                                         {kpi.trend && (
                                             <span className="text-[10px] font-bold text-emerald-500 flex items-center">
                                                 <FiArrowUpRight className="w-3 h-3 mr-0.5" /> {kpi.trend}
                                             </span>
                                         )}
-                                        <p className="text-[10px] font-medium text-app-muted">{kpi.subtitle}</p>
+                                        <p className="text-[10px] font-medium text-gray-400">{kpi.subtitle}</p>
                                     </div>
                                 </div>
                             </div>
@@ -130,17 +129,17 @@ const AdminServiceHubCom: FC = () => {
             )}
 
             {viewMode === 'catalog' && (
-                <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start animate-in fade-in slide-in-from-bottom-4 duration-500">
-                    <div className="xl:col-span-9 space-y-4">
+                <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <div className="xl:col-span-9 space-y-5">
                         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                             <div>
-                                <h3 className="font-bold text-app-text text-[16px]">Service Catalog</h3>
+                                <h3 className="font-bold text-gray-900 text-[16px]">Service Catalog</h3>
                             </div>
 
                             <div className="flex flex-wrap sm:flex-nowrap items-center gap-3">
                                 <div className="w-full sm:w-[240px]">
                                     <Input
-                                        iconLeft={<FiSearch className="w-4 h-4 text-app-muted" />}
+                                        iconLeft={<FiSearch className="w-4 h-4 text-gray-400" />}
                                         placeholder="Search service..."
                                         theme="purple"
                                     />
@@ -158,58 +157,58 @@ const AdminServiceHubCom: FC = () => {
                                     />
                                 </div>
 
-                                <div className="flex items-center bg-app-surface border border-app-border rounded-xl shadow-sm overflow-hidden shrink-0 h-[42px]">
+                                <div className="flex items-center bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden shrink-0 h-[42px]">
                                     <Button
                                         onClick={() => setViewStyle('grid')}
                                         variant="neutral"
-                                        className={`!rounded-none !border-y-0 !border-l-0 border-r !border-app-border !shadow-none !h-full !px-3 ${viewStyle === 'grid' ? '!bg-app-subtle text-app-text' : '!bg-transparent text-app-muted hover:!bg-app-subtle'}`}
+                                        className={`!rounded-none !border-y-0 !border-l-0 border-r !border-gray-200 !shadow-none !h-full !px-3 ${viewStyle === 'grid' ? '!bg-gray-50 text-gray-800' : '!bg-transparent text-gray-400 hover:!bg-gray-50'}`}
                                         icon={<FiGrid className="w-4 h-4" />}
                                     >{null}</Button>
                                     <Button
                                         onClick={() => setViewStyle('list')}
                                         variant="neutral"
-                                        className={`!rounded-none !border-none !shadow-none !h-full !px-3 ${viewStyle === 'list' ? '!bg-app-subtle text-app-text' : '!bg-transparent text-app-muted hover:!bg-app-subtle'}`}
+                                        className={`!rounded-none !border-none !shadow-none !h-full !px-3 ${viewStyle === 'list' ? '!bg-gray-50 text-gray-800' : '!bg-transparent text-gray-400 hover:!bg-gray-50'}`}
                                         icon={<FiList className="w-4 h-4" />}
                                     >{null}</Button>
                                 </div>
                             </div>
                         </div>
 
-                        <div className={viewStyle === 'grid' ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" : "space-y-4"}>
+                        <div className={viewStyle === 'grid' ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" : "space-y-4"}>
                             {catalogServices.map((service) => (
                                 viewStyle === 'grid' ? (
-                                    <div key={service.id} className="bg-app-surface rounded-lg border border-app-divider shadow-none p-4 flex flex-col h-full hover:shadow-sm transition-shadow group">
+                                    <div key={service.id} className="bg-white rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] p-5 flex flex-col h-full hover:shadow-md transition-shadow group">
                                         <div className="flex items-start justify-between mb-3">
-                                            <div className={`w-12 h-12 rounded-lg flex items-center justify-center shrink-0 ${service.bg} ${service.color}`}>{service.icon}</div>
+                                            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${service.bg} ${service.color}`}>{service.icon}</div>
                                             <span className="bg-emerald-50 text-emerald-600 px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wide">{service.status}</span>
                                         </div>
-                                        <h4 className="font-bold text-app-text text-[15px] leading-tight mb-1.5">{service.name}</h4>
-                                        <p className="text-[12px] text-app-muted font-medium leading-relaxed mb-4 flex-1">{service.desc}</p>
-                                        <Button variant="secondary" onClick={() => handleManageClick(service)} className="w-full !border-app-divider hover:!border-[#5301ab]/30 !bg-transparent hover:!bg-app-selected !shadow-none">
+                                        <h4 className="font-bold text-gray-900 text-[15px] leading-tight mb-1.5">{service.name}</h4>
+                                        <p className="text-[12px] text-gray-500 font-medium leading-relaxed mb-5 flex-1">{service.desc}</p>
+                                        <Button variant="secondary" onClick={() => handleManageClick(service)} className="w-full !border-gray-100 hover:!border-[#5301ab]/30 !bg-transparent hover:!bg-[#5301ab]/5 !shadow-none">
                                             Manage Service <FiChevronRight className="w-4 h-4" />
                                         </Button>
                                     </div>
                                 ) : (
-                                    <div key={service.id} className="bg-app-surface rounded-lg border border-app-divider shadow-none p-4 flex flex-col md:flex-row md:items-center gap-4 hover:shadow-sm transition-shadow group">
-                                        <div className={`w-12 h-12 rounded-lg flex items-center justify-center shrink-0 ${service.bg} ${service.color}`}>{service.icon}</div>
+                                    <div key={service.id} className="bg-white rounded-2xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] p-4 flex flex-col md:flex-row md:items-center gap-5 hover:shadow-md transition-shadow group">
+                                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${service.bg} ${service.color}`}>{service.icon}</div>
                                         <div className="flex-1">
                                             <div className="flex items-center gap-3 mb-1">
-                                                <h4 className="font-bold text-app-text text-[15px]">{service.name}</h4>
+                                                <h4 className="font-bold text-gray-900 text-[15px]">{service.name}</h4>
                                                 <span className="bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded text-[9px] font-bold tracking-wide">{service.status}</span>
                                             </div>
-                                            <p className="text-[12px] text-app-muted font-medium">{service.desc}</p>
+                                            <p className="text-[12px] text-gray-500 font-medium">{service.desc}</p>
                                         </div>
-                                        <div className="flex items-center gap-4 md:border-l md:border-app-divider md:pl-6 w-full md:w-auto">
+                                        <div className="flex items-center gap-6 md:border-l md:border-gray-100 md:pl-6 w-full md:w-auto">
                                             <div className="flex-1 md:flex-none md:w-24">
-                                                <p className="text-[10px] font-bold text-app-muted uppercase tracking-wider mb-0.5 truncate">{service.stat1Label}</p>
-                                                <p className="font-bold text-app-text text-[14px]">{service.stat1Value}</p>
+                                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-0.5 truncate">{service.stat1Label}</p>
+                                                <p className="font-bold text-gray-900 text-[14px]">{service.stat1Value}</p>
                                             </div>
                                             <div className="flex-1 md:flex-none md:w-36">
-                                                <p className="text-[10px] font-bold text-app-muted uppercase tracking-wider mb-0.5 truncate">{service.stat2Label}</p>
-                                                <p className="font-bold text-app-text text-[14px]">{service.stat2Value}</p>
+                                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-0.5 truncate">{service.stat2Label}</p>
+                                                <p className="font-bold text-gray-900 text-[14px]">{service.stat2Value}</p>
                                             </div>
                                         </div>
-                                        <Button variant="secondary" onClick={() => handleManageClick(service)} className="w-full md:w-auto shrink-0 !border-app-divider hover:!border-[#5301ab]/30 !bg-transparent hover:!bg-app-selected !shadow-none">
+                                        <Button variant="secondary" onClick={() => handleManageClick(service)} className="w-full md:w-auto shrink-0 !border-gray-100 hover:!border-[#5301ab]/30 !bg-transparent hover:!bg-[#5301ab]/5 !shadow-none">
                                             Manage <FiChevronRight className="w-4 h-4" />
                                         </Button>
                                     </div>
@@ -218,23 +217,23 @@ const AdminServiceHubCom: FC = () => {
                         </div>
                     </div>
 
-                    <div className="xl:col-span-3 space-y-4">
-                        <h3 className="font-bold text-app-text text-[16px] mb-4">Recently Updated Services</h3>
-                        <div className="bg-app-surface rounded-lg border border-app-divider shadow-none p-4 flex flex-col h-full">
-                            <div className="space-y-4 flex-1">
+                    <div className="xl:col-span-3 space-y-5">
+                        <h3 className="font-bold text-gray-900 text-[16px] mb-4">Recently Updated Services</h3>
+                        <div className="bg-white rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] p-5 flex flex-col h-full">
+                            <div className="space-y-6 flex-1">
                                 {recentServices.map((service, index) => (
                                     <div key={index} className="flex items-start gap-3 group cursor-pointer">
                                         <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${service.bg} ${service.color}`}>{service.icon}</div>
                                         <div className="flex-1 min-w-0 pt-0.5">
                                             <div className="flex justify-between items-start">
-                                                <p className="text-[13px] font-bold text-app-text truncate group-hover:text-app-link transition-colors">{service.name}</p>
+                                                <p className="text-[13px] font-bold text-gray-900 truncate group-hover:text-[#5301ab] transition-colors">{service.name}</p>
                                             </div>
-                                            <p className="text-[10px] text-app-muted font-medium mt-0.5">Updated on {service.date}</p>
+                                            <p className="text-[10px] text-gray-400 font-medium mt-0.5">Updated on {service.date}</p>
                                         </div>
                                     </div>
                                 ))}
                             </div>
-                            <Button variant="secondary" className="w-full mt-5 !border-app-divider !bg-transparent hover:!bg-app-selected !shadow-none">
+                            <Button variant="secondary" className="w-full mt-6 !border-gray-100 !bg-transparent hover:!bg-[#5301ab]/5 !shadow-none">
                                 View All Services <FiArrowRight className="w-4 h-4" />
                             </Button>
                         </div>

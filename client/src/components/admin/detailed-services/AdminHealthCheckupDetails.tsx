@@ -66,15 +66,15 @@ const AdminHealthCheckupDetails: FC<Props> = ({ service }) => {
 
   const tabs: string[] = ['Overview', 'Health Packages', 'Sponsored Health Checkups', 'Reports', 'Settings'];
 
-  const renderOverview = () => (
-    <div className="p-4 md:p-4 grid grid-cols-1 md:grid-cols-2 gap-4 bg-app-subtle/30 animate-in fade-in duration-300">
-      <div className="bg-app-surface p-4 rounded-lg border border-app-divider shadow-sm flex flex-col">
+  const RenderOverview: FC = () => (
+    <div className="p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-50/30 animate-in fade-in duration-300">
+      <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col">
         <div className="flex items-center justify-between mb-4">
-          <h4 className="text-[13px] font-bold text-app-text">Bookings Overview</h4>
-          <span className="text-[11px] font-semibold text-app-muted flex items-center gap-1 bg-app-subtle px-2 py-1 rounded">This Month <BiChevronDown /></span>
+          <h4 className="text-[13px] font-bold text-gray-900">Bookings Overview</h4>
+          <span className="text-[11px] font-semibold text-gray-500 flex items-center gap-1 bg-gray-50 px-2 py-1 rounded">This Month <BiChevronDown /></span>
         </div>
         <div className="flex-1 relative w-full h-40 mt-2">
-          <div className="absolute left-0 top-0 bottom-6 flex flex-col justify-between text-[9px] text-app-muted font-semibold">
+          <div className="absolute left-0 top-0 bottom-6 flex flex-col justify-between text-[9px] text-gray-400 font-semibold">
             <span>2k</span><span>1k</span><span>0</span>
           </div>
           <div className="absolute left-6 right-0 top-0 bottom-6">
@@ -91,19 +91,19 @@ const AdminHealthCheckupDetails: FC<Props> = ({ service }) => {
           </div>
         </div>
       </div>
-      <div className="bg-app-surface p-4 rounded-lg border border-app-divider shadow-sm flex flex-col">
+      <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col">
         <div className="flex items-center justify-between mb-4">
-          <h4 className="text-[13px] font-bold text-app-text">Top Medical Centers</h4>
-          <span className="text-[11px] font-semibold text-app-muted flex items-center gap-1 bg-app-subtle px-2 py-1 rounded">This Month <BiChevronDown /></span>
+          <h4 className="text-[13px] font-bold text-gray-900">Top Medical Centers</h4>
+          <span className="text-[11px] font-semibold text-gray-500 flex items-center gap-1 bg-gray-50 px-2 py-1 rounded">This Month <BiChevronDown /></span>
         </div>
         <div className="flex-1 space-y-4 mt-2">
           {['Apollo Diagnostics', 'Lal PathLabs', 'Thyrocare Center', 'SRL Diagnostics'].map((center, i) => (
             <div key={i} className="flex items-center gap-3">
-              <span className="text-[11px] font-bold text-app-secondary w-32 truncate">{center}</span>
-              <div className="flex-1 h-2 bg-app-subtle rounded-full overflow-hidden">
+              <span className="text-[11px] font-bold text-gray-700 w-32 truncate">{center}</span>
+              <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
                 <div className="h-full bg-orange-500 rounded-full" style={{ width: `${90 - (i * 20)}%` }}></div>
               </div>
-              <span className="text-[10px] font-bold text-app-text">{3200 - (i * 600)} Bookings</span>
+              <span className="text-[10px] font-bold text-gray-900">{3200 - (i * 600)} Bookings</span>
             </div>
           ))}
         </div>
@@ -118,12 +118,12 @@ const AdminHealthCheckupDetails: FC<Props> = ({ service }) => {
     { id: 4, name: 'Women\'s Health Screening', center: 'Apollo Diagnostics', price: '₹3,299', tests: 48, image: 'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&q=80&w=400&h=250', status: 'Inactive' },
   ];
 
-  const renderHealthPackages = () => (
-    <div className="p-4 animate-in fade-in duration-300">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+  const RenderHealthPackages: FC = () => (
+    <div className="p-6 animate-in fade-in duration-300">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div className="w-full sm:w-[300px]">
           <Input
-            iconLeft={<FiSearch className="w-4 h-4 text-app-muted" />}
+            iconLeft={<FiSearch className="w-4 h-4 text-gray-400" />}
             placeholder="Search packages..."
             theme="orange"
           />
@@ -133,30 +133,30 @@ const AdminHealthCheckupDetails: FC<Props> = ({ service }) => {
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {mockPackages.map((pkg) => (
-          <div key={pkg.id} className="bg-app-surface border border-app-border rounded-lg overflow-hidden shadow-sm hover:shadow-sm transition-all group flex flex-col">
+          <div key={pkg.id} className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all group flex flex-col">
             <div className="relative h-36 overflow-hidden">
               <img src={pkg.image} alt={pkg.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-              <div className="absolute top-3 right-3 bg-app-surface/90 backdrop-blur-sm px-2.5 py-1 rounded-md text-[10px] font-bold text-app-text shadow-sm flex items-center gap-1">
-                <FiActivity className="w-3 h-3 text-app-link" /> {pkg.tests} Tests
+              <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-2.5 py-1 rounded-md text-[10px] font-bold text-gray-900 shadow-sm flex items-center gap-1">
+                <FiActivity className="w-3 h-3 text-[#5301ab]" /> {pkg.tests} Tests
               </div>
             </div>
             <div className="p-4 flex flex-col flex-1">
               <div className="flex justify-between items-start mb-2">
-                <h4 className="font-bold text-[14px] text-app-text leading-tight flex-1 pr-2">{pkg.name}</h4>
+                <h4 className="font-bold text-[14px] text-gray-900 leading-tight flex-1 pr-2">{pkg.name}</h4>
               </div>
-              <p className="text-[11px] text-app-muted flex items-center gap-1 mb-4">
-                <FiMapPin className="w-3 h-3" /> Fetched from: <strong className="text-app-secondary">{pkg.center}</strong>
+              <p className="text-[11px] text-gray-500 flex items-center gap-1 mb-4">
+                <FiMapPin className="w-3 h-3" /> Fetched from: <strong className="text-gray-700">{pkg.center}</strong>
               </p>
-              <div className="mt-auto flex items-center justify-between pt-4 border-t border-app-divider">
+              <div className="mt-auto flex items-center justify-between pt-4 border-t border-gray-50">
                 <span className="font-black text-[16px] text-orange-500">{pkg.price}</span>
-                <ToggleSwitch aria-label={pkg.price} defaultChecked={pkg.status === 'Active'} theme="orange" />
+                <ToggleSwitch defaultChecked={pkg.status === 'Active'} theme="orange" />
               </div>
             </div>
-            <div className="bg-app-subtle p-3 flex gap-2 border-t border-app-divider">
+            <div className="bg-gray-50 p-3 flex gap-2 border-t border-gray-100">
               <Button variant="secondary" className="flex-1 !py-2 !text-[11px]">Edit</Button>
-              <Button variant="neutral" className="!p-2" icon={<FiMoreVertical className="w-4 h-4 text-app-muted" />}>{null}</Button>
+              <Button variant="neutral" className="!p-2" icon={<FiMoreVertical className="w-4 h-4 text-gray-500" />}>{null}</Button>
             </div>
           </div>
         ))}
@@ -169,24 +169,24 @@ const AdminHealthCheckupDetails: FC<Props> = ({ service }) => {
     { id: 2, sponsor: 'Safeguard Insurance', name: 'Premium Policyholder Screening', center: 'Lal PathLabs', claims: 820, image: 'https://images.unsplash.com/photo-1530497610245-94d3c16cda28?auto=format&fit=crop&q=80&w=400&h=250', status: 'Active' },
   ];
 
-  const renderSponsored = () => (
-    <div className="p-4 animate-in fade-in duration-300">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+  const RenderSponsored: FC = () => (
+    <div className="p-6 animate-in fade-in duration-300">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h3 className="font-bold text-app-text text-[16px]">Corporate & Insurance Sponsored Packages</h3>
-          <p className="text-[12px] text-app-muted">Packages fully or partially paid by B2B partners.</p>
+          <h3 className="font-bold text-gray-900 text-[16px]">Corporate & Insurance Sponsored Packages</h3>
+          <p className="text-[12px] text-gray-500">Packages fully or partially paid by B2B partners.</p>
         </div>
         <Button variant="primary" className="!bg-orange-500 hover:!bg-orange-600" icon={<FiShield className="w-4 h-4" />}>
           Create Sponsored Package
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {mockSponsored.map((pkg) => (
-          <div key={pkg.id} className="bg-app-surface border border-app-border rounded-lg overflow-hidden shadow-sm hover:shadow-sm transition-all group flex flex-col">
+          <div key={pkg.id} className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all group flex flex-col">
             <div className="relative h-32 overflow-hidden">
               <img src={pkg.image} alt={pkg.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-              <div className="absolute inset-0 bg-gradient-to-t from-app-text/80 to-transparent"></div>
+              <div className="absolute inset-0 bg-gradient-to-t from-gray-900/80 to-transparent"></div>
               <div className="absolute bottom-3 left-3 right-3 flex justify-between items-end">
                 <div>
                   <p className="text-[10px] text-white/80 font-bold uppercase tracking-wider mb-0.5">Sponsor</p>
@@ -195,16 +195,16 @@ const AdminHealthCheckupDetails: FC<Props> = ({ service }) => {
               </div>
             </div>
             <div className="p-4 flex flex-col flex-1">
-              <h4 className="font-bold text-[14px] text-app-text leading-tight mb-2">{pkg.name}</h4>
-              <p className="text-[11px] text-app-muted flex items-center gap-1 mb-4">
-                <FiMapPin className="w-3 h-3" /> Center: <strong className="text-app-secondary">{pkg.center}</strong>
+              <h4 className="font-bold text-[14px] text-gray-900 leading-tight mb-2">{pkg.name}</h4>
+              <p className="text-[11px] text-gray-500 flex items-center gap-1 mb-4">
+                <FiMapPin className="w-3 h-3" /> Center: <strong className="text-gray-700">{pkg.center}</strong>
               </p>
-              <div className="mt-auto flex items-center justify-between pt-4 border-t border-app-divider">
+              <div className="mt-auto flex items-center justify-between pt-4 border-t border-gray-50">
                 <div>
-                  <p className="text-[10px] font-bold text-app-muted uppercase">Claims Handled</p>
-                  <span className="font-black text-[14px] text-app-text">{pkg.claims}</span>
+                  <p className="text-[10px] font-bold text-gray-400 uppercase">Claims Handled</p>
+                  <span className="font-black text-[14px] text-gray-900">{pkg.claims}</span>
                 </div>
-                <ToggleSwitch aria-label="Claims Handled" defaultChecked={pkg.status === 'Active'} theme="orange" />
+                <ToggleSwitch defaultChecked={pkg.status === 'Active'} theme="orange" />
               </div>
             </div>
           </div>
@@ -220,34 +220,34 @@ const AdminHealthCheckupDetails: FC<Props> = ({ service }) => {
     { center: 'SRL Diagnostics', location: 'Mumbai, MH', total: 995, completed: 900, pending: 95, revenue: '₹12,80,000' },
   ];
 
-  const renderReports = () => (
-    <div className="p-4 animate-in fade-in duration-300">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="font-bold text-app-text text-[16px]">Medical Center Booking Report</h3>
+  const RenderReports: FC = () => (
+    <div className="p-6 animate-in fade-in duration-300">
+      <div className="flex items-center justify-between mb-5">
+        <h3 className="font-bold text-gray-900 text-[16px]">Medical Center Booking Report</h3>
         <Button variant="neutral" icon={<FiDownload className="w-4 h-4" />}>Export Report</Button>
       </div>
-      <div role="region" tabIndex={0} aria-label="Scrollable records" className="w-full overflow-x-auto border border-app-divider rounded-lg">
+      <div className="w-full overflow-x-auto border border-gray-100 rounded-2xl">
         <table className="w-full text-left border-collapse min-w-[800px]">
           <thead>
-            <tr className="bg-app-subtle/50 border-b border-app-divider">
-              <th className="px-4 py-3 text-[11px] font-bold text-app-muted uppercase">Medical Center</th>
-              <th className="px-4 py-3 text-[11px] font-bold text-app-muted uppercase text-center">Total Bookings</th>
-              <th className="px-4 py-3 text-[11px] font-bold text-app-muted uppercase text-center">Completed</th>
-              <th className="px-4 py-3 text-[11px] font-bold text-app-muted uppercase text-center">Pending/No-Show</th>
-              <th className="px-4 py-3 text-[11px] font-bold text-app-muted uppercase text-right">Revenue Generated</th>
+            <tr className="bg-gray-50/50 border-b border-gray-100">
+              <th className="px-5 py-3 text-[11px] font-bold text-gray-500 uppercase">Medical Center</th>
+              <th className="px-5 py-3 text-[11px] font-bold text-gray-500 uppercase text-center">Total Bookings</th>
+              <th className="px-5 py-3 text-[11px] font-bold text-gray-500 uppercase text-center">Completed</th>
+              <th className="px-5 py-3 text-[11px] font-bold text-gray-500 uppercase text-center">Pending/No-Show</th>
+              <th className="px-5 py-3 text-[11px] font-bold text-gray-500 uppercase text-right">Revenue Generated</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-app-divider">
+          <tbody className="divide-y divide-gray-50">
             {mockReports.map((report, idx) => (
-              <tr key={idx} className="hover:bg-app-subtle/50">
-                <td className="px-4 py-4">
-                  <p className="text-[13px] font-bold text-app-text">{report.center}</p>
-                  <p className="text-[11px] text-app-muted">{report.location}</p>
+              <tr key={idx} className="hover:bg-gray-50/50">
+                <td className="px-5 py-4">
+                  <p className="text-[13px] font-bold text-gray-900">{report.center}</p>
+                  <p className="text-[11px] text-gray-500">{report.location}</p>
                 </td>
-                <td className="px-4 py-4 text-[13px] font-bold text-app-secondary text-center">{report.total}</td>
-                <td className="px-4 py-4 text-[13px] font-bold text-emerald-600 text-center">{report.completed}</td>
-                <td className="px-4 py-4 text-[13px] font-bold text-orange-500 text-center">{report.pending}</td>
-                <td className="px-4 py-4 text-[13px] font-bold text-app-link text-right">{report.revenue}</td>
+                <td className="px-5 py-4 text-[13px] font-bold text-gray-700 text-center">{report.total}</td>
+                <td className="px-5 py-4 text-[13px] font-bold text-emerald-600 text-center">{report.completed}</td>
+                <td className="px-5 py-4 text-[13px] font-bold text-orange-500 text-center">{report.pending}</td>
+                <td className="px-5 py-4 text-[13px] font-bold text-[#5301ab] text-right">{report.revenue}</td>
               </tr>
             ))}
           </tbody>
@@ -256,26 +256,26 @@ const AdminHealthCheckupDetails: FC<Props> = ({ service }) => {
     </div>
   );
 
-  const renderSettings = () => (
-    <div className="p-4 md:p-4 animate-in fade-in duration-300 space-y-4 max-w-4xl">
+  const RenderSettings: FC = () => (
+    <div className="p-6 md:p-8 animate-in fade-in duration-300 space-y-8 max-w-4xl">
       <div>
-        <h3 className="text-[16px] font-bold text-app-text border-b border-app-divider pb-3 mb-4">Booking Configurations</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="flex items-center justify-between bg-app-subtle p-4 rounded-xl border border-app-border">
-            <div><span className="text-[13px] text-app-text font-bold block">Require Fasting Confirmation</span><span className="text-[11px] text-app-muted">For blood tests & lipid profiles</span></div>
-            <ToggleSwitch aria-label="Require Fasting Confirmation For blood tests & lipid profiles" defaultChecked theme="orange" />
+        <h3 className="text-[16px] font-bold text-gray-900 border-b border-gray-100 pb-3 mb-5">Booking Configurations</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="flex items-center justify-between bg-gray-50 p-4 rounded-xl border border-gray-200">
+            <div><span className="text-[13px] text-gray-800 font-bold block">Require Fasting Confirmation</span><span className="text-[11px] text-gray-500">For blood tests & lipid profiles</span></div>
+            <ToggleSwitch defaultChecked theme="orange" />
           </div>
-          <div className="flex items-center justify-between bg-app-subtle p-4 rounded-xl border border-app-border">
-            <div><span className="text-[13px] text-app-text font-bold block">Auto-Assign Nearest Center</span><span className="text-[11px] text-app-muted">Based on user location/pin-code</span></div>
-            <ToggleSwitch aria-label="Auto-Assign Nearest Center Based on user location/pin-code" defaultChecked theme="orange" />
+          <div className="flex items-center justify-between bg-gray-50 p-4 rounded-xl border border-gray-200">
+            <div><span className="text-[13px] text-gray-800 font-bold block">Auto-Assign Nearest Center</span><span className="text-[11px] text-gray-500">Based on user location/pin-code</span></div>
+            <ToggleSwitch defaultChecked theme="orange" />
           </div>
-          <div className="flex items-center justify-between bg-app-subtle p-4 rounded-xl border border-app-border">
-            <div><span className="text-[13px] text-app-text font-bold block">Allow Home Sample Collection</span><span className="text-[11px] text-app-muted">If supported by medical center</span></div>
-            <ToggleSwitch aria-label="Allow Home Sample Collection If supported by medical center" defaultChecked theme="orange" />
+          <div className="flex items-center justify-between bg-gray-50 p-4 rounded-xl border border-gray-200">
+            <div><span className="text-[13px] text-gray-800 font-bold block">Allow Home Sample Collection</span><span className="text-[11px] text-gray-500">If supported by medical center</span></div>
+            <ToggleSwitch defaultChecked theme="orange" />
           </div>
-          <div className="flex items-center justify-between bg-app-subtle p-4 rounded-xl border border-app-border">
-            <div><span className="text-[13px] text-app-text font-bold block">Digital Reports via WhatsApp</span><span className="text-[11px] text-app-muted">Auto-send reports upon generation</span></div>
-            <ToggleSwitch aria-label="Digital Reports via WhatsApp Auto-send reports upon generation" defaultChecked theme="orange" />
+          <div className="flex items-center justify-between bg-gray-50 p-4 rounded-xl border border-gray-200">
+            <div><span className="text-[13px] text-gray-800 font-bold block">Digital Reports via WhatsApp</span><span className="text-[11px] text-gray-500">Auto-send reports upon generation</span></div>
+            <ToggleSwitch defaultChecked theme="orange" />
           </div>
         </div>
       </div>
@@ -287,19 +287,18 @@ const AdminHealthCheckupDetails: FC<Props> = ({ service }) => {
   );
 
   return (
-    <div className="bg-app-surface rounded-lg border border-app-divider shadow-none overflow-hidden animate-in fade-in slide-in-from-bottom-8 duration-500">
-      <div className="p-4 md:p-4 border-b border-app-divider flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-        <div className="flex gap-4">
-          <div className={`w-16 h-16 rounded-lg flex items-center justify-center shrink-0 shadow-sm border border-app-divider ${service.bg} ${service.color}`}>
+    <div className="bg-white rounded-[2rem] border border-gray-100 shadow-[0_4px_30px_-10px_rgba(0,0,0,0.05)] overflow-hidden animate-in fade-in slide-in-from-bottom-8 duration-500">
+      <div className="p-6 md:p-8 border-b border-gray-100 flex flex-col lg:flex-row lg:items-start justify-between gap-6">
+        <div className="flex gap-5">
+          <div className={`w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 shadow-sm border border-gray-100 ${service.bg} ${service.color}`}>
             {React.cloneElement(service.icon as React.ReactElement<{ className?: string }>, { className: "w-8 h-8" })}
           </div>
           <div>
             <div className="flex items-center gap-3 mb-1">
-              <h2 className="font-heading text-[22px] font-bold text-app-text">{service.name}</h2>
-            <p className="dashboard-sample">Sample data</p>
+              <h2 className="font-heading text-[22px] font-bold text-gray-900">{service.name}</h2>
               <span className="bg-emerald-50 text-emerald-600 px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wide">{service.status}</span>
             </div>
-            <p className="text-[13px] text-app-muted font-medium">{service.desc}</p>
+            <p className="text-[13px] text-gray-500 font-medium">{service.desc}</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
@@ -308,27 +307,27 @@ const AdminHealthCheckupDetails: FC<Props> = ({ service }) => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-gray-100 border-b border-app-divider">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-gray-100 border-b border-gray-100">
         {detailKpis.map((kpi, idx) => (
-          <div key={idx} className="p-4 flex items-start gap-4 hover:bg-app-subtle/50 transition-colors">
+          <div key={idx} className="p-6 flex items-start gap-4 hover:bg-gray-50/50 transition-colors">
             <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>
               {kpi.icon}
             </div>
             <div>
-              <p className="text-[11px] font-bold text-app-muted mb-0.5">{kpi.title}</p>
-              <h3 className="font-heading text-[22px] font-bold text-app-text leading-none">{kpi.value}</h3>
+              <p className="text-[11px] font-bold text-gray-500 mb-0.5">{kpi.title}</p>
+              <h3 className="font-heading text-[22px] font-bold text-gray-900 leading-none">{kpi.value}</h3>
             </div>
           </div>
         ))}
       </div>
 
-      <div className="px-4 md:px-4 border-b border-app-divider overflow-x-auto   [scrollbar-width:thin]">
-        <div className="flex gap-4">
+      <div className="px-6 md:px-8 border-b border-gray-100 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+        <div className="flex gap-8">
           {tabs.map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`py-4 text-[13px] font-bold whitespace-nowrap transition-colors border-b-2 ${activeTab === tab ? 'border-orange-500 text-orange-600' : 'border-transparent text-app-muted hover:text-app-text'}`}
+              className={`py-4 text-[13px] font-bold whitespace-nowrap transition-colors border-b-2 ${activeTab === tab ? 'border-orange-500 text-orange-600' : 'border-transparent text-gray-500 hover:text-gray-800'}`}
             >
               {tab}
             </button>
@@ -337,11 +336,11 @@ const AdminHealthCheckupDetails: FC<Props> = ({ service }) => {
       </div>
 
       <div>
-        {activeTab === 'Overview' && renderOverview()}
-        {activeTab === 'Health Packages' && renderHealthPackages()}
-        {activeTab === 'Sponsored Health Checkups' && renderSponsored()}
-        {activeTab === 'Reports' && renderReports()}
-        {activeTab === 'Settings' && renderSettings()}
+        {activeTab === 'Overview' && <RenderOverview />}
+        {activeTab === 'Health Packages' && <RenderHealthPackages />}
+        {activeTab === 'Sponsored Health Checkups' && <RenderSponsored />}
+        {activeTab === 'Reports' && <RenderReports />}
+        {activeTab === 'Settings' && <RenderSettings />}
       </div>
     </div>
   );

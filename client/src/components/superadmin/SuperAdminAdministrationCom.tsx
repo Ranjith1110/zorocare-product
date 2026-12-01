@@ -1,5 +1,4 @@
-import SurfaceDialog from '../common/SurfaceDialog';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import type { FC, ReactNode } from 'react';
 import {
   FiUsers, FiShield, FiAward, FiUser,
@@ -13,9 +12,7 @@ import Button from '../common/Button';
 import Input from '../common/Input';
 import ToggleSwitch from '../common/ToggleSwitch';
 
-import type { AdminUser, ActivityItem } from '../../types/accounts';
-import { administrators as accountService, listActivities } from '../../services/accountService';
-import { errorMessage, knownPermissions, setPermissionsTo } from '../../utils/accountForm';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 interface KPI {
   title: string;
@@ -24,6 +21,25 @@ interface KPI {
   icon: ReactNode;
   color: string;
   bg: string;
+}
+
+interface AdminUser {
+  id: number;
+  name: string;
+  email: string;
+  phone?: string;
+  role: string;
+  status: string;
+  last_login?: string;
+  permissions: { [key: string]: boolean };
+}
+
+interface ActivityItem {
+  id: number;
+  admin_name: string;
+  action: string;
+  role: string;
+  created_at: string;
 }
 
 interface CredentialShareModalData {
@@ -76,46 +92,42 @@ const SuperAdminAdministrationCom: FC = () => {
   const [permissions, setPermissions] = useState(defaultPermissions);
   const [editId, setEditId] = useState<number | null>(null);
 
+  useEffect(() => {
+    if (viewMode === 'list') {
+      fetchAdmins();
+      fetchActivities();
+    }
+  }, [viewMode]);
 
-  const fetchAdmins = useCallback(async (signal?: AbortSignal) => {
+  const fetchAdmins = async () => {
     setLoading(true);
     try {
-
-      const data = await accountService.list(signal);
-      if (!signal?.aborted && data.success) {
+      const res = await fetch(`${API_URL}/api/superadmin/admins`);
+      const data = await res.json();
+      if (data.success) {
         setAdminUsers(data.data);
       }
     } catch (err) {
-      if (!signal?.aborted) setError(errorMessage(err, 'Failed to fetch admins:'));
+      console.error('Failed to fetch admins:', err);
     } finally {
-      if (!signal?.aborted) setLoading(false);
+      setLoading(false);
     }
-  }, []);
+  };
 
-  const fetchActivities = useCallback(async (signal?: AbortSignal) => {
+  const fetchActivities = async () => {
     setActivitiesLoading(true);
     try {
-      const data = await listActivities(signal);
-      if (!signal?.aborted && data.success) {
+      const res = await fetch(`${API_URL}/api/superadmin/admins/activities`);
+      const data = await res.json();
+      if (data.success) {
         setActivities(data.data);
       }
     } catch (err) {
-      if (!signal?.aborted) setError(errorMessage(err, 'Failed to fetch security activities:'));
+      console.error('Failed to fetch security activities:', err);
     } finally {
-      if (!signal?.aborted) setActivitiesLoading(false);
+      setActivitiesLoading(false);
     }
-  }, []);
-
-  useEffect(() => {
-    if (viewMode !== 'list') return;
-    const controller = new AbortController();
-    queueMicrotask(() => {
-      if (controller.signal.aborted) return;
-      void fetchAdmins(controller.signal);
-      void fetchActivities(controller.signal);
-    });
-    return () => controller.abort();
-  }, [viewMode, fetchAdmins, fetchActivities]);
+  };
 
   const handleCreateClick = () => {
     setEditId(null);
@@ -144,7 +156,7 @@ const SuperAdminAdministrationCom: FC = () => {
       role: user.role,
       status: user.status
     });
-    setPermissions(knownPermissions(defaultPermissions, user.permissions));
+    setPermissions({ ...defaultPermissions, ...(user.permissions || {}) });
     setError('');
     setViewMode('edit');
   };
@@ -152,13 +164,14 @@ const SuperAdminAdministrationCom: FC = () => {
   const handleDelete = async (id: number) => {
     if (!window.confirm('Are you sure you want to delete this admin user?')) return;
     try {
-      const data = await accountService.remove(id);
+      const res = await fetch(`${API_URL}/api/superadmin/admins/${id}`, { method: 'DELETE' });
+      const data = await res.json();
       if (data.success) {
         fetchAdmins();
         fetchActivities();
       }
     } catch (err) {
-      setError(errorMessage(err, 'Failed to delete admin:'));
+      console.error('Failed to delete admin:', err);
     }
   };
 
@@ -184,6 +197,12 @@ const SuperAdminAdministrationCom: FC = () => {
 
     setSaving(true);
     try {
+      const endpoint = viewMode === 'create'
+        ? `${API_URL}/api/superadmin/admins`
+        : `${API_URL}/api/superadmin/admins/${editId}`;
+
+      const method = viewMode === 'create' ? 'POST' : 'PUT';
+
       const payload = {
         name: formData.name,
         email: formData.email,
@@ -194,7 +213,12 @@ const SuperAdminAdministrationCom: FC = () => {
         permissions
       };
 
-      const data = await accountService.save(payload, viewMode === 'edit' ? editId : null);
+      const res = await fetch(endpoint, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
 
       if (data.success) {
         const adminLoginUrl = `${window.location.origin}/admin-login`;
@@ -215,7 +239,7 @@ const SuperAdminAdministrationCom: FC = () => {
         setError(data.message || 'Operation failed');
       }
     } catch (err) {
-      setError(errorMessage(err, 'Server connection failed'));
+      setError('Server connection failed');
     } finally {
       setSaving(false);
     }
@@ -241,7 +265,11 @@ const SuperAdminAdministrationCom: FC = () => {
   };
 
   const setAllPermissions = (value: boolean) => {
-    setPermissions(setPermissionsTo(defaultPermissions, value));
+    const updated: any = {};
+    Object.keys(defaultPermissions).forEach((key) => {
+      updated[key] = value;
+    });
+    setPermissions(updated);
   };
 
   const formatRelativeTime = (dateString: string) => {
@@ -271,61 +299,59 @@ const SuperAdminAdministrationCom: FC = () => {
 
   const getRoleBadge = (role: string) => {
     switch (role) {
-      case 'Super Admin': return 'bg-purple-100 text-app-link';
-      case 'Admin': return 'bg-orange-100 text-orange-700';
+      case 'Super Admin': return 'bg-purple-100 text-[#5301ab]';
+      case 'Admin': return 'bg-orange-100 text-[#fd5800]';
       case 'Staff': return 'bg-blue-100 text-blue-600';
       case 'Viewer': return 'bg-emerald-100 text-emerald-600';
-      default: return 'bg-app-subtle text-app-secondary';
+      default: return 'bg-gray-100 text-gray-600';
     }
   };
 
   return (
-    <div className="w-full space-y-4 animate-in fade-in duration-150 pb-10">
+    <div className="w-full space-y-6 animate-in fade-in duration-500 pb-10">
       {/* Share Credentials Modal */}
       {shareData && (
-        <SurfaceDialog name="Share login details" onDismiss={() => setShareData(null)}>
-          <div className="bg-app-surface rounded-lg p-4 sm:p-4 max-w-lg w-full shadow-sm border border-app-divider space-y-4 animate-in zoom-in-95 duration-200 relative">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-gray-100 space-y-6 animate-in zoom-in-95 duration-200 relative">
             <button
-              type="button"
-              aria-label="Close login details"
               onClick={() => setShareData(null)}
-              className="absolute top-5 right-5 p-2 rounded-full text-app-muted hover:text-app-secondary hover:bg-app-subtle transition-colors"
+              className="absolute top-5 right-5 p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
             >
               <FiX className="w-5 h-5" />
             </button>
 
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-lg bg-purple-100 text-app-link flex items-center justify-center shrink-0">
+              <div className="w-12 h-12 rounded-2xl bg-purple-100 text-[#5301ab] flex items-center justify-center shrink-0">
                 <FiKey className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-[18px] font-bold text-app-text leading-tight">Admin Login Credentials</h3>
-                <p className="text-[12px] text-app-muted mt-0.5">Share these details with {shareData.name}</p>
+                <h3 className="text-[18px] font-bold text-gray-900 leading-tight">Admin Login Credentials</h3>
+                <p className="text-[12px] text-gray-500 mt-0.5">Share these details with {shareData.name}</p>
               </div>
             </div>
 
-            <div className="bg-app-subtle p-4 rounded-lg border border-app-border space-y-3 font-mono text-[13px]">
+            <div className="bg-gray-50 p-4 rounded-2xl border border-gray-200 space-y-3 font-mono text-[13px]">
               <div>
-                <span className="text-[10px] uppercase font-bold text-app-muted block tracking-wider font-sans">Login Portal URL</span>
-                <span className="font-bold text-app-link break-all">{shareData.loginUrl}</span>
+                <span className="text-[10px] uppercase font-bold text-gray-400 block tracking-wider font-sans">Login Portal URL</span>
+                <span className="font-bold text-[#5301ab] break-all">{shareData.loginUrl}</span>
               </div>
               <div>
-                <span className="text-[10px] uppercase font-bold text-app-muted block tracking-wider font-sans">Admin Email</span>
-                <span className="font-bold text-app-text">{shareData.email}</span>
+                <span className="text-[10px] uppercase font-bold text-gray-400 block tracking-wider font-sans">Admin Email</span>
+                <span className="font-bold text-gray-900">{shareData.email}</span>
               </div>
               {shareData.password ? (
                 <div>
-                  <span className="text-[10px] uppercase font-bold text-app-muted block tracking-wider font-sans">Temporary Password</span>
+                  <span className="text-[10px] uppercase font-bold text-gray-400 block tracking-wider font-sans">Temporary Password</span>
                   <span className="font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">{shareData.password}</span>
                 </div>
               ) : (
-                <div className="text-[11px] text-app-muted font-sans italic">
+                <div className="text-[11px] text-gray-400 font-sans italic">
                   Password encrypted. If forgotten, update the password via Edit Admin.
                 </div>
               )}
               <div>
-                <span className="text-[10px] uppercase font-bold text-app-muted block tracking-wider font-sans">Assigned Role</span>
-                <span className="font-bold text-app-text font-sans">{shareData.role}</span>
+                <span className="text-[10px] uppercase font-bold text-gray-400 block tracking-wider font-sans">Assigned Role</span>
+                <span className="font-bold text-gray-800 font-sans">{shareData.role}</span>
               </div>
             </div>
 
@@ -350,14 +376,14 @@ const SuperAdminAdministrationCom: FC = () => {
               </Button>
             </div>
           </div>
-        </SurfaceDialog>
+        </div>
       )}
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-heading text-2xl font-bold text-app-text leading-tight">Admin Management</h2>
-          <p className="text-[13px] text-app-muted font-medium mt-1">Create and manage admin users, credentials, roles and module permissions</p>
+          <h2 className="font-heading text-2xl lg:text-[28px] font-bold text-gray-900 leading-tight">Admin Management</h2>
+          <p className="text-[13px] text-gray-500 font-medium mt-1">Create and manage admin users, credentials, roles and module permissions</p>
         </div>
         {viewMode === 'list' ? (
           <Button variant="primary" onClick={handleCreateClick} icon={<FiPlus className="w-4 h-4" />}>
@@ -371,16 +397,16 @@ const SuperAdminAdministrationCom: FC = () => {
       </div>
 
       {/* KPIs */}
-      <div className="metric-grid grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {kpiData.map((kpi, idx) => (
-          <div key={idx} className="bg-app-surface p-4 rounded-lg border border-app-divider shadow-none flex items-center gap-4 hover:shadow-sm transition-shadow">
-            <div className={`w-12 h-12 rounded-lg flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>
+          <div key={idx} className="bg-white p-5 rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] flex items-center gap-4 hover:shadow-md transition-shadow">
+            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>
               {kpi.icon}
             </div>
             <div>
-              <p className="text-[11px] font-bold text-app-muted uppercase tracking-wider mb-0.5">{kpi.title}</p>
-              <h3 className="font-heading text-[22px] font-bold text-app-text leading-none">{kpi.value}</h3>
-              <p className="text-[11px] font-medium text-app-muted mt-1.5">{kpi.subtitle}</p>
+              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-0.5">{kpi.title}</p>
+              <h3 className="font-heading text-[22px] font-bold text-gray-900 leading-none">{kpi.value}</h3>
+              <p className="text-[11px] font-medium text-gray-500 mt-1.5">{kpi.subtitle}</p>
             </div>
           </div>
         ))}
@@ -388,17 +414,17 @@ const SuperAdminAdministrationCom: FC = () => {
 
       {/* List Mode View */}
       {viewMode === 'list' && (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start animate-in fade-in slide-in-from-bottom-4 duration-500">
-          <div className="xl:col-span-9 bg-app-surface rounded-lg border border-app-divider shadow-none overflow-hidden">
-            <div className="p-4 lg:p-4 border-b border-app-divider flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="xl:col-span-9 bg-white rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] overflow-hidden">
+            <div className="p-5 lg:p-6 border-b border-gray-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
-                <h3 className="font-bold text-app-text text-lg">Platform Admins</h3>
-                <p className="text-[13px] text-app-muted font-medium">Manage credentials, share portal access and configure permissions</p>
+                <h3 className="font-bold text-gray-900 text-lg">Platform Admins</h3>
+                <p className="text-[13px] text-gray-500 font-medium">Manage credentials, share portal access and configure permissions</p>
               </div>
               <div className="flex items-center gap-3">
                 <div className="w-full sm:w-[260px]">
                   <Input
-                    iconLeft={<FiSearch className="w-4 h-4 text-app-muted" />}
+                    iconLeft={<FiSearch className="w-4 h-4 text-gray-400" />}
                     placeholder="Search by name, email or role..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -410,61 +436,61 @@ const SuperAdminAdministrationCom: FC = () => {
               </div>
             </div>
 
-            <div className="w-full overflow-x-auto   [scrollbar-width:thin]">
-              <table role="table" className="record-table w-full text-left border-collapse min-w-[850px]">
-                <thead role="rowgroup">
-                  <tr role="row" className="bg-app-subtle/50">
-                    <th role="columnheader" scope="col" className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase tracking-wider border-b border-app-divider">Name</th>
-                    <th role="columnheader" scope="col" className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase tracking-wider border-b border-app-divider">Email</th>
-                    <th role="columnheader" scope="col" className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase tracking-wider border-b border-app-divider">Role</th>
-                    <th role="columnheader" scope="col" className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase tracking-wider border-b border-app-divider">Status</th>
-                    <th role="columnheader" scope="col" className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase tracking-wider border-b border-app-divider">Last Login</th>
-                    <th role="columnheader" scope="col" className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase tracking-wider border-b border-app-divider text-center">Actions</th>
+            <div className="w-full overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+              <table className="w-full text-left border-collapse min-w-[850px]">
+                <thead>
+                  <tr className="bg-gray-50/50">
+                    <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100">Name</th>
+                    <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100">Email</th>
+                    <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100">Role</th>
+                    <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100">Status</th>
+                    <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100">Last Login</th>
+                    <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100 text-center">Actions</th>
                   </tr>
                 </thead>
-                <tbody role="rowgroup" className="divide-y divide-app-divider">
+                <tbody className="divide-y divide-gray-50">
                   {loading ? (
-                    <tr role="row">
-                      <td role="cell" colSpan={6} className="text-center py-4 text-app-muted text-[13px]">
+                    <tr>
+                      <td colSpan={6} className="text-center py-10 text-gray-500 text-[13px]">
                         Loading registered administrators...
                       </td>
                     </tr>
                   ) : filteredAdmins.length === 0 ? (
-                    <tr role="row">
-                      <td role="cell" colSpan={6} className="text-center py-4 text-app-muted text-[13px]">
+                    <tr>
+                      <td colSpan={6} className="text-center py-10 text-gray-500 text-[13px]">
                         No administrators found matching your search.
                       </td>
                     </tr>
                   ) : (
                     filteredAdmins.map((user) => (
-                      <tr role="row" key={user.id} className="hover:bg-app-subtle/50 transition-colors group">
-                        <td role="cell" data-label="Name" className="px-4 py-4 whitespace-nowrap">
+                      <tr key={user.id} className="hover:bg-gray-50/50 transition-colors group">
+                        <td className="px-5 py-4 whitespace-nowrap">
                           <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-full bg-purple-100 text-app-link font-bold flex items-center justify-center text-[12px]">
+                            <div className="w-8 h-8 rounded-full bg-purple-100 text-[#5301ab] font-bold flex items-center justify-center text-[12px]">
                               {user.name.charAt(0).toUpperCase()}
                             </div>
-                            <span className="text-[13px] font-bold text-app-text">{user.name}</span>
+                            <span className="text-[13px] font-bold text-gray-900">{user.name}</span>
                           </div>
                         </td>
-                        <td role="cell" data-label="Email" className="px-4 py-4 whitespace-nowrap text-[12px] font-medium text-app-muted">{user.email}</td>
-                        <td role="cell" data-label="Role" className="px-4 py-4 whitespace-nowrap">
+                        <td className="px-5 py-4 whitespace-nowrap text-[12px] font-medium text-gray-500">{user.email}</td>
+                        <td className="px-5 py-4 whitespace-nowrap">
                           <span className={`px-3 py-1 rounded-full text-[11px] font-bold ${getRoleBadge(user.role)}`}>{user.role}</span>
                         </td>
-                        <td role="cell" data-label="Status" className="px-4 py-4 whitespace-nowrap">
+                        <td className="px-5 py-4 whitespace-nowrap">
                           <div className="flex items-center gap-1.5">
                             <span className={`w-2 h-2 rounded-full ${user.status === 'Active' ? 'bg-emerald-500' : 'bg-red-500'}`}></span>
                             <span className={`text-[12px] font-bold ${user.status === 'Active' ? 'text-emerald-600' : 'text-red-600'}`}>{user.status}</span>
                           </div>
                         </td>
-                        <td role="cell" data-label="Last Login" className="px-4 py-4 whitespace-nowrap text-[12px] font-medium text-app-muted">
+                        <td className="px-5 py-4 whitespace-nowrap text-[12px] font-medium text-gray-500">
                           {user.last_login ? new Date(user.last_login).toLocaleDateString() : 'Never'}
                         </td>
-                        <td role="cell" data-label="Actions" className="px-4 py-4 whitespace-nowrap">
+                        <td className="px-5 py-4 whitespace-nowrap">
                           <div className="flex items-center justify-center gap-2">
                             <Button
                               variant="neutral"
                               onClick={() => handleShareExisting(user)}
-                              className="!p-0 w-7 h-7 text-app-muted hover:text-emerald-600"
+                              className="!p-0 w-7 h-7 text-gray-500 hover:text-emerald-600"
                               title="Share Credentials & URL"
                               icon={<FiShare2 className="w-3.5 h-3.5" />}
                             >
@@ -473,7 +499,7 @@ const SuperAdminAdministrationCom: FC = () => {
                             <Button
                               variant="neutral"
                               onClick={() => handleEditClick(user)}
-                              className="!p-0 w-7 h-7 text-app-muted hover:text-app-link"
+                              className="!p-0 w-7 h-7 text-gray-500 hover:text-[#5301ab]"
                               title="Edit Admin"
                               icon={<FiEdit2 className="w-3.5 h-3.5" />}
                             >
@@ -482,7 +508,7 @@ const SuperAdminAdministrationCom: FC = () => {
                             <Button
                               variant="neutral"
                               onClick={() => handleDelete(user.id)}
-                              className="!p-0 w-7 h-7 text-app-muted hover:text-red-500"
+                              className="!p-0 w-7 h-7 text-gray-500 hover:text-red-500"
                               title="Delete Admin"
                               icon={<FiTrash2 className="w-3.5 h-3.5" />}
                             >
@@ -497,42 +523,42 @@ const SuperAdminAdministrationCom: FC = () => {
               </table>
             </div>
 
-            <div className="p-4 border-t border-app-divider flex items-center justify-between text-[13px]">
-              <span className="text-app-muted font-medium">Showing {filteredAdmins.length} of {adminUsers.length} administrators</span>
+            <div className="p-4 border-t border-gray-100 flex items-center justify-between text-[13px]">
+              <span className="text-gray-500 font-medium">Showing {filteredAdmins.length} of {adminUsers.length} administrators</span>
             </div>
           </div>
 
           {/* Live Recent Security Activity Panel */}
-          <div className="xl:col-span-3 bg-app-surface p-4 rounded-lg border border-app-divider shadow-none h-full flex flex-col">
-            <div className="flex items-center justify-between border-b border-app-divider pb-4 mb-4">
+          <div className="xl:col-span-3 bg-white p-6 rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] h-full flex flex-col">
+            <div className="flex items-center justify-between border-b border-gray-50 pb-4 mb-5">
               <div className="flex items-center gap-2">
-                <FiClock className="w-5 h-5 text-app-link" />
-                <h3 className="font-bold text-app-text">Recent Security Activity</h3>
+                <FiClock className="w-5 h-5 text-[#5301ab]" />
+                <h3 className="font-bold text-gray-900">Recent Security Activity</h3>
               </div>
               <button
-                onClick={() => void fetchActivities()}
-                className="text-[11px] font-bold text-app-link hover:underline"
+                onClick={fetchActivities}
+                className="text-[11px] font-bold text-[#5301ab] hover:underline"
               >
                 Refresh
               </button>
             </div>
 
-            <div className="flex-1 space-y-4">
+            <div className="flex-1 space-y-5">
               {activitiesLoading ? (
-                <p className="text-[12px] text-app-muted text-center py-4">Fetching audit logs...</p>
+                <p className="text-[12px] text-gray-400 text-center py-4">Fetching audit logs...</p>
               ) : activities.length === 0 ? (
-                <p className="text-[12px] text-app-muted text-center py-4">No recent security activities recorded yet.</p>
+                <p className="text-[12px] text-gray-400 text-center py-4">No recent security activities recorded yet.</p>
               ) : (
                 activities.map((act) => (
                   <div key={act.id} className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full bg-purple-100 text-app-link font-bold text-[11px] flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-purple-100 text-[#5301ab] font-bold text-[11px] flex items-center justify-center shrink-0">
                       {act.role === 'Super Admin' ? 'SA' : 'AD'}
                     </div>
                     <div>
-                      <p className="text-[12px] text-app-secondary leading-tight">
-                        <strong className="text-app-text">{act.admin_name}</strong>: {act.action}
+                      <p className="text-[12px] text-gray-700 leading-tight">
+                        <strong className="text-gray-900">{act.admin_name}</strong>: {act.action}
                       </p>
-                      <p className="text-[10px] text-app-muted font-medium mt-0.5">
+                      <p className="text-[10px] text-gray-400 font-medium mt-0.5">
                         {formatRelativeTime(act.created_at)}
                       </p>
                     </div>
@@ -546,11 +572,11 @@ const SuperAdminAdministrationCom: FC = () => {
 
       {/* Create / Edit Form */}
       {(viewMode === 'create' || viewMode === 'edit') && (
-        <form onSubmit={handleSubmit} className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start animate-in fade-in slide-in-from-right-8 duration-500">
-          <div className="xl:col-span-4 bg-app-surface p-4 rounded-lg border border-app-divider shadow-none space-y-4">
-            <div className="flex items-center gap-2 border-b border-app-divider pb-4">
-              {viewMode === 'edit' ? <FiEdit2 className="w-5 h-5 text-app-link" /> : <FiUserPlus className="w-5 h-5 text-app-link" />}
-              <h3 className="font-bold text-app-text text-[16px]">
+        <form onSubmit={handleSubmit} className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start animate-in fade-in slide-in-from-right-8 duration-500">
+          <div className="xl:col-span-4 bg-white p-6 rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] space-y-5">
+            <div className="flex items-center gap-2 border-b border-gray-50 pb-4">
+              {viewMode === 'edit' ? <FiEdit2 className="w-5 h-5 text-[#5301ab]" /> : <FiUserPlus className="w-5 h-5 text-[#5301ab]" />}
+              <h3 className="font-bold text-gray-900 text-[16px]">
                 {viewMode === 'edit' ? 'Edit Admin Details' : 'Create New Admin'}
               </h3>
             </div>
@@ -584,7 +610,7 @@ const SuperAdminAdministrationCom: FC = () => {
                 type="tel"
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                prefix={<><span className="text-[13px]">🇮🇳</span><span className="text-[12px] font-semibold text-app-secondary">+91</span></>}
+                prefix={<><span className="text-[13px]">🇮🇳</span><span className="text-[12px] font-semibold text-gray-700">+91</span></>}
                 placeholder="Enter contact number"
                 theme="purple"
               />
@@ -621,7 +647,7 @@ const SuperAdminAdministrationCom: FC = () => {
               </div>
 
               <div className="space-y-2 pt-2 mb-2">
-                <label className="text-[12px] font-semibold text-app-secondary">Account Status</label>
+                <label className="text-[12px] font-semibold text-gray-700">Account Status</label>
                 <div className="flex gap-4">
                   {['Active', 'Inactive'].map((status) => (
                     <label key={status} className="flex items-center gap-2 cursor-pointer">
@@ -630,9 +656,9 @@ const SuperAdminAdministrationCom: FC = () => {
                         name="status"
                         checked={formData.status === status}
                         onChange={() => setFormData({ ...formData, status })}
-                        className="w-4 h-4 text-app-link focus:ring-[#5301ab] border-app-border"
+                        className="w-4 h-4 text-[#5301ab] focus:ring-[#5301ab] border-gray-300"
                       />
-                      <span className="text-[13px] font-medium text-app-secondary">{status}</span>
+                      <span className="text-[13px] font-medium text-gray-700">{status}</span>
                     </label>
                   ))}
                 </div>
@@ -640,117 +666,117 @@ const SuperAdminAdministrationCom: FC = () => {
             </div>
           </div>
 
-          <div className="xl:col-span-8 bg-app-surface p-4 rounded-lg border border-app-divider shadow-none h-full flex flex-col">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 border-b border-app-divider pb-4">
+          <div className="xl:col-span-8 bg-white p-6 rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] h-full flex flex-col">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 border-b border-gray-50 pb-4">
               <div>
-                <h3 className="font-bold text-app-text text-[16px]">Assign Module Permissions</h3>
-                <p className="text-[12px] text-app-muted font-medium mt-0.5">Control which platform services and tabs this administrator can access</p>
+                <h3 className="font-bold text-gray-900 text-[16px]">Assign Module Permissions</h3>
+                <p className="text-[12px] text-gray-500 font-medium mt-0.5">Control which platform services and tabs this administrator can access</p>
               </div>
               <div className="flex items-center gap-3 text-[12px] font-semibold">
-                <span className="text-app-muted">Quick Select:</span>
-                <Button type="button" variant="secondary" onClick={() => setAllPermissions(true)} className="!px-3 !py-1.5 !text-[12px] !border-none !shadow-none !bg-app-selected hover:!bg-app-selected">All</Button>
-                <Button type="button" variant="neutral" onClick={() => setAllPermissions(false)} className="!px-0 !py-0 !border-none !shadow-none !bg-transparent text-app-secondary hover:text-app-text">None</Button>
-                <Button type="button" variant="neutral" onClick={() => setPermissions(defaultPermissions)} className="!px-0 !py-0 !border-none !shadow-none !bg-transparent text-app-secondary hover:text-app-text">Default</Button>
+                <span className="text-gray-500">Quick Select:</span>
+                <Button type="button" variant="secondary" onClick={() => setAllPermissions(true)} className="!px-3 !py-1.5 !text-[12px] !border-none !shadow-none !bg-[#5301ab]/10 hover:!bg-[#5301ab]/20">All</Button>
+                <Button type="button" variant="neutral" onClick={() => setAllPermissions(false)} className="!px-0 !py-0 !border-none !shadow-none !bg-transparent text-gray-600 hover:text-gray-900">None</Button>
+                <Button type="button" variant="neutral" onClick={() => setPermissions(defaultPermissions)} className="!px-0 !py-0 !border-none !shadow-none !bg-transparent text-gray-600 hover:text-gray-900">Default</Button>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-4 flex-1">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 flex-1">
               {/* Column 1 */}
-              <div className="space-y-4">
+              <div className="space-y-8">
                 <div className="space-y-4">
-                  <div className="flex items-center gap-2 font-bold text-app-text text-[13px]"><FiGrid className="w-4 h-4 text-app-link" /> Dashboard</div>
+                  <div className="flex items-center gap-2 font-bold text-gray-800 text-[13px]"><FiGrid className="w-4 h-4 text-[#5301ab]" /> Dashboard</div>
                   <div className="space-y-3 pl-1">
                     <div className="flex items-center justify-between">
-                      <span className="text-[12px] text-app-secondary font-medium">View Dashboard</span>
-                      <ToggleSwitch aria-label="View Dashboard" checked={permissions.viewDashboard} onChange={(c) => handleToggle('viewDashboard', c)} theme="purple" />
+                      <span className="text-[12px] text-gray-600 font-medium">View Dashboard</span>
+                      <ToggleSwitch checked={permissions.viewDashboard} onChange={(c) => handleToggle('viewDashboard', c)} theme="purple" />
                     </div>
                   </div>
                 </div>
 
                 <div className="space-y-4">
-                  <div className="flex items-center gap-2 font-bold text-app-text text-[13px]"><FiUsers className="w-4 h-4 text-app-link" /> User Management</div>
+                  <div className="flex items-center gap-2 font-bold text-gray-800 text-[13px]"><FiUsers className="w-4 h-4 text-[#5301ab]" /> User Management</div>
                   <div className="space-y-3 pl-1">
                     <div className="flex items-center justify-between">
-                      <span className="text-[12px] text-app-secondary font-medium">Manage Platform Users</span>
-                      <ToggleSwitch aria-label="Manage Platform Users" checked={permissions.manageUsers} onChange={(c) => handleToggle('manageUsers', c)} theme="purple" />
+                      <span className="text-[12px] text-gray-600 font-medium">Manage Platform Users</span>
+                      <ToggleSwitch checked={permissions.manageUsers} onChange={(c) => handleToggle('manageUsers', c)} theme="purple" />
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-[12px] text-app-secondary font-medium">User Onboard & Permissions</span>
-                      <ToggleSwitch aria-label="User Onboard & Permissions" checked={permissions.onboardUsers} onChange={(c) => handleToggle('onboardUsers', c)} theme="purple" />
+                      <span className="text-[12px] text-gray-600 font-medium">User Onboard & Permissions</span>
+                      <ToggleSwitch checked={permissions.onboardUsers} onChange={(c) => handleToggle('onboardUsers', c)} theme="purple" />
                     </div>
                   </div>
                 </div>
 
                 <div className="space-y-4">
-                  <div className="flex items-center gap-2 font-bold text-app-text text-[13px]"><FiShield className="w-4 h-4 text-app-link" /> Insurance Management</div>
+                  <div className="flex items-center gap-2 font-bold text-gray-800 text-[13px]"><FiShield className="w-4 h-4 text-[#5301ab]" /> Insurance Management</div>
                   <div className="space-y-3 pl-1">
                     <div className="flex items-center justify-between">
-                      <span className="text-[12px] text-app-secondary font-medium">Manage Insurance Brokers</span>
-                      <ToggleSwitch aria-label="Manage Insurance Brokers" checked={permissions.manageInsurance} onChange={(c) => handleToggle('manageInsurance', c)} theme="purple" />
+                      <span className="text-[12px] text-gray-600 font-medium">Manage Insurance Brokers</span>
+                      <ToggleSwitch checked={permissions.manageInsurance} onChange={(c) => handleToggle('manageInsurance', c)} theme="purple" />
                     </div>
                   </div>
                 </div>
               </div>
 
               {/* Column 2 */}
-              <div className="space-y-4">
+              <div className="space-y-8">
                 <div className="space-y-4">
-                  <div className="flex items-center gap-2 font-bold text-app-text text-[13px]"><FiBriefcase className="w-4 h-4 text-orange-700" /> Corporate Management</div>
+                  <div className="flex items-center gap-2 font-bold text-gray-800 text-[13px]"><FiBriefcase className="w-4 h-4 text-[#fd5800]" /> Corporate Management</div>
                   <div className="space-y-3 pl-1">
                     <div className="flex items-center justify-between">
-                      <span className="text-[12px] text-app-secondary font-medium">Manage Corporate Entities</span>
-                      <ToggleSwitch aria-label="Manage Corporate Entities" checked={permissions.manageCorporate} onChange={(c) => handleToggle('manageCorporate', c)} theme="purple" />
+                      <span className="text-[12px] text-gray-600 font-medium">Manage Corporate Entities</span>
+                      <ToggleSwitch checked={permissions.manageCorporate} onChange={(c) => handleToggle('manageCorporate', c)} theme="purple" />
                     </div>
                   </div>
                 </div>
 
                 <div className="space-y-4">
-                  <div className="flex items-center gap-2 font-bold text-app-text text-[13px]"><FiFileText className="w-4 h-4 text-app-link" /> Service Hub</div>
+                  <div className="flex items-center gap-2 font-bold text-gray-800 text-[13px]"><FiFileText className="w-4 h-4 text-[#5301ab]" /> Service Hub</div>
                   <div className="space-y-3 pl-1">
                     <div className="flex items-center justify-between">
-                      <span className="text-[12px] text-app-secondary font-medium">Manage Services Catalog</span>
-                      <ToggleSwitch aria-label="Manage Services Catalog" checked={permissions.manageServices} onChange={(c) => handleToggle('manageServices', c)} theme="purple" />
+                      <span className="text-[12px] text-gray-600 font-medium">Manage Services Catalog</span>
+                      <ToggleSwitch checked={permissions.manageServices} onChange={(c) => handleToggle('manageServices', c)} theme="purple" />
                     </div>
                   </div>
                 </div>
               </div>
 
               {/* Column 3 */}
-              <div className="space-y-4">
+              <div className="space-y-8">
                 <div className="space-y-4">
-                  <div className="flex items-center gap-2 font-bold text-app-text text-[13px]"><FiActivity className="w-4 h-4 text-app-link" /> Medical Center</div>
+                  <div className="flex items-center gap-2 font-bold text-gray-800 text-[13px]"><FiActivity className="w-4 h-4 text-[#5301ab]" /> Medical Center</div>
                   <div className="space-y-3 pl-1">
                     <div className="flex items-center justify-between">
-                      <span className="text-[12px] text-app-secondary font-medium">Create a Clinic</span>
-                      <ToggleSwitch aria-label="Create a Clinic" checked={permissions.createClinic} onChange={(c) => handleToggle('createClinic', c)} theme="purple" />
+                      <span className="text-[12px] text-gray-600 font-medium">Create a Clinic</span>
+                      <ToggleSwitch checked={permissions.createClinic} onChange={(c) => handleToggle('createClinic', c)} theme="purple" />
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-[12px] text-app-secondary font-medium">Clinic Dashboard</span>
-                      <ToggleSwitch aria-label="Clinic Dashboard" checked={permissions.clinicDashboard} onChange={(c) => handleToggle('clinicDashboard', c)} theme="purple" />
+                      <span className="text-[12px] text-gray-600 font-medium">Clinic Dashboard</span>
+                      <ToggleSwitch checked={permissions.clinicDashboard} onChange={(c) => handleToggle('clinicDashboard', c)} theme="purple" />
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-[12px] text-app-secondary font-medium">Bookings Management</span>
-                      <ToggleSwitch aria-label="Bookings Management" checked={permissions.clinicBookings} onChange={(c) => handleToggle('clinicBookings', c)} theme="purple" />
+                      <span className="text-[12px] text-gray-600 font-medium">Bookings Management</span>
+                      <ToggleSwitch checked={permissions.clinicBookings} onChange={(c) => handleToggle('clinicBookings', c)} theme="purple" />
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-[12px] text-app-secondary font-medium">Checkups Record</span>
-                      <ToggleSwitch aria-label="Checkups Record" checked={permissions.clinicCheckups} onChange={(c) => handleToggle('clinicCheckups', c)} theme="purple" />
+                      <span className="text-[12px] text-gray-600 font-medium">Checkups Record</span>
+                      <ToggleSwitch checked={permissions.clinicCheckups} onChange={(c) => handleToggle('clinicCheckups', c)} theme="purple" />
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-[12px] text-app-secondary font-medium">Reports Access</span>
-                      <ToggleSwitch aria-label="Reports Access" checked={permissions.clinicReports} onChange={(c) => handleToggle('clinicReports', c)} theme="purple" />
+                      <span className="text-[12px] text-gray-600 font-medium">Reports Access</span>
+                      <ToggleSwitch checked={permissions.clinicReports} onChange={(c) => handleToggle('clinicReports', c)} theme="purple" />
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-[12px] text-app-secondary font-medium">Clinic Settings</span>
-                      <ToggleSwitch aria-label="Clinic Settings" checked={permissions.clinicSettings} onChange={(c) => handleToggle('clinicSettings', c)} theme="purple" />
+                      <span className="text-[12px] text-gray-600 font-medium">Clinic Settings</span>
+                      <ToggleSwitch checked={permissions.clinicSettings} onChange={(c) => handleToggle('clinicSettings', c)} theme="purple" />
                     </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-6 mt-5 border-t border-app-divider">
-              <Button type="button" variant="neutral" onClick={() => setViewMode('list')} className="px-4">Cancel</Button>
+            <div className="flex items-center justify-end gap-3 pt-6 mt-6 border-t border-gray-50">
+              <Button type="button" variant="neutral" onClick={() => setViewMode('list')} className="px-6">Cancel</Button>
               <Button type="submit" variant="primary" disabled={saving} icon={saving ? undefined : <FiCheckCircle className="w-4 h-4" />}>
                 {saving ? 'Saving...' : viewMode === 'edit' ? 'Save Changes' : 'Create & Share Credentials'}
               </Button>

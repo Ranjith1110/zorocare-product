@@ -95,15 +95,15 @@ const AdminNRIServicesDetails: FC<Props> = ({ service }) => {
     setIsAddingPackage(false);
   };
 
-  const renderOverview = () => (
-    <div className="p-4 md:p-4 grid grid-cols-1 md:grid-cols-2 gap-4 bg-app-subtle/30 animate-in fade-in duration-300">
-      <div className="bg-app-surface p-4 rounded-lg border border-app-divider shadow-sm flex flex-col min-h-[250px]">
+  const RenderOverview: FC = () => (
+    <div className="p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-50/30 animate-in fade-in duration-300">
+      <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col min-h-[250px]">
         <div className="flex items-center justify-between mb-4">
-          <h4 className="text-[13px] font-bold text-app-text">NRI Onboarding Trend</h4>
-          <span className="text-[11px] font-semibold text-app-muted flex items-center gap-1 bg-app-subtle px-2 py-1 rounded">Last 6 Months <BiChevronDown /></span>
+          <h4 className="text-[13px] font-bold text-gray-900">NRI Onboarding Trend</h4>
+          <span className="text-[11px] font-semibold text-gray-500 flex items-center gap-1 bg-gray-50 px-2 py-1 rounded">Last 6 Months <BiChevronDown /></span>
         </div>
         <div className="flex-1 relative w-full mt-2">
-          <div className="absolute left-0 top-0 bottom-6 flex flex-col justify-between text-[9px] text-app-muted font-semibold">
+          <div className="absolute left-0 top-0 bottom-6 flex flex-col justify-between text-[9px] text-gray-400 font-semibold">
             <span>500</span><span>250</span><span>0</span>
           </div>
           <div className="absolute left-6 right-0 top-0 bottom-6">
@@ -120,10 +120,10 @@ const AdminNRIServicesDetails: FC<Props> = ({ service }) => {
           </div>
         </div>
       </div>
-      <div className="bg-app-surface p-4 rounded-lg border border-app-divider shadow-sm flex flex-col">
+      <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col">
         <div className="flex items-center justify-between mb-4">
-          <h4 className="text-[13px] font-bold text-app-text">Package Distribution</h4>
-          <span className="text-[11px] font-semibold text-app-muted flex items-center gap-1 bg-app-subtle px-2 py-1 rounded">Overall <BiChevronDown /></span>
+          <h4 className="text-[13px] font-bold text-gray-900">Package Distribution</h4>
+          <span className="text-[11px] font-semibold text-gray-500 flex items-center gap-1 bg-gray-50 px-2 py-1 rounded">Overall <BiChevronDown /></span>
         </div>
         <div className="flex-1 space-y-4 mt-2">
           {[
@@ -132,11 +132,11 @@ const AdminNRIServicesDetails: FC<Props> = ({ service }) => {
             { name: 'NRI Elite Care', val: 9, count: '120' }
           ].map((pkg, i) => (
             <div key={i} className="flex items-center gap-3">
-              <span className="text-[11px] font-bold text-app-secondary w-32 truncate">{pkg.name}</span>
-              <div className="flex-1 h-2 bg-app-subtle rounded-full overflow-hidden">
+              <span className="text-[11px] font-bold text-gray-700 w-32 truncate">{pkg.name}</span>
+              <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
                 <div className="h-full bg-teal-500 rounded-full" style={{ width: `${pkg.val}%` }}></div>
               </div>
-              <span className="text-[10px] font-bold text-app-text w-12 text-right">{pkg.count}</span>
+              <span className="text-[10px] font-bold text-gray-900 w-12 text-right">{pkg.count}</span>
             </div>
           ))}
         </div>
@@ -150,46 +150,46 @@ const AdminNRIServicesDetails: FC<Props> = ({ service }) => {
     { id: 'REQ-NRI-103', sponsor: 'Amit Patel', relation: 'Father (72)', location: 'New York, USA', packagePref: 'Basic Connect', status: 'Documents Awaited' },
   ];
 
-  const renderRequests = () => (
-    <div className="p-4 animate-in fade-in duration-300">
-      <div className="flex justify-between items-center mb-4">
+  const RenderRequests: FC = () => (
+    <div className="p-6 animate-in fade-in duration-300">
+      <div className="flex justify-between items-center mb-5">
         <div className="w-full sm:w-[300px]">
           <Input
-            iconLeft={<FiSearch className="w-4 h-4 text-app-muted" />}
+            iconLeft={<FiSearch className="w-4 h-4 text-gray-400" />}
             placeholder="Search requests..."
             theme="teal"
           />
         </div>
         <Button variant="neutral" icon={<FiFilter />}>Filter Live</Button>
       </div>
-      <div role="region" tabIndex={0} aria-label="Scrollable records" className="w-full overflow-x-auto border border-app-divider rounded-lg scroll-smooth   [scrollbar-width:thin]">
+      <div className="w-full overflow-x-auto border border-gray-100 rounded-2xl scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         <table className="w-full text-left border-collapse min-w-[900px]">
           <thead>
-            <tr className="bg-app-subtle/50 border-b border-app-divider">
-              <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase">Req ID</th>
-              <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase">Sponsor (NRI)</th>
-              <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase">Beneficiary Relation</th>
-              <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase">Sponsor Location</th>
-              <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase">Pref. Package</th>
-              <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase">Status</th>
-              <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase text-center">Action</th>
+            <tr className="bg-gray-50/50 border-b border-gray-100">
+              <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase">Req ID</th>
+              <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase">Sponsor (NRI)</th>
+              <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase">Beneficiary Relation</th>
+              <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase">Sponsor Location</th>
+              <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase">Pref. Package</th>
+              <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase">Status</th>
+              <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase text-center">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-app-divider">
+          <tbody className="divide-y divide-gray-50">
             {mockRequests.map((req, i) => (
-              <tr key={i} className="hover:bg-app-subtle/50 transition-colors">
-                <td className="px-4 py-4 text-[12px] font-bold text-teal-600">{req.id}</td>
-                <td className="px-4 py-4 text-[13px] font-bold text-app-text">{req.sponsor}</td>
-                <td className="px-4 py-4 text-[12px] font-medium text-app-secondary">{req.relation}</td>
-                <td className="px-4 py-4 text-[12px] font-medium text-app-secondary">{req.location}</td>
-                <td className="px-4 py-4 text-[12px] font-bold text-app-text">{req.packagePref}</td>
-                <td className="px-4 py-4">
+              <tr key={i} className="hover:bg-gray-50/50 transition-colors">
+                <td className="px-5 py-4 text-[12px] font-bold text-teal-600">{req.id}</td>
+                <td className="px-5 py-4 text-[13px] font-bold text-gray-900">{req.sponsor}</td>
+                <td className="px-5 py-4 text-[12px] font-medium text-gray-600">{req.relation}</td>
+                <td className="px-5 py-4 text-[12px] font-medium text-gray-600">{req.location}</td>
+                <td className="px-5 py-4 text-[12px] font-bold text-gray-800">{req.packagePref}</td>
+                <td className="px-5 py-4">
                   <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wide ${req.status === 'In-Progress' ? 'bg-blue-50 text-blue-600' : 'bg-orange-50 text-orange-600'}`}>
                     {req.status}
                   </span>
                 </td>
-                <td className="px-4 py-4 text-center">
-                  <Button variant="neutral" className="!p-1.5 text-app-muted hover:text-teal-600 inline-flex" icon={<FiEdit2 className="w-4 h-4" />}>{null}</Button>
+                <td className="px-5 py-4 text-center">
+                  <Button variant="neutral" className="!p-1.5 text-gray-400 hover:text-teal-600 inline-flex" icon={<FiEdit2 className="w-4 h-4" />}>{null}</Button>
                 </td>
               </tr>
             ))}
@@ -199,24 +199,24 @@ const AdminNRIServicesDetails: FC<Props> = ({ service }) => {
     </div>
   );
 
-  const renderPackages = () => {
+  const RenderPackages: FC = () => {
     if (isAddingPackage) {
       return (
-        <div className="p-4 md:p-4 animate-in fade-in duration-300 max-w-4xl mx-auto">
-          <div className="flex items-center gap-3 border-b border-app-divider pb-5 mb-5">
+        <div className="p-6 md:p-8 animate-in fade-in duration-300 max-w-4xl mx-auto">
+          <div className="flex items-center gap-3 border-b border-gray-100 pb-5 mb-6">
             <Button variant="neutral" className="!p-2" onClick={() => setIsAddingPackage(false)} icon={<FiArrowLeft className="w-4 h-4" />}>
               {null}
             </Button>
             <div>
-              <h3 className="font-bold text-app-text text-[18px]">Create New NRI Package</h3>
-              <p className="text-[12px] text-app-muted font-medium mt-0.5">Configure details, devices, and pricing tiers</p>
+              <h3 className="font-bold text-gray-900 text-[18px]">Create New NRI Package</h3>
+              <p className="text-[12px] text-gray-500 font-medium mt-0.5">Configure details, devices, and pricing tiers</p>
             </div>
           </div>
 
-          <form onSubmit={handleCreatePackage} className="space-y-4">
-            <div className="bg-app-surface border border-app-border rounded-lg p-4 shadow-sm">
-              <h4 className="text-[14px] font-bold text-app-text mb-4 border-b border-app-divider pb-2">Package Configuration</h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <form onSubmit={handleCreatePackage} className="space-y-6">
+            <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+              <h4 className="text-[14px] font-bold text-gray-900 mb-5 border-b border-gray-100 pb-2">Package Configuration</h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div className="md:col-span-2">
                   <Input
                     label="Package Name"
@@ -244,8 +244,8 @@ const AdminNRIServicesDetails: FC<Props> = ({ service }) => {
                   theme="teal"
                 />
                 <div className="space-y-1.5 md:col-span-2">
-                  <label className="text-[12px] font-bold text-app-secondary">Included Services (Comma separated) <span className="text-red-500">*</span></label>
-                  <textarea required name="services" rows={2} placeholder="e.g., Dedicated RM, Weekly Vitals, Priority Ambulance..." className="w-full bg-app-subtle border border-app-border text-app-text text-[13px] rounded-xl px-4 py-2.5 focus:bg-app-surface focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none transition-all placeholder-app-muted resize-none" />
+                  <label className="text-[12px] font-bold text-gray-700">Included Services (Comma separated) <span className="text-red-500">*</span></label>
+                  <textarea required name="services" rows={2} placeholder="e.g., Dedicated RM, Weekly Vitals, Priority Ambulance..." className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-[13px] rounded-xl px-4 py-2.5 focus:bg-white focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none transition-all placeholder-gray-400 resize-none" />
                 </div>
                 <Input
                   label="Price (₹)"
@@ -265,12 +265,12 @@ const AdminNRIServicesDetails: FC<Props> = ({ service }) => {
               </div>
             </div>
 
-            <div className="bg-app-subtle border-2 border-dashed border-app-border rounded-lg p-4 flex flex-col items-center justify-center text-center hover:bg-teal-50/50 hover:border-teal-500/50 transition-colors cursor-pointer group">
-              <div className="w-14 h-14 bg-app-surface rounded-full flex items-center justify-center shadow-sm mb-3 group-hover:scale-110 transition-transform">
+            <div className="bg-gray-50 border-2 border-dashed border-gray-300 rounded-2xl p-8 flex flex-col items-center justify-center text-center hover:bg-teal-50/50 hover:border-teal-500/50 transition-colors cursor-pointer group">
+              <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center shadow-sm mb-3 group-hover:scale-110 transition-transform">
                 <FiUploadCloud className="w-6 h-6 text-teal-500" />
               </div>
-              <h3 className="text-[15px] font-bold text-app-text mb-1">Upload Package Image</h3>
-              <p className="text-[12px] text-app-muted font-medium mb-4">High resolution image (16:9 ratio recommended)</p>
+              <h3 className="text-[15px] font-bold text-gray-900 mb-1">Upload Package Image</h3>
+              <p className="text-[12px] text-gray-500 font-medium mb-4">High resolution image (16:9 ratio recommended)</p>
               <Button variant="secondary" className="!text-teal-600 !border-teal-200 hover:!bg-teal-50 pointer-events-none">Browse Files</Button>
             </div>
 
@@ -290,11 +290,11 @@ const AdminNRIServicesDetails: FC<Props> = ({ service }) => {
     }
 
     return (
-      <div className="p-4 animate-in fade-in duration-300">
-        <div className="flex flex-col sm:flex-row justify-between gap-4 mb-5">
+      <div className="p-6 animate-in fade-in duration-300">
+        <div className="flex flex-col sm:flex-row justify-between gap-4 mb-6">
           <div className="w-full sm:w-80">
             <Input
-              iconLeft={<FiSearch className="w-4 h-4 text-app-muted" />}
+              iconLeft={<FiSearch className="w-4 h-4 text-gray-400" />}
               placeholder="Search packages..."
               theme="teal"
             />
@@ -308,34 +308,34 @@ const AdminNRIServicesDetails: FC<Props> = ({ service }) => {
             Add New NRI Package
           </Button>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {packagesList.map(pkg => (
-            <div key={pkg.id} className="bg-app-surface rounded-lg border border-app-divider overflow-hidden shadow-sm hover:shadow-sm transition-shadow group flex flex-col h-full">
-              <div className="h-40 bg-app-border relative overflow-hidden shrink-0">
+            <div key={pkg.id} className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-md transition-shadow group flex flex-col h-full">
+              <div className="h-40 bg-gray-200 relative overflow-hidden shrink-0">
                 <img src={pkg.img} alt={pkg.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                 <div className="absolute top-3 right-3 flex gap-2">
-                  <span className="bg-gray-900/80 backdrop-blur text-white px-2.5 py-1 rounded-lg text-[10px] font-bold shadow-sm border border-app-border">{pkg.category}</span>
-                  <span className="bg-app-surface/95 backdrop-blur px-2.5 py-1 rounded-lg text-[11px] font-bold text-teal-600 shadow-sm">{pkg.price}</span>
+                  <span className="bg-gray-900/80 backdrop-blur text-white px-2.5 py-1 rounded-lg text-[10px] font-bold shadow-sm border border-gray-700">{pkg.category}</span>
+                  <span className="bg-white/95 backdrop-blur px-2.5 py-1 rounded-lg text-[11px] font-bold text-teal-600 shadow-sm">{pkg.price}</span>
                 </div>
               </div>
-              <div className="p-4 flex flex-col flex-1">
-                <h4 className="font-bold text-app-text text-[15px] mb-2 leading-tight">{pkg.name}</h4>
-                <div className="space-y-1.5 mb-4 flex-1">
-                  <p className="text-[12px] text-app-muted flex items-start gap-1.5">
+              <div className="p-5 flex flex-col flex-1">
+                <h4 className="font-bold text-gray-900 text-[15px] mb-2 leading-tight">{pkg.name}</h4>
+                <div className="space-y-1.5 mb-5 flex-1">
+                  <p className="text-[12px] text-gray-500 flex items-start gap-1.5">
                     <FiActivity className="shrink-0 mt-0.5 text-teal-500" />
                     <span className="leading-relaxed">{pkg.services}</span>
                   </p>
-                  <p className="text-[12px] text-app-muted flex items-center gap-1.5">
+                  <p className="text-[12px] text-gray-500 flex items-center gap-1.5">
                     <FiPackage className="shrink-0 text-teal-500" />
-                    <span className="font-semibold text-app-secondary">Smart Ring: {pkg.smartRing}</span>
+                    <span className="font-semibold text-gray-700">Smart Ring: {pkg.smartRing}</span>
                   </p>
                 </div>
-                <div className="flex items-center justify-between border-t border-app-divider pt-4 mt-auto">
+                <div className="flex items-center justify-between border-t border-gray-50 pt-4 mt-auto">
                   <div className="flex items-center gap-1.5">
-                    <FiUsers className="text-app-muted w-3.5 h-3.5" />
-                    <span className="text-[11px] font-bold text-app-secondary">{pkg.enrollments} Active Users</span>
+                    <FiUsers className="text-gray-400 w-3.5 h-3.5" />
+                    <span className="text-[11px] font-bold text-gray-600">{pkg.enrollments} Active Users</span>
                   </div>
-                  <Button variant="neutral" className="!p-2 text-app-muted hover:text-teal-600" icon={<FiEdit2 className="w-3.5 h-3.5" />}>{null}</Button>
+                  <Button variant="neutral" className="!p-2 text-gray-400 hover:text-teal-600" icon={<FiEdit2 className="w-3.5 h-3.5" />}>{null}</Button>
                 </div>
               </div>
             </div>
@@ -351,48 +351,48 @@ const AdminNRIServicesDetails: FC<Props> = ({ service }) => {
     { id: 'USR-883', name: 'Amit Singh (Parents)', package: 'NRI Basic Connect', type: 'Individual', startDate: '01 Jan 2023', endDate: '31 Dec 2023', status: 'Expired' },
   ];
 
-  const renderHistory = () => (
-    <div className="p-4 animate-in fade-in duration-300">
-      <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-4 border-b border-app-divider pb-5">
-        <h3 className="font-bold text-app-text text-[15px]">Enrolled Users History</h3>
+  const RenderHistory: FC = () => (
+    <div className="p-6 animate-in fade-in duration-300">
+      <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-5 border-b border-gray-50 pb-5">
+        <h3 className="font-bold text-gray-900 text-[15px]">Enrolled Users History</h3>
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 border border-app-border rounded-xl px-3 py-1.5 bg-app-surface shadow-sm">
-            <FiCalendar className="w-3.5 h-3.5 text-app-muted" />
-            <span className="text-[11px] font-semibold text-app-secondary">From: 01 Jan 2024</span>
-            <span className="text-app-muted mx-1">|</span>
-            <span className="text-[11px] font-semibold text-app-secondary">To: 31 May 2024</span>
+          <div className="flex items-center gap-2 border border-gray-200 rounded-xl px-3 py-1.5 bg-white shadow-sm">
+            <FiCalendar className="w-3.5 h-3.5 text-gray-400" />
+            <span className="text-[11px] font-semibold text-gray-600">From: 01 Jan 2024</span>
+            <span className="text-gray-300 mx-1">|</span>
+            <span className="text-[11px] font-semibold text-gray-600">To: 31 May 2024</span>
           </div>
           <Button variant="neutral" icon={<FiFilter />}>Filter</Button>
           <Button variant="neutral" icon={<FiDownload />}>Export</Button>
         </div>
       </div>
-      <div role="region" tabIndex={0} aria-label="Scrollable records" className="w-full overflow-x-auto border border-app-divider rounded-lg scroll-smooth   [scrollbar-width:thin]">
+      <div className="w-full overflow-x-auto border border-gray-100 rounded-2xl scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         <table className="w-full text-left border-collapse min-w-[900px]">
           <thead>
-            <tr className="bg-app-subtle/50 border-b border-app-divider">
-              <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase tracking-wider">User ID</th>
-              <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase tracking-wider">Beneficiary Name</th>
-              <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase tracking-wider">Subscribed Package</th>
-              <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase tracking-wider text-center">User Type</th>
-              <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase tracking-wider">Start Date</th>
-              <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase tracking-wider">End Date</th>
-              <th className="px-4 py-4 text-[11px] font-bold text-app-muted uppercase tracking-wider">Status</th>
+            <tr className="bg-gray-50/50 border-b border-gray-100">
+              <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider">User ID</th>
+              <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider">Beneficiary Name</th>
+              <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider">Subscribed Package</th>
+              <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider text-center">User Type</th>
+              <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider">Start Date</th>
+              <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider">End Date</th>
+              <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider">Status</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-app-divider">
+          <tbody className="divide-y divide-gray-50">
             {mockHistory.map((h, i) => (
-              <tr key={i} className="hover:bg-app-subtle/50 transition-colors">
-                <td className="px-4 py-4 text-[12px] font-bold text-teal-600">{h.id}</td>
-                <td className="px-4 py-4 text-[13px] font-bold text-app-text">{h.name}</td>
-                <td className="px-4 py-4 text-[12px] font-bold text-app-text">{h.package}</td>
-                <td className="px-4 py-4 text-[12px] text-center">
-                  <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${h.type === 'Corporate' ? 'bg-blue-50 text-blue-600' : h.type === 'Insurance' ? 'bg-orange-50 text-orange-600' : 'bg-app-subtle text-app-secondary'}`}>
+              <tr key={i} className="hover:bg-gray-50/50 transition-colors">
+                <td className="px-5 py-4 text-[12px] font-bold text-teal-600">{h.id}</td>
+                <td className="px-5 py-4 text-[13px] font-bold text-gray-900">{h.name}</td>
+                <td className="px-5 py-4 text-[12px] font-bold text-gray-800">{h.package}</td>
+                <td className="px-5 py-4 text-[12px] text-center">
+                  <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${h.type === 'Corporate' ? 'bg-blue-50 text-blue-600' : h.type === 'Insurance' ? 'bg-orange-50 text-orange-600' : 'bg-gray-100 text-gray-600'}`}>
                     {h.type}
                   </span>
                 </td>
-                <td className="px-4 py-4 text-[12px] font-medium text-app-secondary">{h.startDate}</td>
-                <td className="px-4 py-4 text-[12px] font-medium text-app-secondary">{h.endDate}</td>
-                <td className="px-4 py-4">
+                <td className="px-5 py-4 text-[12px] font-medium text-gray-600">{h.startDate}</td>
+                <td className="px-5 py-4 text-[12px] font-medium text-gray-600">{h.endDate}</td>
+                <td className="px-5 py-4">
                   <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wide ${h.status === 'Active' ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'}`}>
                     {h.status}
                   </span>
@@ -405,26 +405,26 @@ const AdminNRIServicesDetails: FC<Props> = ({ service }) => {
     </div>
   );
 
-  const renderSettings = () => (
-    <div className="p-4 md:p-4 animate-in fade-in duration-300 space-y-4 max-w-4xl">
+  const RenderSettings: FC = () => (
+    <div className="p-6 md:p-8 animate-in fade-in duration-300 space-y-8 max-w-4xl">
       <div>
-        <h3 className="text-[16px] font-bold text-app-text border-b border-app-divider pb-3 mb-4">NRI Operational Rules</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="flex items-center justify-between bg-app-subtle p-4 rounded-xl border border-app-border">
-            <div><span className="text-[13px] text-app-text font-bold block">Require KYC/Passport Verification</span><span className="text-[11px] text-app-muted">Mandatory for NRI sponsors</span></div>
-            <ToggleSwitch aria-label="Require KYC/Passport Verification Mandatory for NRI sponsors" defaultChecked theme="teal" />
+        <h3 className="text-[16px] font-bold text-gray-900 border-b border-gray-100 pb-3 mb-5">NRI Operational Rules</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="flex items-center justify-between bg-gray-50 p-4 rounded-xl border border-gray-200">
+            <div><span className="text-[13px] text-gray-800 font-bold block">Require KYC/Passport Verification</span><span className="text-[11px] text-gray-500">Mandatory for NRI sponsors</span></div>
+            <ToggleSwitch defaultChecked theme="teal" />
           </div>
-          <div className="flex items-center justify-between bg-app-subtle p-4 rounded-xl border border-app-border">
-            <div><span className="text-[13px] text-app-text font-bold block">Enable International Payment Gateway</span><span className="text-[11px] text-app-muted">Accept foreign cards & currencies</span></div>
-            <ToggleSwitch aria-label="Enable International Payment Gateway Accept foreign cards & currencies" defaultChecked theme="teal" />
+          <div className="flex items-center justify-between bg-gray-50 p-4 rounded-xl border border-gray-200">
+            <div><span className="text-[13px] text-gray-800 font-bold block">Enable International Payment Gateway</span><span className="text-[11px] text-gray-500">Accept foreign cards & currencies</span></div>
+            <ToggleSwitch defaultChecked theme="teal" />
           </div>
-          <div className="flex items-center justify-between bg-app-subtle p-4 rounded-xl border border-app-border">
-            <div><span className="text-[13px] text-app-text font-bold block">Auto-Assign Relationship Manager</span><span className="text-[11px] text-app-muted">Assign RM immediately upon payment</span></div>
-            <ToggleSwitch aria-label="Auto-Assign Relationship Manager Assign RM immediately upon payment" defaultChecked theme="teal" />
+          <div className="flex items-center justify-between bg-gray-50 p-4 rounded-xl border border-gray-200">
+            <div><span className="text-[13px] text-gray-800 font-bold block">Auto-Assign Relationship Manager</span><span className="text-[11px] text-gray-500">Assign RM immediately upon payment</span></div>
+            <ToggleSwitch defaultChecked theme="teal" />
           </div>
-          <div className="flex items-center justify-between bg-app-subtle p-4 rounded-xl border border-app-border">
-            <div><span className="text-[13px] text-app-text font-bold block">Bi-Weekly Health Reports to Sponsor</span><span className="text-[11px] text-app-muted">Automatically email updates</span></div>
-            <ToggleSwitch aria-label="Bi-Weekly Health Reports to Sponsor Automatically email updates" defaultChecked theme="teal" />
+          <div className="flex items-center justify-between bg-gray-50 p-4 rounded-xl border border-gray-200">
+            <div><span className="text-[13px] text-gray-800 font-bold block">Bi-Weekly Health Reports to Sponsor</span><span className="text-[11px] text-gray-500">Automatically email updates</span></div>
+            <ToggleSwitch defaultChecked theme="teal" />
           </div>
         </div>
       </div>
@@ -435,19 +435,18 @@ const AdminNRIServicesDetails: FC<Props> = ({ service }) => {
   );
 
   return (
-    <div className="bg-app-surface rounded-lg border border-app-divider shadow-none overflow-hidden animate-in fade-in slide-in-from-bottom-8 duration-500">
-      <div className="p-4 md:p-4 border-b border-app-divider flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-        <div className="flex gap-4">
-          <div className={`w-16 h-16 rounded-lg flex items-center justify-center shrink-0 shadow-sm border border-teal-100 bg-teal-50 text-teal-600`}>
+    <div className="bg-white rounded-[2rem] border border-gray-100 shadow-[0_4px_30px_-10px_rgba(0,0,0,0.05)] overflow-hidden animate-in fade-in slide-in-from-bottom-8 duration-500">
+      <div className="p-6 md:p-8 border-b border-gray-100 flex flex-col lg:flex-row lg:items-start justify-between gap-6">
+        <div className="flex gap-5">
+          <div className={`w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 shadow-sm border border-teal-100 bg-teal-50 text-teal-600`}>
             <FiGlobe className="w-8 h-8" />
           </div>
           <div>
             <div className="flex items-center gap-3 mb-1">
-              <h2 className="font-heading text-[22px] font-bold text-app-text">{service.name}</h2>
-            <p className="dashboard-sample">Sample data</p>
+              <h2 className="font-heading text-[22px] font-bold text-gray-900">{service.name}</h2>
               <span className="bg-emerald-50 text-emerald-600 px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wide">Active</span>
             </div>
-            <p className="text-[13px] text-app-muted font-medium">{service.desc}</p>
+            <p className="text-[13px] text-gray-500 font-medium">{service.desc}</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
@@ -456,25 +455,25 @@ const AdminNRIServicesDetails: FC<Props> = ({ service }) => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-gray-100 border-b border-app-divider">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-gray-100 border-b border-gray-100">
         {detailKpis.map((kpi, idx) => (
-          <div key={idx} className="p-4 flex items-start gap-4 hover:bg-app-subtle/50 transition-colors">
+          <div key={idx} className="p-6 flex items-start gap-4 hover:bg-gray-50/50 transition-colors">
             <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>
               {React.cloneElement(kpi.icon as React.ReactElement<{ className?: string }>, { className: "w-5 h-5" })}
             </div>
             <div>
-              <p className="text-[11px] font-bold text-app-muted mb-0.5">{kpi.title}</p>
-              <h3 className="font-heading text-[22px] font-bold text-app-text leading-none">{kpi.value}</h3>
+              <p className="text-[11px] font-bold text-gray-500 mb-0.5">{kpi.title}</p>
+              <h3 className="font-heading text-[22px] font-bold text-gray-900 leading-none">{kpi.value}</h3>
               <p className="text-[11px] font-bold text-emerald-500 flex items-center mt-1">
-                <FiArrowUpRight className="w-3 h-3 mr-0.5" /> {kpi.trend} <span className="text-app-muted font-medium ml-1">vs last month</span>
+                <FiArrowUpRight className="w-3 h-3 mr-0.5" /> {kpi.trend} <span className="text-gray-400 font-medium ml-1">vs last month</span>
               </p>
             </div>
           </div>
         ))}
       </div>
 
-      <div className="px-4 md:px-4 border-b border-app-divider overflow-x-auto   [scrollbar-width:thin]">
-        <div className="flex gap-4">
+      <div className="px-6 md:px-8 border-b border-gray-100 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+        <div className="flex gap-8">
           {tabs.map((tab) => (
             <button
               key={tab}
@@ -482,7 +481,7 @@ const AdminNRIServicesDetails: FC<Props> = ({ service }) => {
                 setActiveTab(tab);
                 setIsAddingPackage(false);
               }}
-              className={`py-4 text-[13px] font-bold whitespace-nowrap transition-colors border-b-2 ${activeTab === tab ? 'border-teal-600 text-teal-600' : 'border-transparent text-app-muted hover:text-app-text'}`}
+              className={`py-4 text-[13px] font-bold whitespace-nowrap transition-colors border-b-2 ${activeTab === tab ? 'border-teal-600 text-teal-600' : 'border-transparent text-gray-500 hover:text-gray-800'}`}
             >
               {tab}
             </button>
@@ -491,11 +490,11 @@ const AdminNRIServicesDetails: FC<Props> = ({ service }) => {
       </div>
 
       <div>
-        {activeTab === 'Overview' && renderOverview()}
-        {activeTab === 'NRI Request' && renderRequests()}
-        {activeTab === 'NRI Packages' && renderPackages()}
-        {activeTab === 'History' && renderHistory()}
-        {activeTab === 'Settings' && renderSettings()}
+        {activeTab === 'Overview' && <RenderOverview />}
+        {activeTab === 'NRI Request' && <RenderRequests />}
+        {activeTab === 'NRI Packages' && <RenderPackages />}
+        {activeTab === 'History' && <RenderHistory />}
+        {activeTab === 'Settings' && <RenderSettings />}
       </div>
     </div>
   );
