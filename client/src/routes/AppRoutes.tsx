@@ -36,7 +36,10 @@ import UserDashboard from '../pages/user/UserDashboard';
 import UserMyBenefits from '../pages/user/UserMyBenefits';
 import UserSponsoredServices from '../pages/user/UserSponsoredServices';
 import UserMyHealth from '../pages/user/UserMyHealth';
-import UserBookings from '../pages/user/UserBookings';
+import UserDependents from '../pages/user/UserDependents';
+import UserSmartRing from '../pages/user/UserSmartRing';
+import UserService from '../pages/user/UserService';
+import { memberCatalogue } from '../constants/memberCatalogue';
 import UserHistory from '../pages/user/UserHistory';
 
 // Insurance Pages
@@ -132,14 +135,17 @@ export const AppRoutes: FC = () => {
       >
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<UserDashboard />} />
-        <Route path="dependents" element={null} />
-        <Route path="smart-ring" element={null} />
-        <Route path="subscription" element={null} />
+        <Route path="dependents" element={<UserDependents />} />
+        <Route path="smart-ring" element={<UserSmartRing />} />
+        <Route path="subscription" element={<UserMyBenefits subscription />} />
         <Route path="benefits" element={<UserMyBenefits />} />
+        <Route path="my-plan" element={<Navigate to="/user/benefits" replace />} />
         <Route path="sponsored-services" element={<UserSponsoredServices />} />
         <Route path="health" element={<UserMyHealth />} />
-        <Route path="bookings" element={<UserBookings />} />
+        <Route path="bookings" element={<UserHistory bookings />} />
         <Route path="history" element={<UserHistory />} />
+        {memberCatalogue.filter(service => service.slug !== 'health').map(service =>
+          <Route key={service.slug} path={service.slug} element={<UserService key={service.slug} slug={service.slug} />} />)}
       </Route>
 
       {/* Protected Insurance Broker Routes */}

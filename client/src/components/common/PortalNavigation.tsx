@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Activity, Bell, BriefcaseBusiness, CalendarDays, ChevronDown, ClipboardList, Grid2X2, HeartPulse, House, LogOut, ShieldCheck, SunMoon, UserRound, Users, WalletCards, Watch, X } from 'lucide-react';
+import { memberCatalogue } from '../../constants/memberCatalogue';
 import { canOpen, portalHome, portals } from '../../constants/portals';
 import { useAuth } from '../../hooks/useAuth';
 import { usePortalMenu } from '../../hooks/usePortalMenu';
@@ -21,7 +22,7 @@ const shortcuts: Record<AccountRole, readonly { path: string; label: string }[]>
     admin: [{ path: 'user-hub', label: 'Users' }, { path: 'service-hub', label: 'Services' }],
     insurance: [{ path: 'corporate-management', label: 'Corporates' }, { path: 'history', label: 'History' }],
     corporate: [{ path: 'sponsored-services', label: 'Services' }, { path: 'history', label: 'History' }],
-    user: [{ path: 'bookings', label: 'Bookings' }, { path: 'health', label: 'My health' }],
+    user: [{ path: 'bookings', label: 'Bookings' }, { path: 'health', label: 'Reports' }],
 };
 
 export default function PortalNavigation({ role }: { role: AccountRole }) {
@@ -48,7 +49,7 @@ export default function PortalNavigation({ role }: { role: AccountRole }) {
     }, [pathname]);
 
     const moduleLink = (item: typeof allowed[number]) => {
-        const Icon = icons[item.path as keyof typeof icons] ?? Grid2X2;
+        const Icon = icons[item.path as keyof typeof icons] ?? memberCatalogue.find(service => service.slug === item.path)?.icon ?? Grid2X2;
         return <NavLink end key={item.path} to={portal.base + '/' + item.path} onClick={() => {
             setIsMobileMenuOpen(false);
             more.current?.hidePopover();
@@ -125,7 +126,7 @@ export default function PortalNavigation({ role }: { role: AccountRole }) {
                 {shortcuts[role].filter(item => allowed.some(link => link.path === item.path && link.available !== false))
                     .filter(item => portal.base + '/' + item.path !== home)
                     .map(item => {
-                        const Icon = icons[item.path as keyof typeof icons] ?? Grid2X2;
+                        const Icon = icons[item.path as keyof typeof icons] ?? memberCatalogue.find(service => service.slug === item.path)?.icon ?? Grid2X2;
                         return <NavLink end key={item.path} to={portal.base + '/' + item.path}>
                             <Icon aria-hidden="true" /><span>{item.label}</span>
                         </NavLink>;
@@ -140,7 +141,7 @@ export default function PortalNavigation({ role }: { role: AccountRole }) {
                             <X size={20} aria-hidden="true" />
                         </button>
                     </div>
-                    <nav className="workspace-module-grid" aria-label="All permitted modules">{allowed.map(moduleLink)}</nav>
+                    <nav className="workspace-module-grid" aria-label="All permitted modules">{allowed.filter(item => item.launcher !== false).map(moduleLink)}</nav>
                 </section>
             </SurfaceDialog>}
         </>

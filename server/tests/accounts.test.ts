@@ -392,6 +392,171 @@ test('isolated PostgreSQL API integration', { skip: !socketDirectory }, async t 
         }
     });
 
+    await t.test('member profiles and lab requests enforce ownership, availability, idempotency and scope', async () => {
+        const base = '/api/member';
+        const memberToken = tokens.get('user');
+        const secondEmail = randomUUID() + '@example.test';
+        const permissions = JSON.stringify({
+            viewDashboard: true, dependent: true, healthcheckups: true, sponsoredServices: true, wellnessServices: true,
+            smartRing: true, carePrograms: true, dental: true, eye: true, ambulance: true, subscription: true,
+        });
+        await pool.query('UPDATE platform_users SET permissions=$1 WHERE email=$2', [permissions, roles.user[1]]);
+        await pool.query(`INSERT INTO platform_users (name, phone, email, password, status, permissions)
+            VALUES ('Second Fixture Member', '555-0101', $1, $2, 'Active', $3)`, [secondEmail, hash, permissions]);
+        const second = await request(roles.user[0], { method: 'POST', body: { email: secondEmail, password: fixturePassword } });
+        assert.equal(second.status, 200);
+        const secondToken = second.body.token;
+        assert.ok(memberToken && secondToken);
+        assert.equal((await request(base + '/history')).status, 401);
+        assert.equal((await request(base + '/capabilities', { token: tokens.get('superadmin') })).status, 403);
+
+        const guardian = {
+            fullName: 'Fixture Child', relationship: 'child', birthDate: new Date().toISOString().slice(0, 10),
+            gender: 'prefer_not_to_say', contact: '', guardianAttested: true,
+        };
+        const create = await request(base + '/dependents', { method: 'POST', token: memberToken, body: guardian });
+        assert.equal(create.status, 201);
+        const child = JSON.parse(create.raw).data;
+        assert.equal(child.canBook, true);
+        const adult = { ...guardian, fullName: 'Fixture Adult', relationship: 'parent', birthDate: '1980-01-01', guardianAttested: false };
+        const adultResult = await request(base + '/dependents', { method: 'POST', token: memberToken, body: adult });
+        assert.equal(adultResult.status, 201);
+        const adultDependent = JSON.parse(adultResult.raw).data;
+        assert.equal(adultDependent.canBook, false);
+        assert.equal((await request(base + '/dependents', { method: 'POST', token: memberToken, body: { ...adult, guardianAttested: true } })).status, 400);
+        assert.equal((await request(base + '/dependents', { method: 'POST', token: memberToken, body: { ...guardian, memberId: 2 } })).status, 400);
+        const edited = await request(base + '/dependents/' + child.id, { method: 'PUT', token: memberToken, body: { ...guardian, contact: '555-0102' } });
+        assert.equal(edited.status, 200);
+        assert.equal(JSON.parse(edited.raw).data.contact, '555-0102');
+        assert.equal((await request(base + '/dependents/' + child.id, { method: 'PUT', token: secondToken, body: guardian })).status, 404);
+        assert.deepEqual(JSON.parse((await request(base + '/dependents', { token: secondToken })).raw).data, []);
+
+        const input = {
+            dependentId: child.id,
+            collectionAddress: '42 Fixture Avenue',
+            preferredDate: new Date(Date.now() + 86400_000).toISOString().slice(0, 10),
+            preferredWindow: 'morning',
+            requestKey: randomUUID(),
+        };
+        const postLab = (body: object, token = memberToken) => request(base + '/lab-requests', { method: 'POST', token, body });
+        const configured = process.env.MEMBER_LAB_REQUESTS_ENABLED;
+        try {
+            process.env.MEMBER_LAB_REQUESTS_ENABLED = 'false';
+            assert.equal((await postLab(input)).status, 503);
+            process.env.MEMBER_LAB_REQUESTS_ENABLED = 'true';
+            assert.equal((await postLab(input, secondToken)).status, 404);
+            assert.equal((await postLab({ ...input, dependentId: adultDependent.id })).status, 404);
+            assert.equal((await postLab({ ...input, preferredDate: '2026-02-30' })).status, 400);
+            assert.equal((await postLab({ ...input, preferredWindow: '08:00' })).status, 400);
+            assert.equal((await postLab({ ...input, amount: 0, paymentStatus: 'successful' })).status, 400);
+            assert.equal((await postLab({ ...input, status: 'completed' })).status, 400);
+
+            const results = await Promise.all([postLab(input), postLab(input)]);
+            assert.deepEqual(results.map(result => result.status).sort(), [200, 201]);
+            const booking = JSON.parse(results[0].raw).data;
+            assert.match(booking.reference, /^[a-f0-9-]{36}$/);
+            assert.equal(booking.reference, JSON.parse(results[1].raw).data.reference);
+            assert.equal(booking.status, 'pending_confirmation');
+            assert.equal(booking.paymentStatus, 'not_requested');
+            assert.equal((await postLab({ ...input, requestKey: randomUUID() })).status, 409);
+            assert.equal((await postLab({ ...input, collectionAddress: '18 Changes Street' })).status, 409);
+            const self = await postLab({ ...input, dependentId: null, requestKey: randomUUID() });
+            assert.equal(self.status, 201);
+            assert.equal((await request(base + '/history/' + booking.reference, { token: secondToken })).status, 404);
+            assert.equal((await request(base + '/history/' + booking.reference, { method: 'PUT', token: memberToken, body: { status: 'completed' } })).status, 404);
+            assert.equal((await request(base + '/history/' + booking.reference, { token: memberToken })).status, 200);
+            assert.equal((await request(base + '/reports?beneficiary=' + child.id, { token: secondToken })).status, 404);
+            assert.equal((await request(base + '/reports?beneficiary=' + adultDependent.id, { token: memberToken })).status, 404);
+            assert.equal(JSON.parse((await request(base + '/reports?beneficiary=' + child.id, { token: memberToken })).raw).data.availability, 'unavailable');
+            assert.equal((await request(base + '/insurance?memberId=' + child.id, { token: memberToken })).status, 404);
+            assert.equal((await request('/api/superadmin/insurance-brokers', { token: memberToken })).status, 403);
+
+            const selected = await request(base + '/history?beneficiary=' + child.id + '&service=lab-tests&status=pending_confirmation', { token: memberToken });
+            assert.equal(selected.status, 200);
+            assert.equal(JSON.parse(selected.raw).data.items[0].reference, booking.reference);
+            assert.doesNotMatch(selected.raw, /Fixture Avenue/);
+            const completed = await request(base + '/history?beneficiary=' + child.id + '&status=completed', { token: memberToken });
+            assert.deepEqual(JSON.parse(completed.raw).data.items, []);
+            const search = await request(base + '/history/search', {
+                method: 'POST', token: memberToken,
+                body: { beneficiary: child.id, q: 'fixture avenue', from: new Date().toISOString().slice(0, 10) },
+            });
+            assert.equal(search.status, 200);
+            assert.equal(JSON.parse(search.raw).data.items[0].reference, booking.reference);
+            const reassign = await request(base + '/dependents/' + child.id, {
+                method: 'PUT', token: memberToken, body: { ...guardian, fullName: 'Different Child' },
+            });
+            assert.equal(reassign.status, 409);
+            const revokeGuardian = await request(base + '/dependents/' + child.id, {
+                method: 'PUT', token: memberToken, body: { ...guardian, guardianAttested: false },
+            });
+            assert.equal(revokeGuardian.status, 200);
+            assert.equal((await request(base + '/history/' + booking.reference, { token: memberToken })).status, 404);
+            assert.equal((await request(base + '/history?beneficiary=' + child.id, { token: memberToken })).status, 404);
+        } finally {
+            if (configured === undefined) delete process.env.MEMBER_LAB_REQUESTS_ENABLED;
+            else process.env.MEMBER_LAB_REQUESTS_ENABLED = configured;
+        }
+    });
+
+    await t.test('published catalogue quotes and slots support one persistent, authorized booking request', async () => {
+        const token = tokens.get('user');
+        const offerId = randomUUID();
+        const paidId = randomUUID();
+        const hiddenId = randomUUID();
+        const clinicId = randomUUID();
+        const slotId = randomUUID();
+        const paidSlot = randomUUID();
+        const clinicSlot = randomUUID();
+        await pool.query(`INSERT INTO member_offerings
+            (id, service, option_label, title, description, provider, location, amount_minor, currency, booking_policy, published)
+            VALUES ($1, 'teleconsultation', 'General Physician', 'Fixture primary care', 'Synthetic offering', 'Fixture Provider',
+                'Video consultation', 25900, 'INR', 'request_only', true),
+            ($2, 'teleconsultation', 'Cardiology', 'Fixture paid appointment', 'Synthetic offering', 'Fixture Provider',
+                'Video consultation', 44900, 'INR', 'payment_required', true),
+            ($3, 'teleconsultation', 'General Physician', 'Unpublished fixture', 'Synthetic offering', 'Fixture Provider',
+                'Video consultation', 1000, 'INR', 'request_only', false),
+            ($4, 'lab-tests', 'Clinic Visit', 'Fixture lab visit', 'Synthetic offering', 'Fixture Clinic',
+                'Fixture City', 0, 'INR', 'request_only', true)`, [offerId, paidId, hiddenId, clinicId]);
+        await pool.query(`INSERT INTO member_offering_slots (id, offering_id, starts_at, enabled)
+            VALUES ($1, $2, now() + interval '10 days', true), ($3, $4, now() + interval '10 days', true),
+                ($5, $6, now() + interval '11 days', true)`, [slotId, offerId, paidSlot, paidId, clinicSlot, clinicId]);
+        const catalogue = '/api/member/offerings';
+        const result = await request(catalogue + '?service=teleconsultation', { token });
+        assert.equal(result.status, 200);
+        assert.deepEqual(new Set(JSON.parse(result.raw).data.map((offer: { id: string }) => offer.id)), new Set([offerId, paidId]));
+        assert.equal((await request(catalogue + '?service=health-insurance', { token })).status, 400);
+        assert.equal((await request(catalogue + '/' + hiddenId + '/slots', { token })).status, 404);
+        assert.equal(JSON.parse((await request(catalogue + '/' + offerId + '/slots', { token })).raw).data[0].id, slotId);
+        const input = { offeringId: offerId, slotId, dependentId: null, expectedAmountMinor: 25900, requestKey: randomUUID() };
+        const submit = (body: object) => request('/api/member/catalogue-requests', { token, method: 'POST', body });
+        assert.equal((await submit({ ...input, expectedAmountMinor: 1 })).status, 409);
+        assert.equal((await submit({ ...input, paid: true })).status, 400);
+        assert.equal((await submit({ ...input, dependentId: randomUUID() })).status, 404);
+        assert.equal((await submit({ ...input, slotId: paidSlot })).status, 409);
+        assert.equal((await submit({ ...input, offeringId: paidId, slotId: paidSlot, expectedAmountMinor: 44900 })).status, 503);
+        const concurrent = await Promise.all([submit(input), submit(input)]);
+        assert.deepEqual(concurrent.map(record => record.status).sort(), [200, 201]);
+        assert.equal((await submit({ ...input, requestKey: randomUUID() })).status, 409);
+        const booking = JSON.parse(concurrent[0].raw).data;
+        assert.equal(booking.reference, JSON.parse(concurrent[1].raw).data.reference);
+        assert.equal(booking.status, 'pending_confirmation');
+        assert.equal(booking.paymentStatus, 'not_requested');
+        assert.equal(booking.amountMinor, 25900);
+        assert.equal(JSON.parse((await request(catalogue + '/' + offerId + '/slots', { token })).raw).data.length, 0);
+        await pool.query('UPDATE member_offerings SET published=false WHERE id=$1', [offerId]);
+        assert.equal((await submit(input)).status, 200);
+        const lab = await submit({ ...input, offeringId: clinicId, slotId: clinicSlot, expectedAmountMinor: 0, requestKey: randomUUID() });
+        assert.equal(lab.status, 201);
+        assert.equal(JSON.parse(lab.raw).data.mode, 'catalogue');
+        const history = await request('/api/member/history?service=teleconsultation', { token });
+        assert.equal(history.status, 200);
+        assert.equal(JSON.parse(history.raw).data.items[0].offeringTitle, 'Fixture primary care');
+        const summary = await request('/api/member/history/summary', { token });
+        assert.equal(summary.status, 200);
+        assert.ok(JSON.parse(summary.raw).data.pending_confirmation >= 2);
+    });
+
     await t.test('login rate limit returns 429 and a retry interval', async () => {
         let last;
         for (let attempt = 0; attempt < 22; attempt++) {

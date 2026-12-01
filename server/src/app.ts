@@ -4,6 +4,7 @@ import cors from 'cors';
 import { allowedOrigins, trustProxy } from './config/env.js';
 import { accountRoutes } from './routes/accountRoutes.js';
 import { dashboardRoutes } from './routes/dashboardRoutes.js';
+import { memberPortalRoutes } from './routes/memberPortalRoutes.js';
 import { authRoutes } from './routes/authRoutes.js';
 import { HttpError } from './utils/httpError.js';
 
@@ -17,6 +18,8 @@ const handleError: ErrorRequestHandler = (error: unknown, _req, res, _next) => {
         : {};
     if (details.code === '23505') {
         res.status(409).json({ success: false, message: 'A conflicting record already exists.' });
+    } else if (details.code === '23503') {
+        res.status(409).json({ success: false, message: 'This operation conflicts with an existing linked record.' });
     } else if (details.type === 'entity.too.large') {
         res.status(413).json({ success: false, message: 'Request body is too large.' });
     } else if (details.type === 'encoding.unsupported' || details.type === 'charset.unsupported') {
@@ -54,6 +57,7 @@ export function createApp() {
 
     const api = Router();
     api.use(dashboardRoutes);
+    api.use('/member', memberPortalRoutes);
     api.use('/superadmin', accountRoutes());
     api.use(express.json({ limit: '8kb', inflate: false }), authRoutes());
     app.use('/api', api);

@@ -1,3 +1,4 @@
+import { memberCatalogue } from './memberCatalogue';
 import type { AccountRole, Permissions } from '../types/auth';
 
 interface PortalLink {
@@ -5,6 +6,7 @@ interface PortalLink {
     path: string;
     permissions?: readonly string[];
     navigation?: false;
+    launcher?: false;
     available?: false;
 }
 
@@ -62,16 +64,20 @@ export const portals: Record<AccountRole, { label: string; base: string; login: 
         label: 'User', base: '/user', login: '/login',
         links: [
             { name: 'Dashboard', path: 'dashboard', permissions: ['viewDashboard'] },
-            { name: 'Dependents', path: 'dependents', available: false, permissions: ['dependent'] },
-            { name: 'Smart Ring', path: 'smart-ring', available: false, permissions: ['smartRing'] },
+            { name: 'Dependents', path: 'dependents', permissions: ['dependent'] },
+            { name: 'Smart Ring', path: 'smart-ring', permissions: ['smartRing'] },
             { name: 'Sponsored Services', path: 'sponsored-services', permissions: [
                 'sponsoredServices', 'healthcheckups', 'wellnessServices', 'carePrograms', 'dental', 'eye', 'optical', 'ambulance',
             ] },
-            { name: 'Subscription', path: 'subscription', available: false, permissions: ['subscription'] },
+            { name: 'Subscription', path: 'subscription', permissions: ['subscription'] },
             { name: 'History', path: 'history' },
-            { name: 'My Benefits', path: 'benefits', navigation: false },
-            { name: 'My Health', path: 'health', navigation: false },
+            { name: 'My Plan', path: 'benefits' },
+            { name: 'My Plan', path: 'my-plan', navigation: false, launcher: false },
+            { name: 'Health Reports', path: 'health', navigation: false },
             { name: 'Bookings', path: 'bookings', navigation: false },
+            ...memberCatalogue.filter(service => service.slug !== 'health').map(service => ({
+                name: service.title, path: service.slug, permissions: service.permission, navigation: false as const,
+            })),
         ],
     },
 };

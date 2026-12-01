@@ -10,9 +10,11 @@ async function startServer() {
     const result = await pool.query<{ ready: boolean }>(`
         SELECT to_regclass('super_admins') IS NOT NULL AND to_regclass('admins') IS NOT NULL
             AND to_regclass('insurance_brokers') IS NOT NULL AND to_regclass('corporates') IS NOT NULL
-            AND to_regclass('platform_users') IS NOT NULL AND to_regclass('admin_activities') IS NOT NULL AS ready
+            AND to_regclass('platform_users') IS NOT NULL AND to_regclass('admin_activities') IS NOT NULL
+            AND to_regclass('member_dependents') IS NOT NULL AND to_regclass('member_service_requests') IS NOT NULL
+            AND to_regclass('member_offerings') IS NOT NULL AND to_regclass('member_offering_slots') IS NOT NULL AS ready
     `);
-    if (!result.rows[0]?.ready) throw new Error('Database schema is incomplete. Apply the baseline migration before starting.');
+    if (!result.rows[0]?.ready) throw new Error('Database schema is incomplete. Apply the account and member portal migrations before starting.');
     const server = app.listen(port, host, () => console.log('API listening on port ' + port));
     server.on('error', () => {
         console.error('Unable to listen on the configured API port.');

@@ -2,6 +2,7 @@
 
 @import "tailwindcss";
 @import "./workspace.css";
+@import "./member.css";
 
 @font-face {
     font-family: 'SF Pro';
