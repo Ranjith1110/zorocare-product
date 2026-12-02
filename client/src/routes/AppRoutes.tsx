@@ -35,10 +35,8 @@ import AdminServiceHub from '../pages/admin/AdminServiceHub';
 import UserDashboard from '../pages/user/UserDashboard';
 import UserDependents from '../pages/user/UserDependents';
 import UserSmartRing from '../pages/user/UserSmartRing';
-import UserMyBenefits from '../pages/user/UserMyBenefits';
-import UserSponsoredServices from '../pages/user/UserSponsoredServices';
-import UserMyHealth from '../pages/user/UserMyHealth';
-import UserBookings from '../pages/user/UserBookings';
+import UserServices from '../pages/user/UserServices';
+import UserSubcription from '../pages/user/UserSubscription';
 import UserHistory from '../pages/user/UserHistory';
 
 // Insurance Pages
@@ -147,10 +145,8 @@ export const AppRoutes: FC = () => {
         <Route path="dashboard" element={<UserDashboard />} />
         <Route path="dependents" element={<UserDependents />} />
         <Route path="smart-ring" element={<UserSmartRing />} />
-        <Route path="benefits" element={<UserMyBenefits />} />
-        <Route path="sponsored-services" element={<UserSponsoredServices />} />
-        <Route path="health" element={<UserMyHealth />} />
-        <Route path="bookings" element={<UserBookings />} />
+        <Route path="services" element={<UserServices />} />
+        <Route path="subscription" element={<UserSubcription />} />
         <Route path="history" element={<UserHistory />} />
       </Route>
 

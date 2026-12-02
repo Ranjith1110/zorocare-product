@@ -28,8 +28,8 @@ const UserNavbar: FC = () => {
         { name: 'Smart Ring', path: '/user/smart-ring', permissionKeys: ['smartRing'] },
         // Sponsored Services acts as a parent for all health/wellness/care specific permissions
         { 
-            name: 'Sponsored Services', 
-            path: '/user/sponsored-services', 
+            name: 'Your Benifits', 
+            path: '/user/services', 
             permissionKeys: [
                 'sponsoredServices', 
                 'healthcheckups', 

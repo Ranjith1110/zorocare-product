@@ -15,10 +15,11 @@ interface ServiceCard {
   tag: string;
   buttonText: string;
   path: string;
+  image: string;
   icon: ReactNode;
   iconBg: string;
   iconColor: string;
-  tagBg: string;
+  tagStyle: string;
   hoverBorder: string;
 }
 
@@ -41,21 +42,21 @@ const UserDashboardCom: FC = () => {
       title: 'Annual Health Checkup',
       dueText: 'Due in 15 days',
       completed: true,
-      badgeStyle: 'bg-emerald-50 text-emerald-700 border-emerald-200/60'
+      badgeStyle: 'bg-emerald-50 text-emerald-700 border-emerald-200/70'
     },
     {
       id: 2,
       title: 'Eye Checkup',
       dueText: 'Due in 30 days',
       completed: false,
-      badgeStyle: 'bg-sky-50 text-sky-700 border-sky-200/60'
+      badgeStyle: 'bg-sky-50 text-sky-700 border-sky-200/70'
     },
     {
       id: 3,
       title: 'Dental Checkup',
       dueText: 'Due in 45 days',
       completed: false,
-      badgeStyle: 'bg-purple-50 text-[#5301ab] border-purple-200/60'
+      badgeStyle: 'bg-purple-50 text-[#5301ab] border-purple-200/70'
     }
   ]);
 
@@ -93,11 +94,12 @@ const UserDashboardCom: FC = () => {
       description: 'Consult certified doctors online anytime, anywhere.',
       tag: '24/7 Live',
       buttonText: 'Book Now',
-      path: '/user/sponsored-services',
-      icon: <FiVideo className="w-5 h-5" />,
+      path: '/user/services',
+      image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=600&q=80',
+      icon: <FiVideo className="w-4 h-4" />,
       iconBg: 'bg-purple-50',
       iconColor: 'text-[#5301ab]',
-      tagBg: 'bg-purple-50 text-[#5301ab]',
+      tagStyle: 'bg-white/95 text-[#5301ab]',
       hoverBorder: 'hover:border-[#5301ab]/40'
     },
     {
@@ -106,11 +108,12 @@ const UserDashboardCom: FC = () => {
       description: 'Diagnostic tests with free home sample collection.',
       tag: 'Home Pickup',
       buttonText: 'Book Test',
-      path: '/user/sponsored-services',
-      icon: <FiActivity className="w-5 h-5" />,
+      path: '/user/services',
+      image: 'https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=600&q=80',
+      icon: <FiActivity className="w-4 h-4" />,
       iconBg: 'bg-blue-50',
       iconColor: 'text-blue-600',
-      tagBg: 'bg-blue-50 text-blue-600',
+      tagStyle: 'bg-white/95 text-blue-600',
       hoverBorder: 'hover:border-blue-300'
     },
     {
@@ -119,11 +122,12 @@ const UserDashboardCom: FC = () => {
       description: 'Rapid 24/7 emergency ambulance dispatch support.',
       tag: 'Emergency',
       buttonText: 'Get Help',
-      path: '/user/sponsored-services',
-      icon: <FiTruck className="w-5 h-5" />,
+      path: '/user/services',
+      image: 'https://images.unsplash.com/photo-1587745416684-47953f16f02f?auto=format&fit=crop&w=600&q=80',
+      icon: <FiTruck className="w-4 h-4" />,
       iconBg: 'bg-red-50',
       iconColor: 'text-red-500',
-      tagBg: 'bg-red-50 text-red-600',
+      tagStyle: 'bg-red-500 text-white',
       hoverBorder: 'hover:border-red-300'
     },
     {
@@ -132,11 +136,12 @@ const UserDashboardCom: FC = () => {
       description: 'Preventive care, nutrition & fitness programs.',
       tag: 'Preventive',
       buttonText: 'Explore',
-      path: '/user/sponsored-services',
-      icon: <FiSun className="w-5 h-5" />,
+      path: '/user/services',
+      image: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=600&q=80',
+      icon: <FiSun className="w-4 h-4" />,
       iconBg: 'bg-emerald-50',
       iconColor: 'text-emerald-600',
-      tagBg: 'bg-emerald-50 text-emerald-700',
+      tagStyle: 'bg-white/95 text-emerald-700',
       hoverBorder: 'hover:border-emerald-300'
     },
     {
@@ -145,37 +150,40 @@ const UserDashboardCom: FC = () => {
       description: 'Personalized chronic & family care management.',
       tag: '2 Active',
       buttonText: 'View Plans',
-      path: '/user/sponsored-services',
-      icon: <FiShield className="w-5 h-5" />,
+      path: '/user/services',
+      image: 'https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?auto=format&fit=crop&w=600&q=80',
+      icon: <FiShield className="w-4 h-4" />,
       iconBg: 'bg-amber-50',
       iconColor: 'text-amber-600',
-      tagBg: 'bg-amber-50 text-amber-700',
+      tagStyle: 'bg-white/95 text-amber-700',
       hoverBorder: 'hover:border-amber-300'
     },
     {
-      id: 'dental',
+      id: 'dental-care',
       title: 'Dental Consultation',
       description: 'Routine checkups & expert dental treatments.',
       tag: 'Covered',
       buttonText: 'Book Dental',
-      path: '/user/sponsored-services',
-      icon: <TbDental className="w-5 h-5" />,
+      path: '/user/services',
+      image: 'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=600&q=80',
+      icon: <TbDental className="w-4 h-4" />,
       iconBg: 'bg-pink-50',
       iconColor: 'text-pink-600',
-      tagBg: 'bg-pink-50 text-pink-600',
+      tagStyle: 'bg-white/95 text-pink-600',
       hoverBorder: 'hover:border-pink-300'
     },
     {
-      id: 'eye',
+      id: 'eye-care',
       title: 'Eye Consultation',
       description: 'Vision screening & specialist eye care clinics.',
       tag: 'Covered',
       buttonText: 'Book Eye Care',
-      path: '/user/sponsored-services',
-      icon: <FiEye className="w-5 h-5" />,
+      path: '/user/services',
+      image: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=600&q=80',
+      icon: <FiEye className="w-4 h-4" />,
       iconBg: 'bg-sky-50',
       iconColor: 'text-sky-600',
-      tagBg: 'bg-sky-50 text-sky-600',
+      tagStyle: 'bg-white/95 text-sky-600',
       hoverBorder: 'hover:border-sky-300'
     },
     {
@@ -185,10 +193,11 @@ const UserDashboardCom: FC = () => {
       tag: 'Updated',
       buttonText: 'View Reports',
       path: '/user/history',
-      icon: <FiFileText className="w-5 h-5" />,
+      image: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=600&q=80',
+      icon: <FiFileText className="w-4 h-4" />,
       iconBg: 'bg-indigo-50',
       iconColor: 'text-indigo-600',
-      tagBg: 'bg-indigo-50 text-indigo-600',
+      tagStyle: 'bg-white/95 text-indigo-600',
       hoverBorder: 'hover:border-indigo-300'
     }
   ];
@@ -201,17 +210,17 @@ const UserDashboardCom: FC = () => {
   ];
 
   return (
-    <div className="w-full space-y-6 pb-10 animate-in fade-in duration-500">
+    <div className="w-full space-y-7 pb-10 animate-in fade-in duration-500">
       {/* 1. HERO BANNER */}
-      <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#5301ab] via-[#6610c7] to-[#3c007d] text-white p-6 sm:p-8 lg:p-9 shadow-[0_12px_36px_-12px_rgba(83,1,171,0.45)]">
-        {/* Decorative ambient glow */}
-        <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#fd5800]/20 blur-3xl" />
+      <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#5301ab] via-[#6610c7] to-[#3c007d] text-white p-6 sm:p-8 lg:p-9 shadow-[0_14px_38px_-12px_rgba(83,1,171,0.45)]">
+        {/* Ambient Glow Accents */}
+        <div className="pointer-events-none absolute -top-24 -right-20 w-80 h-80 rounded-full bg-[#fd5800]/25 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 left-1/4 w-72 h-72 rounded-full bg-purple-400/20 blur-3xl" />
 
         <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
           {/* Greeting & Actions */}
           <div className="space-y-3 max-w-xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/15 text-[11px] font-bold tracking-wide">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/15 text-[11px] font-bold tracking-wide">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               <span>{userOrg} • Active Coverage</span>
             </div>
@@ -225,13 +234,13 @@ const UserDashboardCom: FC = () => {
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <button
-                onClick={() => navigate('/user/sponsored-services')}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#fd5800] hover:bg-[#e55000] text-white text-[13px] font-bold shadow-md shadow-[#fd5800]/30 transition-all"
+                onClick={() => navigate('/user/services')}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#fd5800] hover:bg-[#e55000] text-white text-[13px] font-bold shadow-lg shadow-[#fd5800]/30 transition-all"
               >
                 Book a Service <FiArrowRight className="w-4 h-4" />
               </button>
               <button
-                onClick={() => navigate('/user/sponsored-services')}
+                onClick={() => navigate('/user/services', { state: { serviceId: 'ambulance' } })}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[13px] font-semibold backdrop-blur-md transition-all"
               >
                 <FiPhoneCall className="w-3.5 h-3.5 text-orange-300" />
@@ -273,11 +282,11 @@ const UserDashboardCom: FC = () => {
         </div>
       </div>
 
-      {/* 2. BOOK A SERVICE SECTION */}
+      {/* 2. BOOK A SERVICE SECTION (WITH POLISHED IMAGE CARDS) */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
           <div>
-            <h2 className="font-heading text-xl font-extrabold text-gray-900 tracking-tight">
+            <h2 className="font-heading text-xl sm:text-[22px] font-extrabold text-gray-900 tracking-tight">
               Book a Service
             </h2>
             <p className="text-[13px] text-gray-500 font-medium mt-0.5">
@@ -285,46 +294,68 @@ const UserDashboardCom: FC = () => {
             </p>
           </div>
           <button
-            onClick={() => navigate('/user/sponsored-services')}
+            onClick={() => navigate('/user/services')}
             className="inline-flex items-center gap-1 text-[13px] font-bold text-[#5301ab] hover:text-[#43008a] transition-colors self-start sm:self-auto"
           >
             View All Services <FiChevronRight className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {serviceCards.map((service) => (
             <div
               key={service.id}
-              onClick={() => navigate(service.path)}
-              className={`bg-white rounded-3xl border border-gray-100 p-5 flex flex-col justify-between shadow-[0_4px_20px_-10px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_28px_-12px_rgba(83,1,171,0.14)] hover:-translate-y-0.5 transition-all duration-300 cursor-pointer group ${service.hoverBorder}`}
+              onClick={() =>
+                navigate(
+                  service.path,
+                  service.path === '/user/services' ? { state: { serviceId: service.id } } : undefined
+                )
+              }
+              className={`bg-white rounded-3xl border border-gray-100 overflow-hidden flex flex-col justify-between shadow-[0_6px_24px_-12px_rgba(0,0,0,0.06)] hover:shadow-[0_16px_34px_-14px_rgba(83,1,171,0.18)] hover:-translate-y-1 transition-all duration-300 cursor-pointer group ${service.hoverBorder}`}
             >
-              <div className="space-y-3.5">
-                <div className="flex items-center justify-between">
-                  <div className={`w-11 h-11 rounded-2xl flex items-center justify-center ${service.iconBg} ${service.iconColor} group-hover:scale-105 transition-transform`}>
-                    {service.icon}
-                  </div>
-                  <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wide ${service.tagBg}`}>
-                    {service.tag}
-                  </span>
-                </div>
+              {/* Top Image Banner */}
+              <div className="relative h-36 w-full overflow-hidden bg-gray-100">
+                <img
+                  src={service.image}
+                  alt={service.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                {/* Subtle dark gradient for crisp badge contrast */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-black/5 to-transparent" />
 
-                <div>
-                  <h3 className="font-heading text-[15px] font-bold text-gray-900 group-hover:text-[#5301ab] transition-colors">
-                    {service.title}
-                  </h3>
-                  <p className="text-[12px] text-gray-500 font-medium mt-1 leading-relaxed">
-                    {service.description}
-                  </p>
+                {/* Floating Tag Badge */}
+                <span
+                  className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-extrabold tracking-wide shadow-sm backdrop-blur-md ${service.tagStyle}`}
+                >
+                  {service.tag}
+                </span>
+
+                {/* Floating Category Icon */}
+                <div
+                  className={`absolute bottom-3 left-3 w-9 h-9 rounded-xl flex items-center justify-center shadow-md border border-white/80 ${service.iconBg} ${service.iconColor}`}
+                >
+                  {service.icon}
                 </div>
               </div>
 
-              <div className="pt-4 mt-4 border-t border-gray-50 flex items-center justify-between">
-                <span className="text-[12px] font-bold text-gray-800 group-hover:text-[#5301ab] transition-colors">
-                  {service.buttonText}
-                </span>
-                <div className="w-7 h-7 rounded-full bg-gray-50 group-hover:bg-[#5301ab] text-gray-500 group-hover:text-white flex items-center justify-center transition-all">
-                  <FiArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+              {/* Card Body */}
+              <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between">
+                <div>
+                  <h3 className="font-heading text-[15px] font-extrabold text-gray-900 group-hover:text-[#5301ab] transition-colors leading-snug">
+                    {service.title}
+                  </h3>
+                  <p className="text-[12px] text-gray-500 font-medium mt-1.5 leading-relaxed line-clamp-2">
+                    {service.description}
+                  </p>
+                </div>
+
+                <div className="pt-3.5 mt-4 border-t border-gray-100 flex items-center justify-between">
+                  <span className="text-[12px] font-bold text-gray-800 group-hover:text-[#5301ab] transition-colors">
+                    {service.buttonText}
+                  </span>
+                  <div className="w-7 h-7 rounded-full bg-gray-50 group-hover:bg-[#5301ab] text-gray-500 group-hover:text-white flex items-center justify-center transition-all">
+                    <FiArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  </div>
                 </div>
               </div>
             </div>
@@ -335,7 +366,7 @@ const UserDashboardCom: FC = () => {
       {/* 3. BOTTOM 3-COLUMN WIDGETS */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
         {/* Widget 1: Upcoming Booking */}
-        <div className="bg-white rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.04)] p-6 flex flex-col justify-between">
+        <div className="bg-white rounded-3xl border border-gray-100 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.05)] p-6 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-5">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-purple-50 text-[#5301ab] flex items-center justify-center">
@@ -353,7 +384,7 @@ const UserDashboardCom: FC = () => {
 
           <div
             onClick={() => navigate('/user/history')}
-            className="bg-gray-50/80 hover:bg-purple-50/50 transition-colors rounded-2xl p-4 border border-gray-100 hover:border-purple-100 cursor-pointer space-y-4 flex-1 flex flex-col justify-between"
+            className="bg-gradient-to-br from-[#faf8ff] to-[#f3e8ff]/50 hover:from-[#f5f3ff] hover:to-[#ede9fe]/70 transition-colors rounded-2xl p-4 border border-purple-100/80 cursor-pointer space-y-4 flex-1 flex flex-col justify-between"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
@@ -361,7 +392,7 @@ const UserDashboardCom: FC = () => {
                   PS
                 </div>
                 <div className="min-w-0">
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#5301ab] bg-purple-100/70 px-2 py-0.5 rounded-md">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#5301ab] bg-white px-2 py-0.5 rounded-md shadow-xs">
                     <FiVideo className="w-3 h-3" /> Tele Consultation
                   </span>
                   <h4 className="text-[14px] font-bold text-gray-900 truncate mt-1">Dr. Priya Sharma</h4>
@@ -370,22 +401,22 @@ const UserDashboardCom: FC = () => {
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-3 border-t border-gray-200/70 text-[12px]">
+            <div className="flex items-center justify-between pt-3 border-t border-purple-200/50 text-[12px]">
               <div className="flex items-center gap-3 text-gray-700 font-semibold">
                 <span className="inline-flex items-center gap-1.5">
-                  <FiCalendar className="w-3.5 h-3.5 text-gray-400" /> Thu, Oct 30
+                  <FiCalendar className="w-3.5 h-3.5 text-[#5301ab]" /> Thu, Oct 30
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <FiClock className="w-3.5 h-3.5 text-gray-400" /> 11:30 AM
+                  <FiClock className="w-3.5 h-3.5 text-[#5301ab]" /> 11:30 AM
                 </span>
               </div>
-              <FiChevronRight className="w-4 h-4 text-gray-400" />
+              <FiChevronRight className="w-4 h-4 text-[#5301ab]" />
             </div>
           </div>
         </div>
 
         {/* Widget 2: Health Reminders */}
-        <div className="bg-white rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.04)] p-6 flex flex-col">
+        <div className="bg-white rounded-3xl border border-gray-100 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.05)] p-6 flex flex-col">
           <div className="flex items-center justify-between mb-5">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-orange-50 text-[#fd5800] flex items-center justify-center">
@@ -393,7 +424,9 @@ const UserDashboardCom: FC = () => {
               </div>
               <div>
                 <h3 className="font-heading text-[15px] font-bold text-gray-900 leading-tight">Health Reminders</h3>
-                <p className="text-[11px] font-medium text-gray-400">{completedRemindersCount} of {reminders.length} completed</p>
+                <p className="text-[11px] font-medium text-gray-400">
+                  {completedRemindersCount} of {reminders.length} completed
+                </p>
               </div>
             </div>
             <button
@@ -438,7 +471,7 @@ const UserDashboardCom: FC = () => {
         </div>
 
         {/* Widget 3: My Health Score */}
-        <div className="bg-white rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.04)] p-6 flex flex-col justify-between">
+        <div className="bg-white rounded-3xl border border-gray-100 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.05)] p-6 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
