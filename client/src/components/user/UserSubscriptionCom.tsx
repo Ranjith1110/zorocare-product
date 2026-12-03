@@ -55,8 +55,8 @@ const plans: SubscriptionPlan[] = [
     tagline: 'Essentials for a healthier you',
     annualPrice: 1999,
     familyAccess: 'Individual',
-    headerBg: 'bg-gradient-to-br from-[#5301ab] to-[#6d28d9]',
-    colBg: 'bg-[#faf8ff]/60'
+    headerBg: 'bg-primary ',
+    colBg: 'bg-brand-soft/60'
   },
   {
     id: 'standard',
@@ -64,8 +64,8 @@ const plans: SubscriptionPlan[] = [
     tagline: 'More care. More confidence.',
     annualPrice: 2999,
     familyAccess: '1 Member',
-    headerBg: 'bg-gradient-to-br from-[#fd5800] to-[#ea580c]',
-    colBg: 'bg-[#fff7f2]/60',
+    headerBg: 'bg-accent ',
+    colBg: 'bg-accent-soft/60',
     badge: 'Popular'
   },
   {
@@ -74,8 +74,8 @@ const plans: SubscriptionPlan[] = [
     tagline: 'Comprehensive care for your family',
     annualPrice: 4999,
     familyAccess: 'Up to 4 Members',
-    headerBg: 'bg-gradient-to-br from-[#5301ab] to-[#6d28d9]',
-    colBg: 'bg-[#faf8ff]/60',
+    headerBg: 'bg-primary ',
+    colBg: 'bg-brand-soft/60',
     badge: 'Family Best'
   },
   {
@@ -84,8 +84,8 @@ const plans: SubscriptionPlan[] = [
     tagline: 'Next-gen care with the power of AI',
     annualPrice: 12999,
     familyAccess: 'Up to 5 Members',
-    headerBg: 'bg-gradient-to-br from-[#fd5800] to-[#ea580c]',
-    colBg: 'bg-[#fff7f2]/60',
+    headerBg: 'bg-accent ',
+    colBg: 'bg-accent-soft/60',
     badge: 'All-In AI'
   }
 ];
@@ -590,13 +590,13 @@ const UserSubscriptionCom: FC = () => {
     }
 
     if (val === '—') {
-      return <span className="text-gray-300 font-bold">—</span>;
+      return <span className="text-fg-subtle font-bold" aria-label="Not included">—</span>;
     }
 
     if (isPriceRow) {
       const isPurple = planId === 'base' || planId === 'premium';
       return (
-        <span className={`font-heading text-lg font-black ${isPurple ? 'text-[#5301ab]' : 'text-[#ea580c]'}`}>
+        <span className={`font-heading text-lg font-bold ${isPurple ? 'text-brand' : 'text-accent'}`}>
           {val}
         </span>
       );
@@ -610,7 +610,7 @@ const UserSubscriptionCom: FC = () => {
       case 'Active':
         return 'bg-emerald-50 text-emerald-700 border-emerald-100';
       case 'Scheduled':
-        return 'bg-purple-50 text-[#5301ab] border-purple-200';
+        return 'bg-purple-50 text-brand border-purple-200';
       case 'Upgraded':
         return 'bg-blue-50 text-blue-700 border-blue-100';
       case 'Cancelled':
@@ -624,7 +624,7 @@ const UserSubscriptionCom: FC = () => {
     <div className="w-full space-y-7 pb-10 animate-in fade-in duration-500">
       {/* Toast Notification */}
       {toastMsg && (
-        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-3.5 rounded-2xl flex items-center justify-between shadow-sm animate-in slide-in-from-top-4 duration-300">
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-3.5 rounded-xl flex items-center justify-between shadow-sm animate-in slide-in-from-top-4 duration-300">
           <div className="flex items-center gap-3">
             <FiCheckCircle className="w-5 h-5 text-emerald-600 shrink-0" />
             <span className="text-[13px] font-bold">{toastMsg}</span>
@@ -637,17 +637,18 @@ const UserSubscriptionCom: FC = () => {
 
       {/* Plan Switch / Upgrade Confirmation Modal */}
       {selectedPlanForModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/50 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl border border-gray-100 relative space-y-5 animate-in zoom-in-95 duration-200">
+        <div role="dialog" aria-modal="true" className="zc-modal-overlay z-50 animate-in fade-in duration-200">
+          <div className="bg-surface rounded-xl p-6 sm:p-7 max-w-md w-full shadow-lg border border-gray-100 relative space-y-5 animate-in zoom-in-95 duration-200">
             <button
+              type="button" aria-label="Close" data-zc-close
               onClick={() => setSelectedPlanForModal(null)}
-              className="absolute top-5 right-5 p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+              className="absolute top-3 right-3 sm:top-5 sm:right-5 p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
             >
               <FiX className="w-5 h-5" />
             </button>
 
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-2xl bg-purple-100 text-[#5301ab] flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-purple-100 text-brand flex items-center justify-center shrink-0">
                 <FiAward className="w-5 h-5" />
               </div>
               <div>
@@ -670,9 +671,9 @@ const UserSubscriptionCom: FC = () => {
                 {modalPricing.isUpgrade ? (
                   <div className="grid grid-cols-1 gap-2">
                     <label
-                      className={`flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer transition-all ${
+                      className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-all ${
                         switchMode === 'immediate_upgrade'
-                          ? 'bg-[#f5f3ff] border-[#5301ab]'
+                          ? 'bg-brand-soft border-primary'
                           : 'bg-gray-50/70 border-gray-200'
                       }`}
                     >
@@ -681,7 +682,7 @@ const UserSubscriptionCom: FC = () => {
                         name="switchMode"
                         checked={switchMode === 'immediate_upgrade'}
                         onChange={() => setSwitchMode('immediate_upgrade')}
-                        className="mt-1 accent-[#5301ab]"
+                        className="mt-1 accent-primary"
                       />
                       <div className="text-[12px]">
                         <p className="font-bold text-gray-900">Upgrade Immediately (Prorated Credit)</p>
@@ -692,9 +693,9 @@ const UserSubscriptionCom: FC = () => {
                     </label>
 
                     <label
-                      className={`flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer transition-all ${
+                      className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-all ${
                         switchMode === 'schedule_after_current'
-                          ? 'bg-[#f5f3ff] border-[#5301ab]'
+                          ? 'bg-brand-soft border-primary'
                           : 'bg-gray-50/70 border-gray-200'
                       }`}
                     >
@@ -703,7 +704,7 @@ const UserSubscriptionCom: FC = () => {
                         name="switchMode"
                         checked={switchMode === 'schedule_after_current'}
                         onChange={() => setSwitchMode('schedule_after_current')}
-                        className="mt-1 accent-[#5301ab]"
+                        className="mt-1 accent-primary"
                       />
                       <div className="text-[12px]">
                         <p className="font-bold text-gray-900">Switch After Current Plan Ends</p>
@@ -714,7 +715,7 @@ const UserSubscriptionCom: FC = () => {
                     </label>
                   </div>
                 ) : (
-                  <div className="rounded-2xl bg-amber-50 border border-amber-200/80 p-3.5 text-[12px] text-amber-900 flex items-start gap-2.5">
+                  <div className="rounded-xl bg-amber-50 border border-amber-200/80 p-3.5 text-[12px] text-amber-900 flex items-start gap-2.5">
                     <FiClock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                     <p className="font-medium leading-relaxed">
                       Your <strong>{activeSub.plan_name}</strong> is active until{' '}
@@ -727,7 +728,7 @@ const UserSubscriptionCom: FC = () => {
             )}
 
             {/* Pricing Breakdown */}
-            <div className="bg-gray-50 rounded-2xl p-4 border border-gray-100 space-y-2.5 text-[13px]">
+            <div className="bg-gray-50 rounded-xl p-4 border border-gray-100 space-y-2.5 text-[13px]">
               <div className="flex items-center justify-between">
                 <span className="text-gray-500 font-medium">Selected Plan</span>
                 <span className="font-bold text-gray-900">{selectedPlanForModal.name} Plan</span>
@@ -750,7 +751,7 @@ const UserSubscriptionCom: FC = () => {
                     ? `Due on ${formatDate(activeSub.end_date)}`
                     : 'Total Payable Now'}
                 </span>
-                <span className="font-heading text-xl font-black text-[#5301ab]">
+                <span className="font-heading text-xl font-bold text-brand">
                   ₹{modalPricing.netPayable.toLocaleString('en-IN')}
                 </span>
               </div>
@@ -769,7 +770,7 @@ const UserSubscriptionCom: FC = () => {
                 type="button"
                 disabled={submitting}
                 onClick={handleConfirmPlanChange}
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#5301ab] hover:bg-[#43008a] disabled:opacity-60 text-white text-[13px] font-bold shadow-md shadow-[#5301ab]/20 transition-all"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover disabled:opacity-60 text-white text-[13px] font-bold shadow-md shadow-primary/20 transition-all"
               >
                 {submitting ? (
                   <>
@@ -793,60 +794,58 @@ const UserSubscriptionCom: FC = () => {
       {/* =========================================================
           1. PREMIUM HERO BANNER (ACTIVE MEMBERSHIP)
          ========================================================= */}
-      <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#5301ab] via-[#6610c7] to-[#3c007d] text-white p-6 sm:p-8 lg:p-9 shadow-[0_14px_38px_-12px_rgba(83,1,171,0.45)]">
-        <div className="pointer-events-none absolute -top-24 -right-20 w-80 h-80 rounded-full bg-[#fd5800]/25 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/4 w-72 h-72 rounded-full bg-purple-400/20 blur-3xl" />
+      <div className="relative overflow-hidden rounded-xl bg-surface border border-line text-fg p-4 sm:p-5 lg:p-6 shadow-xs">
 
         <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
           <div className="space-y-3 max-w-xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/15 text-[11px] font-bold tracking-wide">
+            <div className="inline-flex items-center gap-2 text-[12px] font-semibold text-fg-subtle">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               <span>Your Health Partner for Life • Zoro Care India</span>
             </div>
 
-            <h1 className="font-heading text-2xl sm:text-3xl lg:text-[34px] font-extrabold tracking-tight leading-tight">
-              Care for Today. <span className="text-orange-300">Confidence for Tomorrow.</span>
+            <h1 className="font-heading text-2xl sm:text-[26px] lg:text-[28px] font-bold tracking-tight leading-tight">
+              Care for Today. <span className="text-accent">Confidence for Tomorrow.</span>
             </h1>
-            <p className="text-[14px] text-purple-100/90 font-medium leading-relaxed">
+            <p className="text-[14px] text-fg-muted font-medium leading-relaxed">
               Comprehensive healthcare. Personalized support. A healthier, happier you and your family.
             </p>
           </div>
 
           {/* Right Glassmorphic Active Plan Card */}
-          <div className="bg-white/10 backdrop-blur-xl rounded-2xl p-5 border border-white/15 w-full xl:w-auto xl:min-w-[390px] space-y-4">
+          <div className="bg-surface-2 rounded-xl p-5 border border-line w-full xl:w-auto xl:min-w-[390px] space-y-4">
             {loading ? (
-              <div className="flex items-center justify-center py-6 gap-2 text-purple-100 text-[13px] font-semibold">
+              <div className="flex items-center justify-center py-6 gap-2 text-fg-muted text-[13px] font-semibold">
                 <FiLoader className="w-4 h-4 animate-spin" /> Loading membership...
               </div>
             ) : activeSub ? (
               <>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
-                      <FiShield className="w-5 h-5 text-orange-300" />
+                    <div className="w-9 h-9 rounded-xl bg-surface-2 flex items-center justify-center">
+                      <FiShield className="w-5 h-5 text-accent" />
                     </div>
                     <div>
-                      <p className="text-[11px] font-medium text-purple-200">Current Active Plan</p>
-                      <p className="text-[15px] font-extrabold text-white">{activeSub.plan_name}</p>
+                      <p className="text-[11px] font-medium text-fg-muted">Current Active Plan</p>
+                      <p className="text-[15px] font-bold text-fg">{activeSub.plan_name}</p>
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-400/20 text-emerald-300 text-[11px] font-bold">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[11px] font-bold">
                     <FiCheckCircle className="w-3 h-3" /> Active ({getRemainingDays(activeSub.end_date)}d left)
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 divide-x divide-white/15 pt-3 border-t border-white/15">
+                <div className="grid grid-cols-2 divide-x divide-line pt-3 border-t border-line">
                   <div className="pr-4">
-                    <p className="text-[11px] font-medium text-purple-200">Valid Until</p>
-                    <p className="text-[14px] font-extrabold text-white mt-1 inline-flex items-center gap-1.5">
-                      <FiCalendar className="w-3.5 h-3.5 text-orange-300" /> {formatDate(activeSub.end_date)}
+                    <p className="text-[11px] font-medium text-fg-muted">Valid Until</p>
+                    <p className="text-[14px] font-bold text-fg mt-1 inline-flex items-center gap-1.5">
+                      <FiCalendar className="w-3.5 h-3.5 text-accent" /> {formatDate(activeSub.end_date)}
                     </p>
                   </div>
                   <div className="pl-4">
-                    <p className="text-[11px] font-medium text-purple-200">Annual Rate</p>
-                    <p className="font-heading text-xl font-black text-white mt-0.5 leading-none">
+                    <p className="text-[11px] font-medium text-fg-muted">Annual Rate</p>
+                    <p className="font-heading text-xl font-bold text-fg mt-0.5 leading-none">
                       ₹{Number(activeSub.original_amount || activeSub.amount).toLocaleString('en-IN')}
-                      <span className="text-[11px] font-semibold text-purple-200"> / year</span>
+                      <span className="text-[11px] font-semibold text-fg-muted"> / year</span>
                     </p>
                   </div>
                 </div>
@@ -854,12 +853,12 @@ const UserSubscriptionCom: FC = () => {
             ) : (
               <div className="space-y-2 py-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-orange-400/20 text-orange-300 flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-orange-400/20 text-accent flex items-center justify-center">
                     <FiAlertCircle className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="text-[14px] font-extrabold text-white">No Active Subscription</p>
-                    <p className="text-[11px] text-purple-200 font-medium">
+                    <p className="text-[14px] font-bold text-fg">No Active Subscription</p>
+                    <p className="text-[11px] text-fg-muted font-medium">
                       Select any plan below to activate your annual membership.
                     </p>
                   </div>
@@ -872,13 +871,13 @@ const UserSubscriptionCom: FC = () => {
 
       {/* Scheduled Switch Banner (if user has a queued plan) */}
       {scheduledSub && (
-        <div className="bg-purple-50 border border-purple-200 rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-purple-50 border border-purple-200 rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start sm:items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-white text-[#5301ab] shadow-xs flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-surface text-brand shadow-xs flex items-center justify-center shrink-0">
               <FiClock className="w-4 h-4" />
             </div>
             <div className="text-[13px]">
-              <p className="font-extrabold text-gray-900">
+              <p className="font-bold text-gray-900">
                 Upcoming Plan Switch Scheduled: {scheduledSub.plan_name}
               </p>
               <p className="text-[12px] text-gray-600 font-medium">
@@ -890,7 +889,7 @@ const UserSubscriptionCom: FC = () => {
             type="button"
             disabled={cancellingScheduled}
             onClick={handleCancelScheduled}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-red-50 border border-red-200 text-red-600 text-[12px] font-bold transition-colors shrink-0 self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface hover:bg-red-50 border border-red-200 text-red-600 text-[12px] font-bold transition-colors shrink-0 self-start sm:self-auto"
           >
             <FiTrash2 className="w-3.5 h-3.5" />
             {cancellingScheduled ? 'Cancelling...' : 'Cancel Switch'}
@@ -900,7 +899,7 @@ const UserSubscriptionCom: FC = () => {
 
       {/* API Error Banner */}
       {apiError && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-5 py-3.5 rounded-2xl text-[13px] font-semibold flex items-center justify-between">
+        <div className="bg-red-50 border border-red-200 text-red-700 px-5 py-3.5 rounded-xl text-[13px] font-semibold flex items-center justify-between">
           <span>{apiError}</span>
           <button onClick={fetchSubscriptionData} className="underline font-bold">Retry</button>
         </div>
@@ -909,13 +908,13 @@ const UserSubscriptionCom: FC = () => {
       {/* =========================================================
           2. COMPLETE 4-PLAN COMPARISON MATRIX
          ========================================================= */}
-      <div className="bg-white rounded-[2rem] border border-gray-100 shadow-[0_8px_30px_-12px_rgba(83,1,171,0.1)] overflow-hidden">
-        <div className="w-full overflow-x-auto">
+      <div className="bg-surface rounded-xl border border-gray-100 shadow-md overflow-hidden">
+        <div className="w-full overflow-x-auto overscroll-x-contain">
           <table className="w-full border-collapse min-w-[920px]">
             <thead>
               <tr>
-                <th className="w-[28%] bg-[#3c007d] text-white text-left p-5 align-middle border-r border-white/10">
-                  <p className="font-heading text-lg font-extrabold tracking-tight">Benefits</p>
+                <th className="w-[28%] bg-primary-hover text-white text-left p-5 align-middle border-r border-white/10">
+                  <p className="font-heading text-lg font-bold tracking-tight">Benefits</p>
                   <p className="text-[11px] text-purple-200 font-medium mt-0.5">
                     Compare all 31 healthcare & AI features
                   </p>
@@ -930,22 +929,22 @@ const UserSubscriptionCom: FC = () => {
                       className={`w-[18%] ${plan.headerBg} text-white p-5 text-center align-top border-r border-white/15 last:border-r-0 relative`}
                     >
                       {isCurrent ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white text-[#5301ab] text-[10px] font-extrabold mb-2 shadow-sm">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface text-brand text-[11px] font-bold mb-2 shadow-sm">
                           <FiCheckCircle className="w-3 h-3 text-emerald-600" /> Active Plan
                         </span>
                       ) : isScheduled ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white text-[#5301ab] text-[10px] font-extrabold mb-2 shadow-sm">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface text-brand text-[11px] font-bold mb-2 shadow-sm">
                           <FiClock className="w-3 h-3" /> Scheduled
                         </span>
                       ) : plan.badge ? (
-                        <span className="inline-block px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-white text-[10px] font-extrabold mb-2">
+                        <span className="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-white text-[11px] font-bold mb-2">
                           {plan.badge}
                         </span>
                       ) : (
                         <div className="h-[22px] mb-2" />
                       )}
 
-                      <p className="font-heading text-xl font-extrabold leading-tight">{plan.name}</p>
+                      <p className="font-heading text-xl font-bold leading-tight">{plan.name}</p>
                       <p className="text-[11px] text-white/90 font-medium mt-1 leading-snug">
                         {plan.tagline}
                       </p>
@@ -962,12 +961,12 @@ const UserSubscriptionCom: FC = () => {
                   <tr
                     key={row.label}
                     className={`transition-colors hover:bg-purple-50/30 ${
-                      isPriceRow ? 'bg-gray-50/80' : idx % 2 === 0 ? 'bg-white' : 'bg-gray-50/30'
+                      isPriceRow ? 'bg-gray-50/80' : idx % 2 === 0 ? 'bg-surface' : 'bg-gray-50/30'
                     }`}
                   >
                     <td className="px-5 py-3 border-r border-gray-100">
                       <div className="flex items-center gap-2.5">
-                        <span className="w-7 h-7 rounded-lg bg-purple-50 text-[#5301ab] flex items-center justify-center shrink-0">
+                        <span className="w-7 h-7 rounded-lg bg-purple-50 text-brand flex items-center justify-center shrink-0">
                           {row.icon}
                         </span>
                         <span className="font-bold text-gray-900 leading-snug">{row.label}</span>
@@ -987,9 +986,9 @@ const UserSubscriptionCom: FC = () => {
               })}
 
               {/* Action Row */}
-              <tr className="bg-white border-t-2 border-gray-100">
+              <tr className="bg-surface border-t-2 border-gray-100">
                 <td className="px-5 py-5 border-r border-gray-100">
-                  <p className="text-[12px] font-extrabold text-gray-900">Choose Your Plan</p>
+                  <p className="text-[12px] font-bold text-gray-900">Choose Your Plan</p>
                   <p className="text-[11px] text-gray-500 font-medium mt-0.5">
                     Prorated upgrades • Safe scheduled switches
                   </p>
@@ -1017,7 +1016,7 @@ const UserSubscriptionCom: FC = () => {
                         <button
                           type="button"
                           disabled
-                          className="w-full py-2.5 px-4 rounded-full bg-purple-100 text-[#5301ab] text-[12px] font-bold cursor-default"
+                          className="w-full py-2.5 px-4 rounded-full bg-purple-100 text-brand text-[12px] font-bold cursor-default"
                         >
                           Scheduled Next
                         </button>
@@ -1027,8 +1026,8 @@ const UserSubscriptionCom: FC = () => {
                           onClick={() => openSwitchModal(plan)}
                           className={`w-full py-2.5 px-4 rounded-full text-white text-[12px] font-bold inline-flex items-center justify-center gap-1.5 shadow-md transition-all ${
                             isOrange
-                              ? 'bg-[#fd5800] hover:bg-[#e55000] shadow-[#fd5800]/25'
-                              : 'bg-[#5301ab] hover:bg-[#43008a] shadow-[#5301ab]/20'
+                              ? 'bg-accent hover:bg-accent-hover shadow-accent/25'
+                              : 'bg-primary hover:bg-primary-hover shadow-primary/20'
                           }`}
                         >
                           {!activeSub
@@ -1057,36 +1056,36 @@ const UserSubscriptionCom: FC = () => {
             title: 'For Individuals & Families',
             desc: 'Care that grows with you.',
             icon: <FiUsers className="w-5 h-5" />,
-            bg: 'bg-[#5301ab] text-white'
+            bg: 'bg-primary text-white'
           },
           {
             title: 'Holistic Care',
             desc: 'Physical. Mental. Nutritional.',
             icon: <FiHeart className="w-5 h-5" />,
-            bg: 'bg-[#fd5800] text-white'
+            bg: 'bg-accent text-white'
           },
           {
             title: 'AI-Powered Personalization',
             desc: 'Smarter insights. Better decisions.',
             icon: <FiCpu className="w-5 h-5" />,
-            bg: 'bg-[#5301ab] text-white'
+            bg: 'bg-primary text-white'
           },
           {
             title: 'Trusted & Convenient',
             desc: 'Quality care, anytime, anywhere.',
             icon: <FiShield className="w-5 h-5" />,
-            bg: 'bg-[#fd5800] text-white'
+            bg: 'bg-accent text-white'
           }
         ].map((pillar) => (
           <div
             key={pillar.title}
-            className="bg-white rounded-3xl border border-gray-100 p-5 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.05)] flex items-center gap-3.5"
+            className="bg-surface rounded-xl border border-gray-100 p-5 shadow-xs flex items-center gap-3.5"
           >
             <div className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 shadow-sm ${pillar.bg}`}>
               {pillar.icon}
             </div>
             <div>
-              <h3 className="font-heading text-[13px] font-extrabold text-gray-900 leading-tight">
+              <h3 className="font-heading text-[13px] font-bold text-gray-900 leading-tight">
                 {pillar.title}
               </h3>
               <p className="text-[11px] text-gray-500 font-medium mt-0.5">{pillar.desc}</p>
@@ -1098,14 +1097,14 @@ const UserSubscriptionCom: FC = () => {
       {/* =========================================================
           4. BILLING & INVOICE HISTORY (LIVE FROM DB + WORKING PDF)
          ========================================================= */}
-      <div className="bg-white rounded-[2rem] border border-gray-100 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.05)] p-6 sm:p-7">
+      <div className="bg-surface rounded-xl border border-gray-100 shadow-xs p-6 sm:p-7">
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-purple-50 text-[#5301ab] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-purple-50 text-brand flex items-center justify-center">
               <FiCreditCard className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-heading text-[17px] font-extrabold text-gray-900">Billing History</h3>
+              <h3 className="font-heading text-[17px] font-bold text-gray-900">Billing History</h3>
               <p className="text-[12px] text-gray-500 font-medium">Download or print official receipts for your subscription payments.</p>
             </div>
           </div>
@@ -1113,16 +1112,16 @@ const UserSubscriptionCom: FC = () => {
 
         {loading ? (
           <div className="py-10 flex items-center justify-center gap-2 text-gray-500 text-[13px] font-semibold">
-            <FiLoader className="w-4 h-4 animate-spin text-[#5301ab]" /> Loading billing history...
+            <FiLoader className="w-4 h-4 animate-spin text-brand" /> Loading billing history...
           </div>
         ) : history.length === 0 ? (
-          <div className="py-10 text-center bg-gray-50/70 rounded-2xl border border-dashed border-gray-200">
+          <div className="py-10 text-center bg-gray-50/70 rounded-xl border border-dashed border-gray-200">
             <p className="text-[13px] font-semibold text-gray-500">
               No subscription invoices yet. Select a plan above to get started.
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto overscroll-x-contain">
             <table className="w-full text-left border-collapse min-w-[640px]">
               <thead>
                 <tr className="border-b border-gray-100 text-[11px] font-bold uppercase tracking-wider text-gray-400">
@@ -1142,7 +1141,7 @@ const UserSubscriptionCom: FC = () => {
                     <td className="py-3.5 px-3">
                       <p className="font-semibold text-gray-800">{inv.plan_name}</p>
                       {Number(inv.credit_applied || 0) > 0 && (
-                        <p className="text-[10px] font-bold text-emerald-600 mt-0.5">
+                        <p className="text-[11px] font-bold text-emerald-600 mt-0.5">
                           Prorated credit: -₹{Number(inv.credit_applied).toLocaleString('en-IN')}
                         </p>
                       )}
@@ -1163,7 +1162,7 @@ const UserSubscriptionCom: FC = () => {
                       <button
                         type="button"
                         onClick={() => handleDownloadInvoicePdf(inv)}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-purple-50 hover:bg-[#5301ab] text-[#5301ab] hover:text-white text-[11px] font-bold transition-all"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-purple-50 hover:bg-primary text-brand hover:text-white text-[11px] font-bold transition-all"
                       >
                         <FiDownload className="w-3.5 h-3.5" /> PDF
                       </button>

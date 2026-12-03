@@ -2,7 +2,7 @@ import React from 'react';
 
 const GlowVisual: React.FC<{ src: string; alt: string }> = ({ src, alt }) => (
     <div className="bg-black relative min-h-[400px] lg:min-h-[600px] flex items-center justify-center overflow-hidden group">
-        <div className="absolute inset-0 bg-gradient-to-tr from-[#5301ab]/40 via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-tr from-primary/40 via-transparent to-transparent pointer-events-none" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(83,1,171,0.3)_0%,transparent_60%)] pointer-events-none" />
 
         <img
@@ -17,10 +17,10 @@ const EcosystemFeatures: React.FC = () => {
     return (
         <section className="w-full grid grid-cols-1 lg:grid-cols-2">
             {/* AI Powered Health Insights */}
-            <div className="bg-[#5301ab] text-white p-12 md:p-16 lg:p-24 flex flex-col justify-center relative overflow-hidden">
+            <div className="bg-primary text-white p-6 md:p-8 lg:p-24 flex flex-col justify-center relative overflow-hidden">
                 <div className="absolute bottom-8 right-8 grid grid-cols-4 gap-2 opacity-20">
                     {[...Array(16)].map((_, i) => (
-                        <div key={i} className="w-2 h-2 bg-white rounded-sm" />
+                        <div key={i} className="w-2 h-2 bg-surface rounded-sm" />
                     ))}
                 </div>
 
@@ -33,7 +33,7 @@ const EcosystemFeatures: React.FC = () => {
                         Get personalized health scores, trends and smart recommendations.
                     </p>
 
-                    <button className="border-2 border-[#fd5800] bg-transparent text-[#fd5800] hover:bg-[#fd5800] hover:text-white rounded-full px-8 py-3.5 font-semibold transition-all duration-300 w-max">
+                    <button className="border-2 border-accent bg-transparent text-accent hover:bg-accent hover:text-white rounded-full px-8 py-3.5 font-semibold transition-all duration-300 w-max">
                         Know Your Score
                     </button>
                 </div>
@@ -45,7 +45,7 @@ const EcosystemFeatures: React.FC = () => {
             />
 
             {/* Care For Your Loved Ones */}
-            <div className="bg-[#faf9fb] relative min-h-[400px] lg:min-h-[600px] order-last lg:order-none overflow-hidden group">
+            <div className="bg-surface-2 relative min-h-[400px] lg:min-h-[600px] order-last lg:order-none overflow-hidden group">
                 <img
                     src="/home/ecosystem-features/care-for-loved-ones.png"
                     alt="Care For Your Loved Ones"
@@ -55,7 +55,7 @@ const EcosystemFeatures: React.FC = () => {
                 <div className="absolute inset-0 bg-black/10 pointer-events-none" />
             </div>
 
-            <div className="bg-[#110022] text-white p-12 md:p-16 lg:p-24 flex flex-col justify-center">
+            <div className="bg-ink text-white p-6 md:p-8 lg:p-24 flex flex-col justify-center">
                 <div className="max-w-xl">
                     <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
                         Care For Your <br /> Loved Ones
@@ -65,14 +65,14 @@ const EcosystemFeatures: React.FC = () => {
                         Manage your entire family's health in one secure dashboard.
                     </p>
 
-                    <button className="border-2 border-[#5301ab] bg-transparent text-white hover:bg-[#5301ab] rounded-full px-8 py-3.5 font-semibold transition-all duration-300 w-max shadow-[0_0_15px_rgba(83,1,171,0.4)]">
+                    <button className="border-2 border-primary bg-transparent text-white hover:bg-primary rounded-full px-8 py-3.5 font-semibold transition-all duration-300 w-max shadow-md">
                         Add Family Member
                     </button>
                 </div>
             </div>
 
             {/* Zoro Smart Ring */}
-            <div className="bg-[#fd5800] text-white p-12 md:p-16 lg:p-24 flex flex-col justify-center relative overflow-hidden">
+            <div className="bg-accent text-white p-6 md:p-8 lg:p-24 flex flex-col justify-center relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-32 h-32 opacity-20 pointer-events-none">
                     <svg
                         viewBox="0 0 100 100"
@@ -97,7 +97,7 @@ const EcosystemFeatures: React.FC = () => {
                         Advanced health tracking with AI insights that keep you ahead.
                     </p>
 
-                    <button className="bg-[#110022] text-white hover:bg-white hover:text-[#110022] border-2 border-[#110022] rounded-full px-8 py-3.5 font-semibold transition-all duration-300 w-max">
+                    <button className="bg-ink text-white hover:bg-surface hover:text-fg border-2 border-ink rounded-full px-8 py-3.5 font-semibold transition-all duration-300 w-max">
                         Explore Smart Ring
                     </button>
                 </div>

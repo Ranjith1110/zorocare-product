@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import type { FC, ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
+import SampleDataBadge from '../common/SampleDataBadge';
 import {
   FiCalendar, FiCheckCircle, FiHeart, FiChevronRight, FiVideo,
   FiActivity, FiTruck, FiSun, FiShield, FiEye, FiFileText,
@@ -56,7 +57,7 @@ const UserDashboardCom: FC = () => {
       title: 'Dental Checkup',
       dueText: 'Due in 45 days',
       completed: false,
-      badgeStyle: 'bg-purple-50 text-[#5301ab] border-purple-200/70'
+      badgeStyle: 'bg-purple-50 text-brand border-purple-200/70'
     }
   ]);
 
@@ -98,9 +99,9 @@ const UserDashboardCom: FC = () => {
       image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=600&q=80',
       icon: <FiVideo className="w-4 h-4" />,
       iconBg: 'bg-purple-50',
-      iconColor: 'text-[#5301ab]',
-      tagStyle: 'bg-white/95 text-[#5301ab]',
-      hoverBorder: 'hover:border-[#5301ab]/40'
+      iconColor: 'text-brand',
+      tagStyle: 'bg-surface/95 text-brand',
+      hoverBorder: 'hover:border-primary/40'
     },
     {
       id: 'lab-test',
@@ -113,7 +114,7 @@ const UserDashboardCom: FC = () => {
       icon: <FiActivity className="w-4 h-4" />,
       iconBg: 'bg-blue-50',
       iconColor: 'text-blue-600',
-      tagStyle: 'bg-white/95 text-blue-600',
+      tagStyle: 'bg-surface/95 text-blue-600',
       hoverBorder: 'hover:border-blue-300'
     },
     {
@@ -141,7 +142,7 @@ const UserDashboardCom: FC = () => {
       icon: <FiSun className="w-4 h-4" />,
       iconBg: 'bg-emerald-50',
       iconColor: 'text-emerald-600',
-      tagStyle: 'bg-white/95 text-emerald-700',
+      tagStyle: 'bg-surface/95 text-emerald-700',
       hoverBorder: 'hover:border-emerald-300'
     },
     {
@@ -155,7 +156,7 @@ const UserDashboardCom: FC = () => {
       icon: <FiShield className="w-4 h-4" />,
       iconBg: 'bg-amber-50',
       iconColor: 'text-amber-600',
-      tagStyle: 'bg-white/95 text-amber-700',
+      tagStyle: 'bg-surface/95 text-amber-700',
       hoverBorder: 'hover:border-amber-300'
     },
     {
@@ -169,7 +170,7 @@ const UserDashboardCom: FC = () => {
       icon: <TbDental className="w-4 h-4" />,
       iconBg: 'bg-pink-50',
       iconColor: 'text-pink-600',
-      tagStyle: 'bg-white/95 text-pink-600',
+      tagStyle: 'bg-surface/95 text-pink-600',
       hoverBorder: 'hover:border-pink-300'
     },
     {
@@ -183,7 +184,7 @@ const UserDashboardCom: FC = () => {
       icon: <FiEye className="w-4 h-4" />,
       iconBg: 'bg-sky-50',
       iconColor: 'text-sky-600',
-      tagStyle: 'bg-white/95 text-sky-600',
+      tagStyle: 'bg-surface/95 text-sky-600',
       hoverBorder: 'hover:border-sky-300'
     },
     {
@@ -197,7 +198,7 @@ const UserDashboardCom: FC = () => {
       icon: <FiFileText className="w-4 h-4" />,
       iconBg: 'bg-indigo-50',
       iconColor: 'text-indigo-600',
-      tagStyle: 'bg-white/95 text-indigo-600',
+      tagStyle: 'bg-surface/95 text-indigo-600',
       hoverBorder: 'hover:border-indigo-300'
     }
   ];
@@ -212,70 +213,68 @@ const UserDashboardCom: FC = () => {
   return (
     <div className="w-full space-y-7 pb-10 animate-in fade-in duration-500">
       {/* 1. HERO BANNER */}
-      <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#5301ab] via-[#6610c7] to-[#3c007d] text-white p-6 sm:p-8 lg:p-9 shadow-[0_14px_38px_-12px_rgba(83,1,171,0.45)]">
-        {/* Ambient Glow Accents */}
-        <div className="pointer-events-none absolute -top-24 -right-20 w-80 h-80 rounded-full bg-[#fd5800]/25 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/4 w-72 h-72 rounded-full bg-purple-400/20 blur-3xl" />
+      <div className="relative overflow-hidden rounded-xl bg-surface border border-line text-fg p-4 sm:p-5 lg:p-6 shadow-xs">
 
         <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
           {/* Greeting & Actions */}
           <div className="space-y-3 max-w-xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/15 text-[11px] font-bold tracking-wide">
+            <div className="inline-flex items-center gap-2 text-[12px] font-semibold text-fg-subtle">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               <span>{userOrg} • Active Coverage</span>
             </div>
 
-            <h1 className="font-heading text-2xl sm:text-3xl lg:text-[34px] font-extrabold tracking-tight leading-tight">
+            <h1 className="font-heading text-[22px] sm:text-[26px] lg:text-[28px] font-bold tracking-tight leading-tight">
               Good Morning, {userName} 👋
             </h1>
-            <p className="text-[14px] text-purple-100/90 font-medium leading-relaxed">
+            <p className="text-[14px] text-fg-muted font-medium leading-relaxed">
               Your one-stop platform for everyday healthcare, preventive checkups, and family wellness.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <button
                 onClick={() => navigate('/user/services')}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#fd5800] hover:bg-[#e55000] text-white text-[13px] font-bold shadow-lg shadow-[#fd5800]/30 transition-all"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-[13px] font-bold shadow-xs transition-all"
               >
                 Book a Service <FiArrowRight className="w-4 h-4" />
               </button>
               <button
                 onClick={() => navigate('/user/services', { state: { serviceId: 'ambulance' } })}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[13px] font-semibold backdrop-blur-md transition-all"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface hover:bg-surface-2 border border-line text-fg text-[13px] font-semibold transition-all"
               >
-                <FiPhoneCall className="w-3.5 h-3.5 text-orange-300" />
+                <FiPhoneCall className="w-3.5 h-3.5 text-accent" />
                 24/7 Emergency
               </button>
             </div>
           </div>
 
           {/* Right Glassmorphic Stats Card */}
-          <div
+          <div role="button" tabIndex={0}
             onClick={() => navigate('/user/history')}
-            className="bg-white/10 backdrop-blur-xl rounded-2xl p-5 border border-white/15 w-full xl:w-auto xl:min-w-[390px] cursor-pointer hover:bg-white/15 transition-all group"
+            className="bg-surface-2 rounded-xl p-5 border border-line w-full xl:w-auto xl:min-w-[390px] cursor-pointer hover:bg-surface-2 transition-all group"
           >
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center">
-                  <FiHeart className="w-4 h-4 text-orange-300" />
+                <div className="w-7 h-7 rounded-lg bg-surface flex items-center justify-center">
+                  <FiHeart className="w-4 h-4 text-accent" />
                 </div>
                 <span className="text-[13px] font-bold tracking-wide">Your Health at a Glance</span>
+                <SampleDataBadge />
               </div>
-              <FiChevronRight className="w-4 h-4 text-white/70 group-hover:translate-x-0.5 transition-transform" />
+              <FiChevronRight className="w-4 h-4 text-fg-subtle group-hover:translate-x-0.5 transition-transform" />
             </div>
 
-            <div className="grid grid-cols-3 divide-x divide-white/15">
+            <div className="grid grid-cols-3 divide-x divide-line">
               <div className="pr-3">
-                <p className="text-[11px] font-medium text-purple-200">Bookings</p>
-                <p className="font-heading text-2xl font-extrabold mt-1 leading-none">12</p>
+                <p className="text-[11px] font-medium text-fg-muted">Bookings</p>
+                <p className="font-heading text-2xl font-bold mt-1 leading-none">12</p>
               </div>
               <div className="px-4">
-                <p className="text-[11px] font-medium text-purple-200">Completed</p>
-                <p className="font-heading text-2xl font-extrabold mt-1 leading-none">8</p>
+                <p className="text-[11px] font-medium text-fg-muted">Completed</p>
+                <p className="font-heading text-2xl font-bold mt-1 leading-none">8</p>
               </div>
               <div className="pl-4">
-                <p className="text-[11px] font-medium text-purple-200">Health Score</p>
-                <p className="font-heading text-2xl font-extrabold text-emerald-300 mt-1 leading-none">82</p>
+                <p className="text-[11px] font-medium text-fg-muted">Health Score</p>
+                <p className="font-heading text-2xl font-bold text-emerald-600 mt-1 leading-none">82</p>
               </div>
             </div>
           </div>
@@ -286,7 +285,7 @@ const UserDashboardCom: FC = () => {
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
           <div>
-            <h2 className="font-heading text-xl sm:text-[22px] font-extrabold text-gray-900 tracking-tight">
+            <h2 className="font-heading text-xl sm:text-[22px] font-bold text-gray-900 tracking-tight">
               Book a Service
             </h2>
             <p className="text-[13px] text-gray-500 font-medium mt-0.5">
@@ -295,15 +294,15 @@ const UserDashboardCom: FC = () => {
           </div>
           <button
             onClick={() => navigate('/user/services')}
-            className="inline-flex items-center gap-1 text-[13px] font-bold text-[#5301ab] hover:text-[#43008a] transition-colors self-start sm:self-auto"
+            className="inline-flex items-center gap-1 text-[13px] font-bold text-brand hover:text-brand transition-colors self-start sm:self-auto"
           >
             View All Services <FiChevronRight className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
           {serviceCards.map((service) => (
-            <div
+            <div role="button" tabIndex={0}
               key={service.id}
               onClick={() =>
                 navigate(
@@ -311,10 +310,10 @@ const UserDashboardCom: FC = () => {
                   service.path === '/user/services' ? { state: { serviceId: service.id } } : undefined
                 )
               }
-              className={`bg-white rounded-3xl border border-gray-100 overflow-hidden flex flex-col justify-between shadow-[0_6px_24px_-12px_rgba(0,0,0,0.06)] hover:shadow-[0_16px_34px_-14px_rgba(83,1,171,0.18)] hover:-translate-y-1 transition-all duration-300 cursor-pointer group ${service.hoverBorder}`}
+              className={`bg-surface rounded-xl border border-gray-100 overflow-hidden flex flex-col justify-between shadow-xs hover:shadow-md hover:border-primary/30 transition-all duration-200 cursor-pointer group ${service.hoverBorder}`}
             >
               {/* Top Image Banner */}
-              <div className="relative h-36 w-full overflow-hidden bg-gray-100">
+              <div className="relative h-24 sm:h-36 w-full overflow-hidden bg-gray-100">
                 <img
                   src={service.image}
                   alt={service.title}
@@ -325,7 +324,7 @@ const UserDashboardCom: FC = () => {
 
                 {/* Floating Tag Badge */}
                 <span
-                  className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-extrabold tracking-wide shadow-sm backdrop-blur-md ${service.tagStyle}`}
+                  className={`absolute top-2 right-2 sm:top-3 sm:right-3 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[11px] font-bold tracking-wide shadow-sm ${service.tagStyle}`}
                 >
                   {service.tag}
                 </span>
@@ -339,21 +338,21 @@ const UserDashboardCom: FC = () => {
               </div>
 
               {/* Card Body */}
-              <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between">
+              <div className="p-3 sm:p-5 flex flex-col flex-1 justify-between">
                 <div>
-                  <h3 className="font-heading text-[15px] font-extrabold text-gray-900 group-hover:text-[#5301ab] transition-colors leading-snug">
+                  <h3 className="font-heading text-[14px] sm:text-[15px] font-bold text-gray-900 group-hover:text-brand transition-colors leading-snug">
                     {service.title}
                   </h3>
-                  <p className="text-[12px] text-gray-500 font-medium mt-1.5 leading-relaxed line-clamp-2">
+                  <p className="hidden sm:block text-[13px] text-gray-500 font-medium mt-1.5 leading-relaxed line-clamp-2">
                     {service.description}
                   </p>
                 </div>
 
-                <div className="pt-3.5 mt-4 border-t border-gray-100 flex items-center justify-between">
-                  <span className="text-[12px] font-bold text-gray-800 group-hover:text-[#5301ab] transition-colors">
+                <div className="pt-2.5 sm:pt-3.5 mt-3 sm:mt-4 border-t border-gray-100 flex items-center justify-between">
+                  <span className="text-[12px] font-bold text-gray-800 group-hover:text-brand transition-colors">
                     {service.buttonText}
                   </span>
-                  <div className="w-7 h-7 rounded-full bg-gray-50 group-hover:bg-[#5301ab] text-gray-500 group-hover:text-white flex items-center justify-center transition-all">
+                  <div className="w-7 h-7 rounded-full bg-gray-50 group-hover:bg-primary text-gray-500 group-hover:text-white flex items-center justify-center transition-all">
                     <FiArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                   </div>
                 </div>
@@ -366,33 +365,33 @@ const UserDashboardCom: FC = () => {
       {/* 3. BOTTOM 3-COLUMN WIDGETS */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
         {/* Widget 1: Upcoming Booking */}
-        <div className="bg-white rounded-3xl border border-gray-100 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.05)] p-6 flex flex-col justify-between">
+        <div className="bg-surface rounded-xl border border-gray-100 shadow-xs p-6 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-5">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-purple-50 text-[#5301ab] flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-purple-50 text-brand flex items-center justify-center">
                 <FiCalendar className="w-4 h-4" />
               </div>
-              <h3 className="font-heading text-[15px] font-bold text-gray-900">Upcoming Booking</h3>
+              <h3 className="font-heading text-[15px] font-bold text-gray-900">Upcoming Booking <SampleDataBadge className="ml-2 align-middle" /></h3>
             </div>
             <button
               onClick={() => navigate('/user/history')}
-              className="text-[12px] font-bold text-[#5301ab] hover:underline"
+              className="text-[12px] font-bold text-brand hover:underline"
             >
               View All
             </button>
           </div>
 
-          <div
+          <div role="button" tabIndex={0}
             onClick={() => navigate('/user/history')}
-            className="bg-gradient-to-br from-[#faf8ff] to-[#f3e8ff]/50 hover:from-[#f5f3ff] hover:to-[#ede9fe]/70 transition-colors rounded-2xl p-4 border border-purple-100/80 cursor-pointer space-y-4 flex-1 flex flex-col justify-between"
+            className="bg-brand-soft hover:from-brand-soft hover:to-[#ede9fe]/70 transition-colors rounded-xl p-4 border border-purple-100/80 cursor-pointer space-y-4 flex-1 flex flex-col justify-between"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-11 h-11 rounded-2xl bg-[#5301ab] text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-sm">
+                <div className="w-11 h-11 rounded-xl bg-primary text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-sm">
                   PS
                 </div>
                 <div className="min-w-0">
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#5301ab] bg-white px-2 py-0.5 rounded-md shadow-xs">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-brand bg-surface px-2 py-0.5 rounded-md shadow-xs">
                     <FiVideo className="w-3 h-3" /> Tele Consultation
                   </span>
                   <h4 className="text-[14px] font-bold text-gray-900 truncate mt-1">Dr. Priya Sharma</h4>
@@ -404,26 +403,26 @@ const UserDashboardCom: FC = () => {
             <div className="flex items-center justify-between pt-3 border-t border-purple-200/50 text-[12px]">
               <div className="flex items-center gap-3 text-gray-700 font-semibold">
                 <span className="inline-flex items-center gap-1.5">
-                  <FiCalendar className="w-3.5 h-3.5 text-[#5301ab]" /> Thu, Oct 30
+                  <FiCalendar className="w-3.5 h-3.5 text-brand" /> Thu, Oct 30
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <FiClock className="w-3.5 h-3.5 text-[#5301ab]" /> 11:30 AM
+                  <FiClock className="w-3.5 h-3.5 text-brand" /> 11:30 AM
                 </span>
               </div>
-              <FiChevronRight className="w-4 h-4 text-[#5301ab]" />
+              <FiChevronRight className="w-4 h-4 text-brand" />
             </div>
           </div>
         </div>
 
         {/* Widget 2: Health Reminders */}
-        <div className="bg-white rounded-3xl border border-gray-100 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.05)] p-6 flex flex-col">
+        <div className="bg-surface rounded-xl border border-gray-100 shadow-xs p-6 flex flex-col">
           <div className="flex items-center justify-between mb-5">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-orange-50 text-[#fd5800] flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-orange-50 text-accent flex items-center justify-center">
                 <FiBell className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="font-heading text-[15px] font-bold text-gray-900 leading-tight">Health Reminders</h3>
+                <h3 className="font-heading text-[15px] font-bold text-gray-900 leading-tight">Health Reminders <SampleDataBadge className="ml-2 align-middle" /></h3>
                 <p className="text-[11px] font-medium text-gray-400">
                   {completedRemindersCount} of {reminders.length} completed
                 </p>
@@ -431,7 +430,7 @@ const UserDashboardCom: FC = () => {
             </div>
             <button
               onClick={() => navigate('/user/history')}
-              className="text-[12px] font-bold text-[#5301ab] hover:underline"
+              className="text-[12px] font-bold text-brand hover:underline"
             >
               View All
             </button>
@@ -439,17 +438,17 @@ const UserDashboardCom: FC = () => {
 
           <div className="space-y-2.5 flex-1 flex flex-col justify-center">
             {reminders.map((reminder) => (
-              <div
+              <div role="button" tabIndex={0}
                 key={reminder.id}
                 onClick={() => toggleReminder(reminder.id)}
-                className="p-3 rounded-2xl bg-gray-50/70 hover:bg-gray-50 border border-gray-100 flex items-center justify-between gap-3 cursor-pointer group transition-colors"
+                className="p-3 rounded-xl bg-gray-50/70 hover:bg-gray-50 border border-gray-100 flex items-center justify-between gap-3 cursor-pointer group transition-colors"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
                     className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all ${
                       reminder.completed
                         ? 'bg-emerald-500 text-white'
-                        : 'border-2 border-gray-300 bg-white group-hover:border-[#5301ab]'
+                        : 'border-2 border-gray-300 bg-surface group-hover:border-primary'
                     }`}
                   >
                     {reminder.completed && <FiCheck className="w-3 h-3 stroke-[3]" />}
@@ -462,7 +461,7 @@ const UserDashboardCom: FC = () => {
                     {reminder.title}
                   </span>
                 </div>
-                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${reminder.badgeStyle}`}>
+                <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${reminder.badgeStyle}`}>
                   {reminder.dueText}
                 </span>
               </div>
@@ -471,30 +470,30 @@ const UserDashboardCom: FC = () => {
         </div>
 
         {/* Widget 3: My Health Score */}
-        <div className="bg-white rounded-3xl border border-gray-100 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.05)] p-6 flex flex-col justify-between">
+        <div className="bg-surface rounded-xl border border-gray-100 shadow-xs p-6 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                 <FiHeart className="w-4 h-4" />
               </div>
-              <h3 className="font-heading text-[15px] font-bold text-gray-900">My Health Score</h3>
+              <h3 className="font-heading text-[15px] font-bold text-gray-900">My Health Score <SampleDataBadge className="ml-2 align-middle" /></h3>
             </div>
             <button
               onClick={() => navigate('/user/smart-ring')}
-              className="text-[12px] font-bold text-[#5301ab] hover:underline"
+              className="text-[12px] font-bold text-brand hover:underline"
             >
               Details
             </button>
           </div>
 
-          <div className="flex items-center justify-between gap-5 flex-1">
+          <div className="flex flex-col min-[400px]:flex-row items-center justify-between gap-5 flex-1">
             {/* Circular Progress Gauge */}
             <div className="relative w-28 h-28 flex items-center justify-center shrink-0">
               <svg className="w-full h-full transform rotate-[135deg]" viewBox="0 0 36 36">
                 <defs>
                   <linearGradient id="healthScoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#5301ab" />
-                    <stop offset="100%" stopColor="#fd5800" />
+                    <stop offset="0%" stopColor="var(--zc-primary)" />
+                    <stop offset="100%" stopColor="var(--zc-accent)" />
                   </linearGradient>
                 </defs>
                 <path
@@ -516,15 +515,15 @@ const UserDashboardCom: FC = () => {
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="font-heading text-[20px] font-extrabold text-gray-900 leading-none">
+                <span className="font-heading text-[20px] font-bold text-gray-900 leading-none">
                   82
                 </span>
-                <span className="text-[10px] font-bold text-emerald-600 mt-1 uppercase tracking-wider">Good</span>
+                <span className="text-[11px] font-bold text-emerald-600 mt-1 uppercase tracking-wider">Good</span>
               </div>
             </div>
 
             {/* Score Breakdown */}
-            <div className="flex-1 space-y-2.5">
+            <div className="flex-1 w-full min-w-0 space-y-2.5">
               {scoreMetrics.map((metric) => (
                 <div key={metric.label} className="flex items-center justify-between text-[12px] bg-gray-50/80 px-3 py-1.5 rounded-xl border border-gray-100">
                   <div className="flex items-center gap-2 min-w-0">

@@ -62,11 +62,8 @@ const PricingPackages: React.FC = () => {
     const [isYearly, setIsYearly] = useState(false);
 
     return (
-        <section className="relative w-full bg-[#faf9fb] py-20 lg:py-32 overflow-hidden">
+        <section className="relative w-full bg-surface-2 py-20 lg:py-32 overflow-hidden">
             
-            {/* Background Decorative Elements */}
-            <div className="absolute top-0 right-0 w-[30rem] h-[30rem] bg-[#5301ab]/5 blur-[120px] rounded-full pointer-events-none"></div>
-            <div className="absolute bottom-0 left-0 w-[30rem] h-[30rem] bg-[#fd5800]/5 blur-[120px] rounded-full pointer-events-none"></div>
 
             <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                 
@@ -74,7 +71,7 @@ const PricingPackages: React.FC = () => {
                 <div className="text-center max-w-3xl mx-auto mb-16 lg:mb-20">
                     <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-tight mb-8">
                         Flexible plans for <br className="sm:hidden" />
-                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#5301ab] to-[#fd5800]">
+                        <span className="text-brand ">
                             every health journey.
                         </span>
                     </h2>
@@ -87,17 +84,17 @@ const PricingPackages: React.FC = () => {
                         
                         <button 
                             onClick={() => setIsYearly(!isYearly)}
-                            className="relative w-16 h-8 rounded-full bg-[#5301ab]/10 border border-[#5301ab]/20 p-1 transition-colors hover:bg-[#5301ab]/20 focus:outline-none"
+                            className="relative w-16 h-8 rounded-full bg-primary/10 border border-primary/20 p-1 transition-colors hover:bg-primary/20 focus:outline-none"
                             aria-label="Toggle pricing period"
                         >
-                            <div className={`w-6 h-6 rounded-full bg-[#5301ab] shadow-md transition-transform duration-300 ${isYearly ? 'translate-x-8' : 'translate-x-0'}`}></div>
+                            <div className={`w-6 h-6 rounded-full bg-primary shadow-md transition-transform duration-300 ${isYearly ? 'translate-x-8' : 'translate-x-0'}`}></div>
                         </button>
                         
                         <div className="flex items-center gap-2">
                             <span className={`text-sm font-bold transition-colors ${isYearly ? 'text-gray-900' : 'text-gray-500'}`}>
                                 Yearly
                             </span>
-                            <span className="bg-[#fd5800]/10 text-[#fd5800] text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wider">
+                            <span className="bg-accent/10 text-accent text-[11px] font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wider">
                                 Save 20%
                             </span>
                         </div>
@@ -109,16 +106,16 @@ const PricingPackages: React.FC = () => {
                     {pricingPlans.map((plan) => (
                         <div 
                             key={plan.id}
-                            className={`relative bg-white rounded-3xl p-8 lg:p-10 transition-all duration-500 hover:-translate-y-2 ${
+                            className={`relative bg-surface rounded-xl p-8 lg:p-8 transition-all duration-500 hover:-translate-y-2 ${
                                 plan.isPopular 
-                                    ? 'shadow-2xl border-2 border-[#5301ab] md:-mt-4' 
-                                    : 'shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-gray-100 hover:shadow-xl'
+                                    ? 'shadow-lg border-2 border-primary md:-mt-4' 
+                                    : 'shadow-xs border border-gray-100 hover:shadow-md'
                             }`}
                         >
                             {/* "Most Popular" Ribbon for Complete Care */}
                             {plan.isPopular && (
                                 <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2">
-                                    <span className="bg-gradient-to-r from-[#5301ab] to-[#fd5800] text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-md flex items-center gap-1 uppercase tracking-wider">
+                                    <span className="bg-primary text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-md flex items-center gap-1 uppercase tracking-wider">
                                         <Star className="w-3.5 h-3.5 fill-current" />
                                         {plan.popularTag}
                                     </span>
@@ -127,7 +124,7 @@ const PricingPackages: React.FC = () => {
 
                             {/* Plan Header */}
                             <div className="mb-8">
-                                <span className={`text-xs font-bold tracking-wider uppercase mb-4 block ${plan.isPopular ? 'text-[#fd5800]' : 'text-[#5301ab]'}`}>
+                                <span className={`text-xs font-bold tracking-wider uppercase mb-4 block ${plan.isPopular ? 'text-accent' : 'text-brand'}`}>
                                     {plan.badge}
                                 </span>
                                 <h3 className="text-2xl font-bold text-gray-900 mb-2">{plan.name}</h3>
@@ -156,8 +153,8 @@ const PricingPackages: React.FC = () => {
                                 <ul className="space-y-4">
                                     {plan.features.map((feature, index) => (
                                         <li key={index} className="flex items-start gap-3">
-                                            <div className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${plan.isPopular ? 'bg-[#5301ab]/10' : 'bg-gray-50'}`}>
-                                                <Check className={`w-3.5 h-3.5 ${plan.isPopular ? 'text-[#5301ab]' : 'text-gray-400'}`} strokeWidth={3} />
+                                            <div className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${plan.isPopular ? 'bg-primary/10' : 'bg-gray-50'}`}>
+                                                <Check className={`w-3.5 h-3.5 ${plan.isPopular ? 'text-brand' : 'text-gray-400'}`} strokeWidth={3} />
                                             </div>
                                             <span className="text-gray-600 text-[15px] font-medium leading-tight">
                                                 {feature}
@@ -171,8 +168,8 @@ const PricingPackages: React.FC = () => {
                             <button 
                                 className={`w-full py-4 rounded-xl font-bold text-[15px] transition-all shadow-sm ${
                                     plan.isPopular 
-                                        ? 'bg-gradient-to-r from-[#5301ab] to-[#fd5800] text-white hover:opacity-90 shadow-[#fd5800]/20' 
-                                        : 'bg-white border-2 border-gray-100 text-gray-900 hover:border-[#5301ab] hover:text-[#5301ab]'
+                                        ? 'bg-primary text-white hover:opacity-90 shadow-accent/20' 
+                                        : 'bg-surface border-2 border-gray-100 text-gray-900 hover:border-primary hover:text-brand'
                                 }`}
                             >
                                 {plan.buttonText}

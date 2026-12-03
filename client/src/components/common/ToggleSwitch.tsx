@@ -26,7 +26,7 @@ const ToggleSwitch: FC<ToggleSwitchProps> = ({
             case 'teal': return 'peer-checked:bg-teal-500';
             case 'pink': return 'peer-checked:bg-pink-500';
             case 'purple':
-            default: return 'peer-checked:bg-[#5301ab]';
+            default: return 'peer-checked:bg-primary';
         }
     };
 
@@ -40,7 +40,7 @@ const ToggleSwitch: FC<ToggleSwitchProps> = ({
                 disabled={disabled}
                 onChange={(e) => onChange && onChange(e.target.checked)}
             />
-            <div className={`w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all ${getThemeColor()}`}></div>
+            <div className={`w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all ${getThemeColor()}`}></div>
         </label>
     );
 };

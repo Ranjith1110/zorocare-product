@@ -92,13 +92,13 @@ const AdminWellnessProgramsDetails: FC<Props> = ({ service }) => {
 
   const RenderOverview: FC = () => (
     <div className="p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-50/30 animate-in fade-in duration-300">
-      <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col min-h-[250px]">
+      <div className="bg-surface p-5 rounded-xl border border-gray-100 shadow-sm flex flex-col min-h-[250px]">
         <div className="flex items-center justify-between mb-4">
           <h4 className="text-[13px] font-bold text-gray-900">Enrollment Growth</h4>
           <span className="text-[11px] font-semibold text-gray-500 flex items-center gap-1 bg-gray-50 px-2 py-1 rounded">Last 6 Months <BiChevronDown /></span>
         </div>
         <div className="flex-1 relative w-full mt-2">
-          <div className="absolute left-0 top-0 bottom-6 flex flex-col justify-between text-[9px] text-gray-400 font-semibold">
+          <div className="absolute left-0 top-0 bottom-6 flex flex-col justify-between text-[11px] text-gray-400 font-semibold">
             <span>2k</span><span>1k</span><span>0</span>
           </div>
           <div className="absolute left-6 right-0 top-0 bottom-6">
@@ -115,7 +115,7 @@ const AdminWellnessProgramsDetails: FC<Props> = ({ service }) => {
           </div>
         </div>
       </div>
-      <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col">
+      <div className="bg-surface p-5 rounded-xl border border-gray-100 shadow-sm flex flex-col">
         <div className="flex items-center justify-between mb-4">
           <h4 className="text-[13px] font-bold text-gray-900">Top Programs</h4>
           <span className="text-[11px] font-semibold text-gray-500 flex items-center gap-1 bg-gray-50 px-2 py-1 rounded">This Month <BiChevronDown /></span>
@@ -132,7 +132,7 @@ const AdminWellnessProgramsDetails: FC<Props> = ({ service }) => {
               <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
                 <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${prog.val}%` }}></div>
               </div>
-              <span className="text-[10px] font-bold text-gray-900 w-12 text-right">{prog.count}</span>
+              <span className="text-[11px] font-bold text-gray-900 w-12 text-right">{prog.count}</span>
             </div>
           ))}
         </div>
@@ -155,7 +155,7 @@ const AdminWellnessProgramsDetails: FC<Props> = ({ service }) => {
           </div>
 
           <form onSubmit={handleCreateProgram} className="space-y-6">
-            <div className="bg-white border border-gray-200 rounded-2xl p-6 space-y-5 shadow-sm">
+            <div className="bg-surface border border-gray-200 rounded-xl p-6 space-y-5 shadow-sm">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div className="md:col-span-2">
                   <Input
@@ -168,7 +168,7 @@ const AdminWellnessProgramsDetails: FC<Props> = ({ service }) => {
                 </div>
                 <div className="space-y-1.5 md:col-span-2">
                   <label className="text-[12px] font-bold text-gray-700">Included Services (Comma separated) <span className="text-red-500">*</span></label>
-                  <textarea required name="services" rows={2} placeholder="e.g., Live Sessions, 1-on-1 Consults, Diet Plan..." className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-[13px] rounded-xl px-4 py-2.5 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all placeholder-gray-400 resize-none" />
+                  <textarea required name="services" rows={2} placeholder="e.g., Live Sessions, 1-on-1 Consults, Diet Plan..." className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-[13px] rounded-xl px-4 py-2.5 focus:bg-surface focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all placeholder-gray-400 resize-none" />
                 </div>
                 <Input
                   label="Price (₹)"
@@ -187,8 +187,8 @@ const AdminWellnessProgramsDetails: FC<Props> = ({ service }) => {
               </div>
             </div>
 
-            <div className="bg-gray-50 border-2 border-dashed border-gray-300 rounded-2xl p-8 flex flex-col items-center justify-center text-center hover:bg-emerald-50/50 hover:border-emerald-500/50 transition-colors cursor-pointer group">
-              <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center shadow-sm mb-3 group-hover:scale-110 transition-transform">
+            <div className="bg-gray-50 border-2 border-dashed border-gray-300 rounded-xl p-8 flex flex-col items-center justify-center text-center hover:bg-emerald-50/50 hover:border-emerald-500/50 transition-colors cursor-pointer group">
+              <div className="w-14 h-14 bg-surface rounded-full flex items-center justify-center shadow-sm mb-3 group-hover:scale-110 transition-transform">
                 <FiUploadCloud className="w-6 h-6 text-emerald-500" />
               </div>
               <h3 className="text-[15px] font-bold text-gray-900 mb-1">Upload Program Image</h3>
@@ -232,10 +232,10 @@ const AdminWellnessProgramsDetails: FC<Props> = ({ service }) => {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {programsList.map(pkg => (
-            <div key={pkg.id} className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-md transition-shadow group flex flex-col h-full">
+            <div key={pkg.id} className="bg-surface rounded-xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-md transition-shadow group flex flex-col h-full">
               <div className="h-40 bg-gray-200 relative overflow-hidden shrink-0">
                 <img src={pkg.img} alt={pkg.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                <div className="absolute top-3 right-3 bg-white/95 backdrop-blur px-2.5 py-1 rounded-lg text-[11px] font-bold text-emerald-600 shadow-sm">{pkg.price}</div>
+                <div className="absolute top-3 right-3 bg-surface/95 px-2.5 py-1 rounded-lg text-[11px] font-bold text-emerald-600 shadow-sm">{pkg.price}</div>
               </div>
               <div className="p-5 flex flex-col flex-1">
                 <h4 className="font-bold text-gray-900 text-[15px] mb-2 leading-tight">{pkg.name}</h4>
@@ -271,7 +271,7 @@ const AdminWellnessProgramsDetails: FC<Props> = ({ service }) => {
         <h3 className="font-bold text-gray-900 text-[15px]">Program Performance Report</h3>
         <Button variant="neutral" icon={<FiDownload />}>Export Report</Button>
       </div>
-      <div className="w-full overflow-x-auto border border-gray-100 rounded-2xl scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+      <div className="w-full overflow-x-auto overscroll-x-contain border border-gray-100 rounded-xl scroll-smooth">
         <table className="w-full text-left border-collapse min-w-[750px]">
           <thead>
             <tr className="bg-gray-50/50 border-b border-gray-100">
@@ -328,16 +328,16 @@ const AdminWellnessProgramsDetails: FC<Props> = ({ service }) => {
   );
 
   return (
-    <div className="bg-white rounded-[2rem] border border-gray-100 shadow-[0_4px_30px_-10px_rgba(0,0,0,0.05)] overflow-hidden animate-in fade-in slide-in-from-bottom-8 duration-500">
+    <div className="bg-surface rounded-xl border border-gray-100 shadow-xs overflow-hidden animate-in fade-in slide-in-from-bottom-8 duration-500">
       <div className="p-6 md:p-8 border-b border-gray-100 flex flex-col lg:flex-row lg:items-start justify-between gap-6">
         <div className="flex gap-5">
-          <div className={`w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 shadow-sm border border-emerald-100 bg-emerald-50 text-emerald-600`}>
+          <div className={`w-16 h-16 rounded-xl flex items-center justify-center shrink-0 shadow-sm border border-emerald-100 bg-emerald-50 text-emerald-600`}>
             <FiHeart className="w-8 h-8" />
           </div>
           <div>
             <div className="flex items-center gap-3 mb-1">
               <h2 className="font-heading text-[22px] font-bold text-gray-900">{service.name}</h2>
-              <span className="bg-emerald-50 text-emerald-600 px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wide">Active</span>
+              <span className="bg-emerald-50 text-emerald-600 px-2.5 py-1 rounded-md text-[11px] font-bold tracking-wide">Active</span>
             </div>
             <p className="text-[13px] text-gray-500 font-medium">{service.desc}</p>
           </div>
@@ -348,7 +348,7 @@ const AdminWellnessProgramsDetails: FC<Props> = ({ service }) => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-gray-100 border-b border-gray-100">
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-gray-100 border-b border-gray-100">
         {detailKpis.map((kpi, idx) => (
           <div key={idx} className="p-6 flex items-start gap-4 hover:bg-gray-50/50 transition-colors">
             <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>

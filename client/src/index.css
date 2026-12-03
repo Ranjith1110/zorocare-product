@@ -1,28 +1,682 @@
+/* ZoroCare design foundation: DM Sans, semantic tokens, Light / Dark / System.
+   Theme is applied by toggling the `dark` class on <html> (see src/components/common/theme.ts). */
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap');
 
 @import "tailwindcss";
 
-@font-face {
-    font-family: 'SF Pro';
-    src: url('/fonts/sfpro.otf') format('opentype');
-    font-weight: 600;
-    font-style: normal;
-    font-display: swap;
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Semantic tokens -> utilities such as bg-surface, text-fg-muted, border-line, bg-primary. */
+@theme inline {
+    --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-heading: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    --color-canvas: var(--zc-bg);
+    --color-surface: var(--zc-surface);
+    --color-surface-2: var(--zc-surface-2);
+    --color-elevated: var(--zc-elevated);
+    --color-line: var(--zc-border);
+    --color-line-strong: var(--zc-border-strong);
+    --color-fg: var(--zc-text);
+    --color-fg-muted: var(--zc-text-muted);
+    --color-fg-subtle: var(--zc-text-subtle);
+
+    --color-primary: var(--zc-primary);
+    --color-primary-hover: var(--zc-primary-hover);
+    --color-brand: var(--zc-brand-text);
+    --color-brand-soft: var(--zc-brand-soft);
+    --color-accent: var(--zc-accent);
+    --color-accent-hover: var(--zc-accent-hover);
+    --color-accent-soft: var(--zc-accent-soft);
+    --color-ink: var(--zc-ink);
+    --color-overlay: var(--zc-overlay);
+
+    --color-success: var(--zc-success);
+    --color-warning: var(--zc-warning);
+    --color-danger: var(--zc-danger);
+    --color-info: var(--zc-info);
 }
 
-@theme {
-    --font-heading: 'SF Pro', sans-serif;
+:root {
+    color-scheme: light;
+    --zc-bg: #f5f6f9;
+    --zc-surface: #ffffff;
+    --zc-surface-2: #f1f3f7;
+    --zc-elevated: #ffffff;
+    --zc-border: #e2e5eb;
+    --zc-border-strong: #cfd4dc;
+    --zc-text: #182230;
+    --zc-text-muted: #475569;
+    --zc-text-subtle: #586477;
+
+    --zc-primary: #5301ab;
+    --zc-primary-hover: #43008a;
+    --zc-brand-text: #5301ab;
+    --zc-brand-soft: #f4effc;
+    --zc-accent: #fd5800;
+    --zc-accent-hover: #e04e00;
+    --zc-accent-soft: #fff3ec;
+    --zc-ink: #16002c;
+    --zc-overlay: rgb(16 17 20 / 0.55);
+
+    --zc-success: #047857;
+    --zc-warning: #b45309;
+    --zc-danger: #dc2626;
+    --zc-info: #2563eb;
+    --zc-focus: #5301ab;
 }
 
-body {
-    font-family: "DM Sans", sans-serif;
+.dark {
+    color-scheme: dark;
+    /* ZoroCare dark: surfaces carry a restrained #16002C (deep brand) undertone. */
+    --zc-bg: #100c16;
+    --zc-surface: #191320;
+    --zc-surface-2: #22192c;
+    --zc-elevated: #2b2037;
+    --zc-border: #392b47;
+    --zc-border-strong: #4d3b5d;
+    --zc-text: #f5f1fa;
+    --zc-text-muted: #d1c7dc;
+    --zc-text-subtle: #a99bb8;
+
+    /* Brand: filled controls keep the official #5301AB / #43008A. Text, icons, focus and
+       active indicators use a tonal tint of the same hue, because #5301AB itself is only
+       1.7:1 on the dark surfaces. */
+    --zc-primary: #5301ab;
+    --zc-primary-hover: #43008a;
+    --zc-brand-text: #b28dd9;
+    --zc-brand-soft: #2a1048;
+    --zc-accent: #fd5800;
+    --zc-accent-hover: #ff6a1a;
+    --zc-accent-soft: #32170f;
+    --zc-ink: #16002c;
+    --zc-overlay: rgb(8 4 14 / 0.72);
+
+    --zc-success: #34d399;
+    --zc-warning: #fbbf24;
+    --zc-danger: #f87171;
+    --zc-info: #60a5fa;
+    --zc-focus: #b28dd9;
+
+    /* Light tints (50-300) become low-key washes over the dark surface, so pastel chips and
+       icon tiles stay legible. 600-900 are left at Tailwind's values (filled buttons keep
+       white-text contrast); text in those shades is handled below. */
+    --color-red-50: color-mix(in oklab, oklch(63.7% 0.237 25.331) 12%, #191320);
+    --color-red-100: color-mix(in oklab, oklch(63.7% 0.237 25.331) 18%, #191320);
+    --color-red-200: color-mix(in oklab, oklch(63.7% 0.237 25.331) 30%, #191320);
+    --color-red-300: color-mix(in oklab, oklch(63.7% 0.237 25.331) 45%, #191320);
+    --color-orange-50: color-mix(in oklab, oklch(70.5% 0.213 47.604) 12%, #191320);
+    --color-orange-100: color-mix(in oklab, oklch(70.5% 0.213 47.604) 18%, #191320);
+    --color-orange-200: color-mix(in oklab, oklch(70.5% 0.213 47.604) 30%, #191320);
+    --color-orange-300: color-mix(in oklab, oklch(70.5% 0.213 47.604) 45%, #191320);
+    --color-amber-50: color-mix(in oklab, oklch(76.9% 0.188 70.08) 12%, #191320);
+    --color-amber-100: color-mix(in oklab, oklch(76.9% 0.188 70.08) 18%, #191320);
+    --color-amber-200: color-mix(in oklab, oklch(76.9% 0.188 70.08) 30%, #191320);
+    --color-amber-300: color-mix(in oklab, oklch(76.9% 0.188 70.08) 45%, #191320);
+    --color-yellow-50: color-mix(in oklab, oklch(79.5% 0.184 86.047) 12%, #191320);
+    --color-yellow-100: color-mix(in oklab, oklch(79.5% 0.184 86.047) 18%, #191320);
+    --color-yellow-200: color-mix(in oklab, oklch(79.5% 0.184 86.047) 30%, #191320);
+    --color-yellow-300: color-mix(in oklab, oklch(79.5% 0.184 86.047) 45%, #191320);
+    --color-lime-50: color-mix(in oklab, oklch(76.8% 0.233 130.85) 12%, #191320);
+    --color-lime-100: color-mix(in oklab, oklch(76.8% 0.233 130.85) 18%, #191320);
+    --color-lime-200: color-mix(in oklab, oklch(76.8% 0.233 130.85) 30%, #191320);
+    --color-lime-300: color-mix(in oklab, oklch(76.8% 0.233 130.85) 45%, #191320);
+    --color-green-50: color-mix(in oklab, oklch(72.3% 0.219 149.579) 12%, #191320);
+    --color-green-100: color-mix(in oklab, oklch(72.3% 0.219 149.579) 18%, #191320);
+    --color-green-200: color-mix(in oklab, oklch(72.3% 0.219 149.579) 30%, #191320);
+    --color-green-300: color-mix(in oklab, oklch(72.3% 0.219 149.579) 45%, #191320);
+    --color-emerald-50: color-mix(in oklab, oklch(69.6% 0.17 162.48) 12%, #191320);
+    --color-emerald-100: color-mix(in oklab, oklch(69.6% 0.17 162.48) 18%, #191320);
+    --color-emerald-200: color-mix(in oklab, oklch(69.6% 0.17 162.48) 30%, #191320);
+    --color-emerald-300: color-mix(in oklab, oklch(69.6% 0.17 162.48) 45%, #191320);
+    --color-teal-50: color-mix(in oklab, oklch(70.4% 0.14 182.503) 12%, #191320);
+    --color-teal-100: color-mix(in oklab, oklch(70.4% 0.14 182.503) 18%, #191320);
+    --color-teal-200: color-mix(in oklab, oklch(70.4% 0.14 182.503) 30%, #191320);
+    --color-teal-300: color-mix(in oklab, oklch(70.4% 0.14 182.503) 45%, #191320);
+    --color-cyan-50: color-mix(in oklab, oklch(71.5% 0.143 215.221) 12%, #191320);
+    --color-cyan-100: color-mix(in oklab, oklch(71.5% 0.143 215.221) 18%, #191320);
+    --color-cyan-200: color-mix(in oklab, oklch(71.5% 0.143 215.221) 30%, #191320);
+    --color-cyan-300: color-mix(in oklab, oklch(71.5% 0.143 215.221) 45%, #191320);
+    --color-sky-50: color-mix(in oklab, oklch(68.5% 0.169 237.323) 12%, #191320);
+    --color-sky-100: color-mix(in oklab, oklch(68.5% 0.169 237.323) 18%, #191320);
+    --color-sky-200: color-mix(in oklab, oklch(68.5% 0.169 237.323) 30%, #191320);
+    --color-sky-300: color-mix(in oklab, oklch(68.5% 0.169 237.323) 45%, #191320);
+    --color-blue-50: color-mix(in oklab, oklch(62.3% 0.214 259.815) 12%, #191320);
+    --color-blue-100: color-mix(in oklab, oklch(62.3% 0.214 259.815) 18%, #191320);
+    --color-blue-200: color-mix(in oklab, oklch(62.3% 0.214 259.815) 30%, #191320);
+    --color-blue-300: color-mix(in oklab, oklch(62.3% 0.214 259.815) 45%, #191320);
+    --color-indigo-50: color-mix(in oklab, oklch(58.5% 0.233 277.117) 12%, #191320);
+    --color-indigo-100: color-mix(in oklab, oklch(58.5% 0.233 277.117) 18%, #191320);
+    --color-indigo-200: color-mix(in oklab, oklch(58.5% 0.233 277.117) 30%, #191320);
+    --color-indigo-300: color-mix(in oklab, oklch(58.5% 0.233 277.117) 45%, #191320);
+    --color-violet-50: color-mix(in oklab, oklch(60.6% 0.25 292.717) 12%, #191320);
+    --color-violet-100: color-mix(in oklab, oklch(60.6% 0.25 292.717) 18%, #191320);
+    --color-violet-200: color-mix(in oklab, oklch(60.6% 0.25 292.717) 30%, #191320);
+    --color-violet-300: color-mix(in oklab, oklch(60.6% 0.25 292.717) 45%, #191320);
+    --color-purple-50: color-mix(in oklab, oklch(62.7% 0.265 303.9) 12%, #191320);
+    --color-purple-100: color-mix(in oklab, oklch(62.7% 0.265 303.9) 18%, #191320);
+    --color-purple-200: color-mix(in oklab, oklch(62.7% 0.265 303.9) 30%, #191320);
+    --color-purple-300: color-mix(in oklab, oklch(62.7% 0.265 303.9) 45%, #191320);
+    --color-fuchsia-50: color-mix(in oklab, oklch(66.7% 0.295 322.15) 12%, #191320);
+    --color-fuchsia-100: color-mix(in oklab, oklch(66.7% 0.295 322.15) 18%, #191320);
+    --color-fuchsia-200: color-mix(in oklab, oklch(66.7% 0.295 322.15) 30%, #191320);
+    --color-fuchsia-300: color-mix(in oklab, oklch(66.7% 0.295 322.15) 45%, #191320);
+    --color-pink-50: color-mix(in oklab, oklch(65.6% 0.241 354.308) 12%, #191320);
+    --color-pink-100: color-mix(in oklab, oklch(65.6% 0.241 354.308) 18%, #191320);
+    --color-pink-200: color-mix(in oklab, oklch(65.6% 0.241 354.308) 30%, #191320);
+    --color-pink-300: color-mix(in oklab, oklch(65.6% 0.241 354.308) 45%, #191320);
+    --color-rose-50: color-mix(in oklab, oklch(64.5% 0.246 16.439) 12%, #191320);
+    --color-rose-100: color-mix(in oklab, oklch(64.5% 0.246 16.439) 18%, #191320);
+    --color-rose-200: color-mix(in oklab, oklch(64.5% 0.246 16.439) 30%, #191320);
+    --color-rose-300: color-mix(in oklab, oklch(64.5% 0.246 16.439) 45%, #191320);
+    /* Product purple fills follow the brand colour. */
+    --color-purple-600: #5301ab;
+    --color-purple-700: #43008a;
+    --color-violet-600: #5301ab;
+    --color-violet-700: #43008a;
+    /* Neutrals: brand-tinted rather than blue-grey. */
+    --color-gray-50: #1d1626;
+    --color-gray-100: #22192c;
+    --color-gray-200: #392b47;
+    --color-gray-300: #4d3b5d;
+    --color-gray-400: #8f7fa1;
+    --color-gray-500: #a99bb8;
+    --color-gray-600: #c0b4cd;
+    --color-gray-700: #d1c7dc;
+    --color-gray-800: #e6dfee;
+    --color-gray-900: #f5f1fa;
+    --color-gray-950: #faf7fd;
+    --color-slate-50: #1d1626;
+    --color-slate-100: #22192c;
+    --color-slate-200: #392b47;
+    --color-slate-300: #4d3b5d;
+    --color-slate-400: #8f7fa1;
+    --color-slate-500: #a99bb8;
+    --color-slate-600: #c0b4cd;
+    --color-slate-700: #d1c7dc;
+    --color-slate-800: #e6dfee;
+    --color-slate-900: #f5f1fa;
+    --color-slate-950: #faf7fd;
+    --color-zinc-50: #1d1626;
+    --color-zinc-100: #22192c;
+    --color-zinc-200: #392b47;
+    --color-zinc-300: #4d3b5d;
+    --color-zinc-400: #8f7fa1;
+    --color-zinc-500: #a99bb8;
+    --color-zinc-600: #c0b4cd;
+    --color-zinc-700: #d1c7dc;
+    --color-zinc-800: #e6dfee;
+    --color-zinc-900: #f5f1fa;
+    --color-zinc-950: #faf7fd;
+    --color-neutral-50: #1d1626;
+    --color-neutral-100: #22192c;
+    --color-neutral-200: #392b47;
+    --color-neutral-300: #4d3b5d;
+    --color-neutral-400: #8f7fa1;
+    --color-neutral-500: #a99bb8;
+    --color-neutral-600: #c0b4cd;
+    --color-neutral-700: #d1c7dc;
+    --color-neutral-800: #e6dfee;
+    --color-neutral-900: #f5f1fa;
+    --color-neutral-950: #faf7fd;
+    --color-stone-50: #1d1626;
+    --color-stone-100: #22192c;
+    --color-stone-200: #392b47;
+    --color-stone-300: #4d3b5d;
+    --color-stone-400: #8f7fa1;
+    --color-stone-500: #a99bb8;
+    --color-stone-600: #c0b4cd;
+    --color-stone-700: #d1c7dc;
+    --color-stone-800: #e6dfee;
+    --color-stone-900: #f5f1fa;
+    --color-stone-950: #faf7fd;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-    font-family: var(--font-heading);
+/* Dark: coloured text and borders in the 600-900 shades switch to readable tints. */
+.dark .border-blue-600 { border-color: oklch(70.7% 0.165 254.624); }
+.dark .border-purple-600 { border-color: #b28dd9; }
+.dark .border-red-600 { border-color: oklch(70.4% 0.191 22.216); }
+.dark .border-teal-600 { border-color: oklch(77.7% 0.152 181.912); }
+.dark .hover\:text-blue-600:hover { color: oklch(70.7% 0.165 254.624); }
+.dark .hover\:text-emerald-600:hover { color: oklch(76.5% 0.177 163.223); }
+.dark .hover\:text-emerald-800:hover { color: oklch(90.5% 0.093 164.15); }
+.dark .hover\:text-pink-600:hover { color: oklch(71.8% 0.202 349.761); }
+.dark .hover\:text-purple-600:hover { color: #b28dd9; }
+.dark .hover\:text-red-600:hover { color: oklch(70.4% 0.191 22.216); }
+.dark .hover\:text-red-700:hover { color: oklch(80.8% 0.114 19.571); }
+.dark .hover\:text-red-800:hover { color: oklch(88.5% 0.062 18.334); }
+.dark .hover\:text-teal-600:hover { color: oklch(77.7% 0.152 181.912); }
+.dark .text-amber-600 { color: oklch(82.8% 0.189 84.429); }
+.dark .text-amber-700 { color: oklch(87.9% 0.169 91.605); }
+.dark .text-amber-900 { color: oklch(96.2% 0.059 95.617); }
+.dark .text-blue-600 { color: oklch(70.7% 0.165 254.624); }
+.dark .text-blue-700 { color: oklch(80.9% 0.105 251.813); }
+.dark .text-blue-800 { color: oklch(88.2% 0.059 254.128); }
+.dark .text-emerald-600 { color: oklch(76.5% 0.177 163.223); }
+.dark .text-emerald-700 { color: oklch(84.5% 0.143 164.978); }
+.dark .text-emerald-800 { color: oklch(90.5% 0.093 164.15); }
+.dark .text-green-600 { color: oklch(79.2% 0.209 151.711); }
+.dark .text-green-700 { color: oklch(87.1% 0.15 154.449); }
+.dark .text-indigo-600 { color: oklch(67.3% 0.182 276.935); }
+.dark .text-orange-600 { color: oklch(75% 0.183 55.934); }
+.dark .text-orange-800 { color: oklch(90.1% 0.076 70.697); }
+.dark .text-pink-600 { color: oklch(71.8% 0.202 349.761); }
+.dark .text-purple-600 { color: #b28dd9; }
+.dark .text-red-600 { color: oklch(70.4% 0.191 22.216); }
+.dark .text-red-700 { color: oklch(80.8% 0.114 19.571); }
+.dark .text-red-900 { color: oklch(93.6% 0.032 17.717); }
+.dark .text-rose-600 { color: oklch(71.2% 0.194 13.428); }
+.dark .text-sky-600 { color: oklch(74.6% 0.16 232.661); }
+.dark .text-sky-700 { color: oklch(82.8% 0.111 230.318); }
+.dark .text-teal-600 { color: oklch(77.7% 0.152 181.912); }
+.dark .text-violet-600 { color: #b28dd9; }
+
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+    }
+    body {
+        font-family: var(--font-sans);
+        background-color: var(--zc-bg);
+        color: var(--zc-text);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        overflow-x: hidden;
+    }
+    h1, h2, h3, h4, h5, h6 {
+        font-family: var(--font-heading);
+        letter-spacing: -0.01em;
+    }
+    :focus-visible {
+        outline: 2px solid var(--zc-focus);
+        outline-offset: 2px;
+    }
+    input, select, textarea {
+        color-scheme: inherit;
+    }
+    ::placeholder {
+        color: var(--zc-text-subtle);
+        opacity: 1;
+    }
+    /* Native date/time pickers and selects follow the active theme. */
+    .dark option {
+        background-color: var(--zc-surface);
+        color: var(--zc-text);
+    }
+    /* Grid/flex children may shrink below their content width (prevents page-level horizontal overflow). */
+    .grid > * {
+        min-width: 0;
+    }
+    img, svg, video {
+        max-width: 100%;
+    }
+}
+
+/* Entry animation for elements that used the (previously inert) `animate-in` helper. */
+/* Opacity only: a transform here would turn the wrapper into the containing block of fixed-position modals. */
+@keyframes zc-enter {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+.animate-in {
+    animation: zc-enter 180ms ease-out backwards;
+}
+
+/* Modal overlays (role="dialog"): centred dialog on tablet/desktop, bottom sheet on phones. */
+.zc-modal-overlay {
+    position: fixed;
+    inset: 0;
+    /* Overlays often sit inside space-y-* stacks; their sibling margin would shrink the overlay. */
+    margin: 0 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background-color: var(--zc-overlay);
+    overscroll-behavior: contain;
+}
+.zc-modal-overlay > * {
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+@media (max-width: 639.98px) {
+    .zc-modal-overlay {
+        align-items: flex-end;
+        padding: 0;
+    }
+    .zc-modal-overlay > * {
+        width: 100%;
+        max-width: none;
+        max-height: 92dvh;
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+        border-top-left-radius: 16px;
+        border-top-right-radius: 16px;
+        padding-bottom: max(env(safe-area-inset-bottom), 1.25rem);
+        animation: zc-sheet 220ms cubic-bezier(.2,.8,.2,1) both;
+    }
+}
+@keyframes zc-sheet {
+    from { transform: translateY(24px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+}
+
+/* Horizontal scroll containers for wide tables. */
+.zc-table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.zc-safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Phones: 16px form text prevents iOS focus-zoom; larger touch targets for checkable inputs. */
+@media (max-width: 639.98px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea {
+        font-size: 16px !important;
+    }
+}
+
+/* Dark mode: scrollbars and browser autofill follow the theme. */
+.dark {
+    scrollbar-color: #4d3b5d transparent;
+}
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus,
+.dark textarea:-webkit-autofill,
+.dark select:-webkit-autofill {
+    -webkit-text-fill-color: var(--zc-text);
+    -webkit-box-shadow: 0 0 0 1000px var(--zc-surface-2) inset;
+    caret-color: var(--zc-text);
+}
+
+/* Phones and tablets: record tables (`data-zc-stack`) become record cards. Identity (first column) leads,
+   status sits top-right as in the desktop badge, the remaining fields form a compact two-column
+   grid of label over value, and the row's existing actions run along the bottom. */
+@media (max-width: 1023.98px) {
+    table[data-zc-stack] {
+        min-width: 0 !important;
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    table[data-zc-stack] thead {
+        display: none;
+    }
+    table[data-zc-stack] tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+    }
+    table[data-zc-stack] tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: 12px;
+        row-gap: 10px;
+        border: 1px solid var(--zc-border);
+        border-radius: 12px;
+        background-color: var(--zc-surface);
+        padding: 12px;
+    }
+    table[data-zc-stack] td {
+        display: block;
+        min-width: 0;
+        padding: 0 !important;
+        border: 0 !important;
+        text-align: left !important;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        font-size: 13px;
+    }
+    table[data-zc-stack] td::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 2px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        color: var(--zc-text-subtle);
+    }
+    table[data-zc-stack] td > * {
+        min-width: 0;
+        max-width: 100%;
+    }
+    /* Identity: first cell spans the card, no label. */
+    table[data-zc-stack] td:first-child {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        padding-right: 0 !important;
+    }
+    table[data-zc-stack] td:first-child::before,
+    table[data-zc-stack] td[data-label=""]::before,
+    table[data-zc-stack] td[data-zc-role="status"]::before,
+    table[data-zc-stack] td[data-zc-role="actions"]::before {
+        display: none;
+    }
+    /* Status: badge in the card's top-right corner, beside the identity. */
+    table[data-zc-stack] tr:has(> td[data-zc-role="status"]) > td:first-child {
+        grid-column: 1;
+    }
+    table[data-zc-stack] td[data-zc-role="status"] {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+        align-self: start;
+    }
+    /* Colspan rows (empty states) and actions span the full card. */
+    table[data-zc-stack] td[colspan],
+    table[data-zc-stack] td[data-zc-role="actions"] {
+        grid-column: 1 / -1;
+    }
+    table[data-zc-stack] td[data-zc-role="actions"] {
+        border-top: 1px solid var(--zc-border) !important;
+        padding-top: 10px !important;
+    }
+    table[data-zc-stack] td[data-zc-role="actions"] > div {
+        justify-content: flex-end;
+        flex-wrap: wrap;
+    }
+    table[data-zc-stack] td[data-zc-role="actions"] button {
+        min-width: 40px;
+        min-height: 40px;
+    }
+}
+
+/* Tablets: the same record cards with a four-column detail grid, so a record reads on one or
+   two lines instead of a horizontally scrolling table. */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+    table[data-zc-stack] tbody tr {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        column-gap: 16px;
+        padding: 14px 16px;
+    }
+    table[data-zc-stack] tr:has(> td[data-zc-role="status"]) > td:first-child {
+        grid-column: 1 / 4;
+    }
+    table[data-zc-stack] td[data-zc-role="status"] {
+        grid-column: 4;
+    }
+}
+
+/* ---------------------------------------------------------------------------
+   Phone / tablet application shell (below lg = 1024px). The desktop navbar is
+   untouched at lg and above.
+--------------------------------------------------------------------------- */
+.zc-press {
+    transition: transform 120ms ease, background-color 150ms ease, color 150ms ease;
+    -webkit-tap-highlight-color: transparent;
+}
+.zc-press:active {
+    transform: scale(0.96);
+}
+
+@media (max-width: 1023.98px) {
+    /* Compact app bar: 56px plus the top safe area (notch / status bar). */
+    .zc-appbar {
+        min-height: calc(56px + env(safe-area-inset-top));
+        padding-top: max(0.5rem, env(safe-area-inset-top));
+        padding-bottom: 0.5rem;
+        padding-left: max(1rem, env(safe-area-inset-left));
+        padding-right: max(1rem, env(safe-area-inset-right));
+    }
+    /* Page content clears the bottom navigation and the home indicator. */
+    .zc-main {
+        padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+        padding-left: max(1rem, env(safe-area-inset-left));
+        padding-right: max(1rem, env(safe-area-inset-right));
+    }
+}
+@media (min-width: 640px) and (max-width: 1023.98px) {
+    .zc-main {
+        padding-left: max(1.5rem, env(safe-area-inset-left));
+        padding-right: max(1.5rem, env(safe-area-inset-right));
+    }
+}
+
+.zc-bottom-nav {
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    box-shadow: 0 -1px 0 0 var(--zc-border), 0 -6px 16px -12px rgb(22 0 44 / 0.25);
+}
+
+/* "More" sheet: anchored to the bottom on phones and tablets. */
+.zc-modal-overlay.zc-sheet-overlay {
+    align-items: flex-end;
+    padding: 0;
+}
+.zc-modal-overlay.zc-sheet-overlay > .zc-sheet {
+    max-height: 88dvh;
+    border-radius: 16px 16px 0 0;
+    padding-bottom: max(env(safe-area-inset-bottom), 1rem);
+    box-shadow: 0 -8px 30px -12px rgb(22 0 44 / 0.35);
+    animation: zc-sheet 220ms cubic-bezier(.2,.8,.2,1) both;
+}
+
+/* Dark: filled brand controls get a hairline so they separate from dark surfaces. */
+.dark .bg-primary {
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+
+/* Phones: multi-field and multi-step dialogs (`zc-modal-full`) open full-screen; short
+   confirmations stay as bottom sheets. */
+@media (max-width: 639.98px) {
+    .zc-modal-overlay.zc-modal-full > * {
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
+        border: 0;
+        padding-top: max(env(safe-area-inset-top), 1rem);
+        animation: zc-sheet 240ms cubic-bezier(.2,.8,.2,1) both;
+    }
+    .zc-modal-overlay [data-zc-close] {
+        min-width: 44px;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    /* Keep the focused field visible above the on-screen keyboard inside dialogs. */
+    .zc-modal-overlay input,
+    .zc-modal-overlay select,
+    .zc-modal-overlay textarea {
+        scroll-margin-block: 96px;
+    }
+}
+
+/* Dark: light tints used as text on coloured or dark cards keep their original light value
+   (their background-wash remap above is meant for fills, not text). */
+.dark .text-purple-100 { color: oklch(94.6% 0.033 307.174); }
+.dark .text-purple-200 { color: oklch(90.2% 0.063 306.703); }
+.dark .text-emerald-300 { color: oklch(84.5% 0.143 164.978); }
+
+/* Light: the helper-text grey (#9ca3af, 2.5:1 on white) is raised to #6b7280 (4.8:1) so
+   secondary text and icons meet WCAG AA. Colour only; sizes and layout are unchanged. */
+html:not(.dark) .text-gray-400 { color: #6b7280; }
+html:not(.dark) .hover\:text-gray-400:hover { color: #6b7280; }
+/* Light: small trend / status text in emerald (2.4-3.6:1) uses the AA-safe emerald-700 tone. */
+html:not(.dark) .text-emerald-500,
+html:not(.dark) .text-emerald-600,
+html:not(.dark) .text-\[\#10b981\] { color: #047857; }
+
+/* Dark: sections that are dark in both themes (bg-ink heroes, image scrims) keep Tailwind's
+   original neutral scale, so their light text stays light. */
+.dark .bg-ink,
+.dark .bg-\[\#420188\],
+.dark .bg-\[\#1a1a1a\],
+.dark .bg-\[\#161616\],
+.dark .bg-\[\#0f001f\],
+.dark .bg-\[\#0a0a0a\],
+.dark .bg-\[\#16002c\],
+.dark .from-gray-900\/80 {
+    --color-slate-50: oklch(98.4% 0.003 247.858);
+    --color-slate-100: oklch(96.8% 0.007 247.896);
+    --color-slate-200: oklch(92.9% 0.013 255.508);
+    --color-slate-300: oklch(86.9% 0.022 252.894);
+    --color-slate-400: oklch(70.4% 0.04 256.788);
+    --color-slate-500: oklch(55.4% 0.046 257.417);
+    --color-slate-600: oklch(44.6% 0.043 257.281);
+    --color-slate-700: oklch(37.2% 0.044 257.287);
+    --color-slate-800: oklch(27.9% 0.041 260.031);
+    --color-slate-900: oklch(20.8% 0.042 265.755);
+    --color-slate-950: oklch(12.9% 0.042 264.695);
+    --color-gray-50: oklch(98.5% 0.002 247.839);
+    --color-gray-100: oklch(96.7% 0.003 264.542);
+    --color-gray-200: oklch(92.8% 0.006 264.531);
+    --color-gray-300: oklch(87.2% 0.01 258.338);
+    --color-gray-400: oklch(70.7% 0.022 261.325);
+    --color-gray-500: oklch(55.1% 0.027 264.364);
+    --color-gray-600: oklch(44.6% 0.03 256.802);
+    --color-gray-700: oklch(37.3% 0.034 259.733);
+    --color-gray-800: oklch(27.8% 0.033 256.848);
+    --color-gray-900: oklch(21% 0.034 264.665);
+    --color-gray-950: oklch(13% 0.028 261.692);
+    --color-zinc-50: oklch(98.5% 0 none);
+    --color-zinc-100: oklch(96.7% 0.001 286.375);
+    --color-zinc-200: oklch(92% 0.004 286.32);
+    --color-zinc-300: oklch(87.1% 0.006 286.286);
+    --color-zinc-400: oklch(70.5% 0.015 286.067);
+    --color-zinc-500: oklch(55.2% 0.016 285.938);
+    --color-zinc-600: oklch(44.2% 0.017 285.786);
+    --color-zinc-700: oklch(37% 0.013 285.805);
+    --color-zinc-800: oklch(27.4% 0.006 286.033);
+    --color-zinc-900: oklch(21% 0.006 285.885);
+    --color-zinc-950: oklch(14.1% 0.005 285.823);
+    --color-neutral-50: oklch(98.5% 0 none);
+    --color-neutral-100: oklch(97% 0 none);
+    --color-neutral-200: oklch(92.2% 0 none);
+    --color-neutral-300: oklch(87% 0 none);
+    --color-neutral-400: oklch(70.8% 0 none);
+    --color-neutral-500: oklch(55.6% 0 none);
+    --color-neutral-600: oklch(43.9% 0 none);
+    --color-neutral-700: oklch(37.1% 0 none);
+    --color-neutral-800: oklch(26.9% 0 none);
+    --color-neutral-900: oklch(20.5% 0 none);
+    --color-neutral-950: oklch(14.5% 0 none);
+    --color-stone-50: oklch(98.5% 0.001 106.423);
+    --color-stone-100: oklch(97% 0.001 106.424);
+    --color-stone-200: oklch(92.3% 0.003 48.717);
+    --color-stone-300: oklch(86.9% 0.005 56.366);
+    --color-stone-400: oklch(70.9% 0.01 56.259);
+    --color-stone-500: oklch(55.3% 0.013 58.071);
+    --color-stone-600: oklch(44.4% 0.011 73.639);
+    --color-stone-700: oklch(37.4% 0.01 67.558);
+    --color-stone-800: oklch(26.8% 0.007 34.298);
+    --color-stone-900: oklch(21.6% 0.006 56.043);
+    --color-stone-950: oklch(14.7% 0.004 49.25);
 }

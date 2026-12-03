@@ -68,13 +68,13 @@ const SAHealthCheckupDetails: FC<Props> = ({ service }) => {
 
     const RenderOverview: FC = () => (
         <div className="p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-50/30 animate-in fade-in duration-300">
-            <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col">
+            <div className="bg-surface p-5 rounded-xl border border-gray-100 shadow-sm flex flex-col">
                 <div className="flex items-center justify-between mb-4">
                     <h4 className="text-[13px] font-bold text-gray-900">Bookings Overview</h4>
                     <span className="text-[11px] font-semibold text-gray-500 flex items-center gap-1 bg-gray-50 px-2 py-1 rounded">This Month <BiChevronDown /></span>
                 </div>
                 <div className="flex-1 relative w-full h-40 mt-2">
-                    <div className="absolute left-0 top-0 bottom-6 flex flex-col justify-between text-[9px] text-gray-400 font-semibold">
+                    <div className="absolute left-0 top-0 bottom-6 flex flex-col justify-between text-[11px] text-gray-400 font-semibold">
                         <span>2k</span><span>1k</span><span>0</span>
                     </div>
                     <div className="absolute left-6 right-0 top-0 bottom-6">
@@ -91,7 +91,7 @@ const SAHealthCheckupDetails: FC<Props> = ({ service }) => {
                     </div>
                 </div>
             </div>
-            <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col">
+            <div className="bg-surface p-5 rounded-xl border border-gray-100 shadow-sm flex flex-col">
                 <div className="flex items-center justify-between mb-4">
                     <h4 className="text-[13px] font-bold text-gray-900">Top Medical Centers</h4>
                     <span className="text-[11px] font-semibold text-gray-500 flex items-center gap-1 bg-gray-50 px-2 py-1 rounded">This Month <BiChevronDown /></span>
@@ -103,7 +103,7 @@ const SAHealthCheckupDetails: FC<Props> = ({ service }) => {
                             <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
                                 <div className="h-full bg-orange-500 rounded-full" style={{ width: `${90 - (i * 20)}%` }}></div>
                             </div>
-                            <span className="text-[10px] font-bold text-gray-900">{3200 - (i * 600)} Bookings</span>
+                            <span className="text-[11px] font-bold text-gray-900">{3200 - (i * 600)} Bookings</span>
                         </div>
                     ))}
                 </div>
@@ -135,11 +135,11 @@ const SAHealthCheckupDetails: FC<Props> = ({ service }) => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 {mockPackages.map((pkg) => (
-                    <div key={pkg.id} className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all group flex flex-col">
+                    <div key={pkg.id} className="bg-surface border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all group flex flex-col">
                         <div className="relative h-36 overflow-hidden">
                             <img src={pkg.image} alt={pkg.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                            <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-2.5 py-1 rounded-md text-[10px] font-bold text-gray-900 shadow-sm flex items-center gap-1">
-                                <FiActivity className="w-3 h-3 text-[#5301ab]" /> {pkg.tests} Tests
+                            <div className="absolute top-3 right-3 bg-surface/90 px-2.5 py-1 rounded-md text-[11px] font-bold text-gray-900 shadow-sm flex items-center gap-1">
+                                <FiActivity className="w-3 h-3 text-brand" /> {pkg.tests} Tests
                             </div>
                         </div>
                         <div className="p-4 flex flex-col flex-1">
@@ -150,7 +150,7 @@ const SAHealthCheckupDetails: FC<Props> = ({ service }) => {
                                 <FiMapPin className="w-3 h-3" /> Fetched from: <strong className="text-gray-700">{pkg.center}</strong>
                             </p>
                             <div className="mt-auto flex items-center justify-between pt-4 border-t border-gray-50">
-                                <span className="font-black text-[16px] text-orange-500">{pkg.price}</span>
+                                <span className="font-bold text-[16px] text-orange-500">{pkg.price}</span>
                                 <ToggleSwitch defaultChecked={pkg.status === 'Active'} theme="orange" />
                             </div>
                         </div>
@@ -183,13 +183,13 @@ const SAHealthCheckupDetails: FC<Props> = ({ service }) => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {mockSponsored.map((pkg) => (
-                    <div key={pkg.id} className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all group flex flex-col">
+                    <div key={pkg.id} className="bg-surface border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all group flex flex-col">
                         <div className="relative h-32 overflow-hidden">
                             <img src={pkg.image} alt={pkg.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                             <div className="absolute inset-0 bg-gradient-to-t from-gray-900/80 to-transparent"></div>
                             <div className="absolute bottom-3 left-3 right-3 flex justify-between items-end">
                                 <div>
-                                    <p className="text-[10px] text-white/80 font-bold uppercase tracking-wider mb-0.5">Sponsor</p>
+                                    <p className="text-[11px] text-white/80 font-bold uppercase tracking-wider mb-0.5">Sponsor</p>
                                     <h4 className="text-[13px] font-bold text-white leading-tight">{pkg.sponsor}</h4>
                                 </div>
                             </div>
@@ -201,8 +201,8 @@ const SAHealthCheckupDetails: FC<Props> = ({ service }) => {
                             </p>
                             <div className="mt-auto flex items-center justify-between pt-4 border-t border-gray-50">
                                 <div>
-                                    <p className="text-[10px] font-bold text-gray-400 uppercase">Claims Handled</p>
-                                    <span className="font-black text-[14px] text-gray-900">{pkg.claims}</span>
+                                    <p className="text-[11px] font-bold text-gray-400 uppercase">Claims Handled</p>
+                                    <span className="font-bold text-[14px] text-gray-900">{pkg.claims}</span>
                                 </div>
                                 <ToggleSwitch defaultChecked={pkg.status === 'Active'} theme="orange" />
                             </div>
@@ -226,7 +226,7 @@ const SAHealthCheckupDetails: FC<Props> = ({ service }) => {
                 <h3 className="font-bold text-gray-900 text-[16px]">Medical Center Booking Report</h3>
                 <Button variant="neutral" icon={<FiDownload className="w-4 h-4" />}>Export Report</Button>
             </div>
-            <div className="w-full overflow-x-auto border border-gray-100 rounded-2xl">
+            <div className="w-full overflow-x-auto overscroll-x-contain border border-gray-100 rounded-xl">
                 <table className="w-full text-left border-collapse min-w-[800px]">
                     <thead>
                         <tr className="bg-gray-50/50 border-b border-gray-100">
@@ -247,7 +247,7 @@ const SAHealthCheckupDetails: FC<Props> = ({ service }) => {
                                 <td className="px-5 py-4 text-[13px] font-bold text-gray-700 text-center">{report.total}</td>
                                 <td className="px-5 py-4 text-[13px] font-bold text-emerald-600 text-center">{report.completed}</td>
                                 <td className="px-5 py-4 text-[13px] font-bold text-orange-500 text-center">{report.pending}</td>
-                                <td className="px-5 py-4 text-[13px] font-bold text-[#5301ab] text-right">{report.revenue}</td>
+                                <td className="px-5 py-4 text-[13px] font-bold text-brand text-right">{report.revenue}</td>
                             </tr>
                         ))}
                     </tbody>
@@ -287,16 +287,16 @@ const SAHealthCheckupDetails: FC<Props> = ({ service }) => {
     );
 
     return (
-        <div className="bg-white rounded-[2rem] border border-gray-100 shadow-[0_4px_30px_-10px_rgba(0,0,0,0.05)] overflow-hidden animate-in fade-in slide-in-from-bottom-8 duration-500">
+        <div className="bg-surface rounded-xl border border-gray-100 shadow-xs overflow-hidden animate-in fade-in slide-in-from-bottom-8 duration-500">
             <div className="p-6 md:p-8 border-b border-gray-100 flex flex-col lg:flex-row lg:items-start justify-between gap-6">
                 <div className="flex gap-5">
-                    <div className={`w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 shadow-sm border border-gray-100 ${service.bg} ${service.color}`}>
+                    <div className={`w-16 h-16 rounded-xl flex items-center justify-center shrink-0 shadow-sm border border-gray-100 ${service.bg} ${service.color}`}>
                         {React.cloneElement(service.icon as React.ReactElement<{ className?: string }>, { className: "w-8 h-8" })}
                     </div>
                     <div>
                         <div className="flex items-center gap-3 mb-1">
                             <h2 className="font-heading text-[22px] font-bold text-gray-900">{service.name}</h2>
-                            <span className="bg-emerald-50 text-emerald-600 px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wide">{service.status}</span>
+                            <span className="bg-emerald-50 text-emerald-600 px-2.5 py-1 rounded-md text-[11px] font-bold tracking-wide">{service.status}</span>
                         </div>
                         <p className="text-[13px] text-gray-500 font-medium">{service.desc}</p>
                     </div>
@@ -307,7 +307,7 @@ const SAHealthCheckupDetails: FC<Props> = ({ service }) => {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-gray-100 border-b border-gray-100">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-gray-100 border-b border-gray-100">
                 {detailKpis.map((kpi, idx) => (
                     <div key={idx} className="p-6 flex items-start gap-4 hover:bg-gray-50/50 transition-colors">
                         <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>

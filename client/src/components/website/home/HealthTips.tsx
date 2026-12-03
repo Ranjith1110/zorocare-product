@@ -115,15 +115,15 @@ const HealthTips: React.FC = () => {
     const activeArticle = articlesData[activeIndex];
 
     return (
-        <section className="w-full py-16 lg:py-24 bg-[#faf9fb] overflow-hidden">
-            <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-12">
+        <section className="w-full py-16 lg:py-24 bg-surface-2 overflow-hidden">
+            <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-20">
 
                     {/* Image Section */}
                     <div className="w-full lg:w-1/2 relative min-h-[400px] sm:min-h-[500px] flex items-center">
-                        <div className="absolute left-0 top-8 bottom-8 w-[80%] bg-[#5301ab] rounded-[2rem] sm:rounded-[3rem] shadow-lg" />
+                        <div className="absolute left-0 top-8 bottom-8 w-[80%] bg-primary rounded-xl sm:rounded-xl shadow-lg" />
 
-                        <div className="absolute right-0 top-1/2 -translate-y-1/2 w-[85%] sm:w-[75%] aspect-[4/3] rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.15)] overflow-hidden bg-gray-900 border border-white/20 group">
+                        <div className="absolute right-0 top-1/2 -translate-y-1/2 w-[85%] sm:w-[75%] aspect-[4/3] rounded-xl shadow-xs overflow-hidden bg-ink border border-white/20 group">
                             <img
                                 key={activeIndex}
                                 src={activeArticle.image}
@@ -134,7 +134,7 @@ const HealthTips: React.FC = () => {
                             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
 
                             <div className="absolute inset-0 p-6 sm:p-8 flex flex-col justify-end">
-                                <span className="bg-[#5301ab] text-white text-xs font-bold px-3 py-1 rounded-full w-max mb-4">
+                                <span className="bg-primary text-white text-xs font-bold px-3 py-1 rounded-full w-max mb-4">
                                     {activeArticle.category}
                                 </span>
 
@@ -151,7 +151,7 @@ const HealthTips: React.FC = () => {
 
                     {/* Content Section */}
                     <div className="w-full lg:w-1/2 flex flex-col pt-8 lg:pt-0">
-                        <h2 className="text-4xl md:text-5xl lg:text-[56px] font-extrabold text-[#110022] leading-[1.1] mb-4">
+                        <h2 className="text-4xl md:text-5xl lg:text-[56px] font-extrabold text-fg leading-[1.1] mb-4">
                             Health Tips <br className="hidden sm:block" /> & Resources
                         </h2>
 
@@ -160,7 +160,7 @@ const HealthTips: React.FC = () => {
                             expert advice for you and your loved ones.
                         </p>
 
-                        <button className="bg-[#fd5800] text-white px-8 py-3.5 rounded-lg font-semibold text-[15px] hover:bg-[#e04e00] transition-colors shadow-lg shadow-[#fd5800]/20 w-max mb-16">
+                        <button className="bg-accent text-white px-8 py-3.5 rounded-lg font-semibold text-[15px] hover:bg-accent-hover transition-colors shadow-lg shadow-accent/20 w-max mb-16">
                             Read All Articles →
                         </button>
 
@@ -170,17 +170,17 @@ const HealthTips: React.FC = () => {
                                 const isActive = activeIndex === index;
 
                                 return (
-                                    <div
+                                    <div role="button" tabIndex={0}
                                         key={article.id}
                                         onClick={() => setActiveIndex(index)}
-                                        className={`min-w-[110px] sm:min-w-[130px] p-4 rounded-2xl flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-300 border-2 ${isActive
-                                                ? 'bg-white border-[#5301ab]/10 shadow-[0_8px_30px_rgb(0,0,0,0.08)] -translate-y-1'
-                                                : 'bg-transparent border-transparent hover:bg-white/60'
+                                        className={`min-w-[110px] sm:min-w-[130px] p-4 rounded-xl flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-300 border-2 ${isActive
+                                                ? 'bg-surface border-primary/10 shadow-xs -translate-y-1'
+                                                : 'bg-transparent border-transparent hover:bg-surface/60'
                                             }`}
                                     >
                                         <div
                                             className={`w-12 h-12 rounded-full flex items-center justify-center mb-3 transition-colors duration-300 ${isActive
-                                                    ? 'bg-[#fd5800]/10 text-[#fd5800]'
+                                                    ? 'bg-accent/10 text-accent'
                                                     : 'bg-gray-100 text-gray-500'
                                                 }`}
                                         >
@@ -188,7 +188,7 @@ const HealthTips: React.FC = () => {
                                         </div>
 
                                         <span
-                                            className={`text-sm font-bold ${isActive ? 'text-[#5301ab]' : 'text-gray-600'
+                                            className={`text-sm font-bold ${isActive ? 'text-brand' : 'text-gray-600'
                                                 }`}
                                         >
                                             {article.category}
@@ -203,7 +203,7 @@ const HealthTips: React.FC = () => {
                             <button
                                 onClick={prevArticle}
                                 aria-label="Previous article"
-                                className="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 hover:border-[#5301ab] hover:text-[#5301ab] transition-colors"
+                                className="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 hover:border-primary hover:text-brand transition-colors"
                             >
                                 <svg
                                     className="w-5 h-5"
@@ -223,7 +223,7 @@ const HealthTips: React.FC = () => {
                             <button
                                 onClick={nextArticle}
                                 aria-label="Next article"
-                                className="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 hover:border-[#5301ab] hover:text-[#5301ab] transition-colors"
+                                className="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 hover:border-primary hover:text-brand transition-colors"
                             >
                                 <svg
                                     className="w-5 h-5"

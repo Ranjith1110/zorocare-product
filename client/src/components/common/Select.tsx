@@ -24,7 +24,7 @@ const Select: FC<SelectProps> = ({
     ...props
 }) => {
     const themeRings: Record<string, string> = {
-        purple: 'focus:ring-[#5301ab]/20 focus:border-[#5301ab]',
+        purple: 'focus:ring-primary/20 focus:border-primary',
         pink: 'focus:ring-pink-500/20 focus:border-pink-500',
         emerald: 'focus:ring-emerald-500/20 focus:border-emerald-500',
         blue: 'focus:ring-blue-600/20 focus:border-blue-600',
@@ -38,7 +38,7 @@ const Select: FC<SelectProps> = ({
     return (
         <div className={`space-y-1.5 w-full ${className}`}>
             {label && (
-                <label className="text-[12px] font-bold text-gray-700 block">
+                <label className="text-[13px] font-semibold text-fg-muted block">
                     {label} {required && <span className="text-red-500">*</span>}
                 </label>
             )}
@@ -49,7 +49,7 @@ const Select: FC<SelectProps> = ({
                     defaultValue={defaultValue}
                     onChange={onChange}
                     required={required}
-                    className={`w-full bg-gray-50 border border-gray-200 text-gray-900 text-[13px] rounded-xl px-4 py-2.5 focus:bg-white focus:ring-2 ${focusStyles} outline-none transition-all appearance-none cursor-pointer pr-10`}
+                    className={`w-full bg-surface border border-line text-fg text-[14px] rounded-lg px-4 py-2.5  focus:ring-2 ${focusStyles} outline-none transition-all appearance-none cursor-pointer pr-10`}
                     {...props}
                 >
                     {placeholder && (

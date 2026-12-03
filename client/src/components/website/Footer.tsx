@@ -33,11 +33,11 @@ const socialIcons = [
 
 const Footer: React.FC = () => {
     return (
-        <footer className="relative mt-40 border-t border-[#333] bg-[#0a0a0a] pt-48 pb-10">
+        <footer className="relative mt-40 border-t border-line-strong bg-[#0a0a0a] pt-48 pb-10">
 
             {/* Newsletter */}
             <div className="absolute left-0 right-0 -top-24 mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
-                <div className="flex flex-col items-center justify-between gap-8 rounded-[2rem] bg-gradient-to-r from-[#5301ab] to-[#fd5800] p-8 shadow-2xl md:p-12 lg:flex-row">
+                <div className="flex flex-col items-center justify-between gap-8 rounded-xl bg-primary p-8 shadow-lg md:p-8 lg:flex-row">
 
                     <div className="flex w-full items-center gap-5 text-white lg:w-1/2">
                         <div className="hidden h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/20 sm:flex">
@@ -69,7 +69,7 @@ const Footer: React.FC = () => {
 
                         <button
                             type="submit"
-                            className="flex shrink-0 items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-[#5301ab] transition hover:bg-[#161616] hover:text-white md:px-7"
+                            className="flex shrink-0 items-center gap-2 rounded-full bg-surface px-5 py-3 text-sm font-bold text-brand transition hover:bg-[#161616] hover:text-white md:px-7"
                         >
                             Subscribe
                             <ArrowRight className="h-4 w-4" />
@@ -103,7 +103,7 @@ const Footer: React.FC = () => {
                                     key={social.name}
                                     href={social.href}
                                     aria-label={social.name}
-                                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[#333] bg-[#1a1a1a] text-xs font-bold text-gray-400 transition hover:border-[#5301ab] hover:bg-[#5301ab] hover:text-white"
+                                    className="flex h-9 w-9 items-center justify-center rounded-full border border-line-strong bg-[#1a1a1a] text-xs font-bold text-gray-400 transition hover:border-primary hover:bg-primary hover:text-white"
                                 >
                                     <span>{social.icon}</span>
                                 </a>
@@ -114,7 +114,7 @@ const Footer: React.FC = () => {
                     {/* Links */}
                     {footerLinks.map((column) => (
                         <div key={column.title}>
-                            <h4 className="mb-5 text-sm font-bold tracking-wider text-[#fd5800]">
+                            <h4 className="mb-5 text-sm font-bold tracking-wider text-accent">
                                 {column.title}
                             </h4>
 
@@ -135,14 +135,14 @@ const Footer: React.FC = () => {
 
                     {/* Contact */}
                     <div>
-                        <h4 className="mb-5 text-sm font-bold tracking-wider text-[#fd5800]">
+                        <h4 className="mb-5 text-sm font-bold tracking-wider text-accent">
                             CONTACT US
                         </h4>
 
                         <ul className="space-y-4">
 
                             <li className="flex items-start gap-3 text-sm text-gray-400">
-                                <Phone className="mt-0.5 h-5 w-5 shrink-0 text-[#5301ab]" />
+                                <Phone className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
                                 <a
                                     href="tel:18001234567"
                                     className="transition hover:text-white"
@@ -152,7 +152,7 @@ const Footer: React.FC = () => {
                             </li>
 
                             <li className="flex items-start gap-3 text-sm text-gray-400">
-                                <Mail className="mt-0.5 h-5 w-5 shrink-0 text-[#5301ab]" />
+                                <Mail className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
                                 <a
                                     href="mailto:care@zorocare.com"
                                     className="transition hover:text-white"
@@ -162,12 +162,12 @@ const Footer: React.FC = () => {
                             </li>
 
                             <li className="flex items-start gap-3 text-sm text-gray-400">
-                                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#5301ab]" />
+                                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
                                 <span>Bangalore, India</span>
                             </li>
 
                             <li className="flex items-start gap-3 text-sm text-gray-400">
-                                <Headset className="mt-0.5 h-5 w-5 shrink-0 text-[#5301ab]" />
+                                <Headset className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
                                 <span>24/7 Customer Support</span>
                             </li>
 
@@ -176,7 +176,7 @@ const Footer: React.FC = () => {
                 </div>
 
                 {/* Copyright */}
-                <div className="border-t border-[#333] pt-7 text-center">
+                <div className="border-t border-line-strong pt-7 text-center">
                     <p className="text-sm text-gray-500">
                         © {new Date().getFullYear()} ZoroCare. All rights reserved.
                     </p>

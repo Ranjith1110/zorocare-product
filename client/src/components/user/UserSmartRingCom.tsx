@@ -6,6 +6,7 @@ import {
   FiPackage, FiCheck, FiCreditCard, FiSmartphone, FiGlobe, FiCopy,
   FiX, FiLink, FiShield, FiBatteryCharging
 } from 'react-icons/fi';
+import SampleDataBadge from '../common/SampleDataBadge';
 
 type TimeRange = 'Today' | '7 Days' | '30 Days';
 type BookingFor = 'Myself' | 'Dependent';
@@ -198,10 +199,10 @@ const UserSmartRingCom: FC = () => {
       title: 'Better Sleep',
       desc: 'Detailed breakdown of Deep, REM, and Light sleep cycles for better rest.',
       tag: 'Sleep Stages',
-      icon: <FiMoon className="w-5 h-5 text-[#5301ab]" />,
+      icon: <FiMoon className="w-5 h-5 text-brand" />,
       iconBg: 'bg-purple-50',
-      tagBg: 'bg-purple-50 text-[#5301ab]',
-      hoverBorder: 'hover:border-[#5301ab]/30'
+      tagBg: 'bg-purple-50 text-brand',
+      hoverBorder: 'hover:border-primary/30'
     },
     {
       title: 'Stay Active',
@@ -234,16 +235,17 @@ const UserSmartRingCom: FC = () => {
     <div className="w-full space-y-7 pb-10 animate-in fade-in duration-500">
       {/* Connect Existing Smart Ring Modal */}
       {showConnectModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/50 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl border border-gray-100 relative space-y-5">
+        <div role="dialog" aria-modal="true" className="zc-modal-overlay z-50 animate-in fade-in duration-200">
+          <div className="bg-surface rounded-xl p-6 sm:p-7 max-w-md w-full shadow-lg border border-gray-100 relative space-y-5">
             <button
+              type="button" aria-label="Close" data-zc-close
               onClick={() => { setShowConnectModal(false); setConnectError(''); }}
-              className="absolute top-5 right-5 p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+              className="absolute top-3 right-3 sm:top-5 sm:right-5 p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
             >
               <FiX className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-2xl bg-purple-100 text-[#5301ab] flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-purple-100 text-brand flex items-center justify-center shrink-0">
                 <FiLink className="w-5 h-5" />
               </div>
               <div>
@@ -260,7 +262,7 @@ const UserSmartRingCom: FC = () => {
                   onChange={(e) => { setConnectInputId(e.target.value); setConnectError(''); }}
                   placeholder="e.g. ZR-89421"
                   className={`w-full px-4 py-3 rounded-xl border text-[13px] font-mono outline-none transition-all ${
-                    connectError ? 'border-red-500 bg-red-50/40' : 'border-gray-200 focus:border-[#5301ab]'
+                    connectError ? 'border-red-500 bg-red-50/40' : 'border-gray-200 focus:border-primary'
                   }`}
                 />
                 {connectError && <p className="text-red-500 text-[11px] font-semibold mt-1.5">{connectError}</p>}
@@ -275,7 +277,7 @@ const UserSmartRingCom: FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#5301ab] hover:bg-[#43008a] text-white text-[13px] font-bold shadow-md shadow-[#5301ab]/20 transition-all"
+                  className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-[13px] font-bold shadow-md shadow-primary/20 transition-all"
                 >
                   Connect Ring
                 </button>
@@ -287,11 +289,12 @@ const UserSmartRingCom: FC = () => {
 
       {/* Ring Size Guide Modal */}
       {showSizeGuide && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/50 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl border border-gray-100 relative space-y-4">
+        <div role="dialog" aria-modal="true" className="zc-modal-overlay z-50 animate-in fade-in duration-200">
+          <div className="bg-surface rounded-xl p-6 sm:p-7 max-w-md w-full shadow-lg border border-gray-100 relative space-y-4">
             <button
+              type="button" aria-label="Close" data-zc-close
               onClick={() => setShowSizeGuide(false)}
-              className="absolute top-5 right-5 p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+              className="absolute top-3 right-3 sm:top-5 sm:right-5 p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
             >
               <FiX className="w-5 h-5" />
             </button>
@@ -313,12 +316,12 @@ const UserSmartRingCom: FC = () => {
                   onClick={() => { setRingSize(item.size); setShowSizeGuide(false); }}
                   className={`p-3 rounded-xl border font-bold transition-all ${
                     ringSize === item.size
-                      ? 'bg-[#5301ab] text-white border-[#5301ab] shadow-sm'
-                      : 'bg-gray-50 text-gray-700 border-gray-200 hover:border-[#5301ab]'
+                      ? 'bg-primary text-white border-primary shadow-sm'
+                      : 'bg-gray-50 text-gray-700 border-gray-200 hover:border-primary'
                   }`}
                 >
                   <div>Size {item.size}</div>
-                  <div className={`text-[10px] font-medium mt-0.5 ${ringSize === item.size ? 'text-purple-200' : 'text-gray-400'}`}>
+                  <div className={`text-[11px] font-medium mt-0.5 ${ringSize === item.size ? 'text-purple-200' : 'text-gray-400'}`}>
                     {item.mm}
                   </div>
                 </button>
@@ -330,7 +333,7 @@ const UserSmartRingCom: FC = () => {
 
       {/* Order Confirmation Banner */}
       {orderSuccess && placedOrder && (
-        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-3.5 rounded-2xl flex items-center justify-between shadow-sm animate-in slide-in-from-top-4 duration-300">
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-3.5 rounded-xl flex items-center justify-between shadow-sm animate-in slide-in-from-top-4 duration-300">
           <div className="flex items-center gap-3">
             <FiCheckCircle className="w-5 h-5 text-emerald-600 shrink-0" />
             <p className="text-[13px] font-bold">
@@ -349,16 +352,14 @@ const UserSmartRingCom: FC = () => {
       {hasSmartRing ? (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch animate-in fade-in duration-300">
           {/* Left: Premium Connected Device Card */}
-          <div className="xl:col-span-3 relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#5301ab] via-[#6610c7] to-[#3c007d] text-white p-6 flex flex-col items-center justify-between text-center shadow-[0_14px_38px_-12px_rgba(83,1,171,0.45)]">
-            <div className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-[#fd5800]/25 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-16 -left-16 w-48 h-48 rounded-full bg-purple-300/20 blur-3xl" />
+          <div className="xl:col-span-3 relative overflow-hidden rounded-xl bg-primary text-white p-6 flex flex-col items-center justify-between text-center shadow-md">
 
-            <div className="relative z-10 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/15 text-[11px] font-bold">
+            <div className="relative z-10 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/15 text-[11px] font-bold">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               Smart Ring Connected
             </div>
 
-            <div className="relative z-10 my-5 w-36 h-36 rounded-full bg-white/10 backdrop-blur-md border border-white/15 p-4 flex items-center justify-center shadow-inner">
+            <div className="relative z-10 my-5 w-36 h-36 rounded-full bg-white/10 border border-white/15 p-4 flex items-center justify-center shadow-inner">
               <img
                 src={RING_IMG_SRC}
                 alt="Zoro Care Smart Ring"
@@ -368,7 +369,7 @@ const UserSmartRingCom: FC = () => {
 
             <div className="relative z-10 w-full space-y-3">
               <div>
-                <h2 className="font-heading text-[18px] font-extrabold text-white">Zoro Care Smart Ring</h2>
+                <h2 className="font-heading text-[18px] font-bold text-white">Zoro Care Smart Ring</h2>
                 <div className="flex items-center justify-center gap-1.5 text-[12px] text-purple-200 font-medium mt-1">
                   <span>Device ID:</span>
                   <span className="font-mono font-bold text-white">{deviceId}</span>
@@ -392,7 +393,7 @@ const UserSmartRingCom: FC = () => {
 
               <button
                 onClick={handleSync}
-                className="w-full py-2.5 px-4 rounded-xl bg-white text-[#5301ab] hover:bg-purple-50 text-[13px] font-bold inline-flex items-center justify-center gap-2 shadow-sm transition-all"
+                className="w-full py-2.5 px-4 rounded-xl bg-surface text-brand hover:bg-purple-50 text-[13px] font-bold inline-flex items-center justify-center gap-2 shadow-sm transition-all"
               >
                 <FiSettings className="w-4 h-4" /> Device Settings
               </button>
@@ -414,23 +415,26 @@ const UserSmartRingCom: FC = () => {
             {/* Header Row */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div>
-                <h1 className="font-heading text-xl sm:text-2xl font-extrabold text-gray-900 leading-tight">
-                  Your Health at a Glance
+                <h1 className="font-heading text-xl sm:text-2xl font-bold text-gray-900 leading-tight">
+                  Your Health at a Glance <SampleDataBadge className="ml-1.5 align-middle" />
                 </h1>
                 <p className="text-[13px] text-gray-500 font-medium mt-0.5">
                   Real-time biometric insights synced from your Zoro Care Smart Ring.
                 </p>
+                <p className="text-[12px] text-fg-subtle mt-0.5">
+                  Values shown are sample figures; live ring sync is not connected in this build.
+                </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5">
-                <div className="inline-flex items-center bg-white p-1 rounded-full border border-gray-200/80 shadow-sm">
+                <div className="inline-flex items-center bg-surface p-1 rounded-full border border-gray-200/80 shadow-sm">
                   {(['Today', '7 Days', '30 Days'] as TimeRange[]).map((range) => (
                     <button
                       key={range}
                       onClick={() => setTimeRange(range)}
                       className={`px-3.5 py-1.5 rounded-full text-[11px] font-bold transition-all ${
                         timeRange === range
-                          ? 'bg-[#5301ab] text-white shadow-sm'
+                          ? 'bg-primary text-white shadow-sm'
                           : 'text-gray-500 hover:text-gray-900'
                       }`}
                     >
@@ -441,9 +445,9 @@ const UserSmartRingCom: FC = () => {
 
                 <button
                   onClick={handleSync}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-gray-200/80 text-[11px] font-semibold text-gray-600 hover:border-[#5301ab]/40 hover:text-[#5301ab] shadow-sm transition-all"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface border border-gray-200/80 text-[11px] font-semibold text-gray-600 hover:border-primary/40 hover:text-brand shadow-sm transition-all"
                 >
-                  <FiRefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin text-[#5301ab]' : ''}`} />
+                  <FiRefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin text-brand' : ''}`} />
                   <span>Last Updated: {lastSynced}</span>
                 </button>
               </div>
@@ -452,18 +456,18 @@ const UserSmartRingCom: FC = () => {
             {/* 5 Metric Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
               {/* Heart Rate */}
-              <div className="bg-white rounded-3xl border border-gray-100 p-4 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.06)] flex flex-col justify-between">
+              <div className="bg-surface rounded-xl border border-gray-100 p-4 shadow-xs flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold text-gray-500">Heart Rate</span>
                   <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center">
                     <FiHeart className="w-4 h-4" />
                   </div>
                 </div>
-                <p className="font-heading text-2xl font-extrabold text-gray-900 mt-2">
+                <p className="font-heading text-2xl font-bold text-gray-900 mt-2">
                   {currentMetrics.hr} <span className="text-[11px] font-bold text-gray-400">bpm</span>
                 </p>
                 <div className="flex items-end justify-between mt-3 pt-2 border-t border-gray-50">
-                  <span className="text-[10px] font-semibold text-gray-400">60–80 bpm</span>
+                  <span className="text-[11px] font-semibold text-gray-400">60–80 bpm</span>
                   <svg className="w-11 h-4" viewBox="0 0 48 20" fill="none">
                     <path d="M2 14 L10 14 L15 6 L22 16 L29 8 L37 12 L46 7" stroke="#f43f5e" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
@@ -471,18 +475,18 @@ const UserSmartRingCom: FC = () => {
               </div>
 
               {/* SpO2 */}
-              <div className="bg-white rounded-3xl border border-gray-100 p-4 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.06)] flex flex-col justify-between">
+              <div className="bg-surface rounded-xl border border-gray-100 p-4 shadow-xs flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold text-gray-500">SpO₂</span>
                   <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-500 flex items-center justify-center">
                     <FiDroplet className="w-4 h-4" />
                   </div>
                 </div>
-                <p className="font-heading text-2xl font-extrabold text-gray-900 mt-2">
+                <p className="font-heading text-2xl font-bold text-gray-900 mt-2">
                   {currentMetrics.spo2}<span className="text-[13px] font-bold text-gray-400">%</span>
                 </p>
                 <div className="flex items-end justify-between mt-3 pt-2 border-t border-gray-50">
-                  <span className="text-[10px] font-semibold text-gray-400">95–100%</span>
+                  <span className="text-[11px] font-semibold text-gray-400">95–100%</span>
                   <svg className="w-11 h-4" viewBox="0 0 48 20" fill="none">
                     <path d="M2 12 L12 10 L20 14 L30 7 L38 11 L46 8" stroke="#0ea5e9" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
@@ -490,39 +494,39 @@ const UserSmartRingCom: FC = () => {
               </div>
 
               {/* Sleep */}
-              <div className="bg-white rounded-3xl border border-gray-100 p-4 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.06)] flex flex-col justify-between">
+              <div className="bg-surface rounded-xl border border-gray-100 p-4 shadow-xs flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold text-gray-500">Sleep</span>
-                  <div className="w-8 h-8 rounded-xl bg-purple-50 text-[#5301ab] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-purple-50 text-brand flex items-center justify-center">
                     <FiMoon className="w-4 h-4" />
                   </div>
                 </div>
-                <p className="font-heading text-2xl font-extrabold text-gray-900 mt-2">
+                <p className="font-heading text-2xl font-bold text-gray-900 mt-2">
                   {currentMetrics.sleep}
                 </p>
                 <div className="flex items-end justify-between mt-3 pt-2 border-t border-gray-50">
-                  <span className="text-[10px] font-semibold text-gray-400">Deep: {currentMetrics.deepSleep}</span>
+                  <span className="text-[11px] font-semibold text-gray-400">Deep: {currentMetrics.deepSleep}</span>
                   <div className="flex items-end gap-0.5 h-3.5">
                     {[45, 70, 55, 95, 80, 60].map((h, idx) => (
-                      <span key={idx} className="w-1 rounded-full bg-[#7c3aed]" style={{ height: `${h}%` }} />
+                      <span key={idx} className="w-1 rounded-full bg-primary" style={{ height: `${h}%` }} />
                     ))}
                   </div>
                 </div>
               </div>
 
               {/* Calories */}
-              <div className="bg-white rounded-3xl border border-gray-100 p-4 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.06)] flex flex-col justify-between">
+              <div className="bg-surface rounded-xl border border-gray-100 p-4 shadow-xs flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold text-gray-500">Calories</span>
-                  <div className="w-8 h-8 rounded-xl bg-orange-50 text-[#fd5800] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-orange-50 text-accent flex items-center justify-center">
                     <FiZap className="w-4 h-4" />
                   </div>
                 </div>
-                <p className="font-heading text-2xl font-extrabold text-gray-900 mt-2">
+                <p className="font-heading text-2xl font-bold text-gray-900 mt-2">
                   {currentMetrics.calories} <span className="text-[11px] font-bold text-gray-400">kcal</span>
                 </p>
                 <div className="flex items-end justify-between mt-3 pt-2 border-t border-gray-50">
-                  <span className="text-[10px] font-semibold text-gray-400">Goal: 600</span>
+                  <span className="text-[11px] font-semibold text-gray-400">Goal: 600</span>
                   <svg className="w-11 h-4" viewBox="0 0 48 20" fill="none">
                     <path d="M2 15 L12 11 L20 14 L29 7 L38 12 L46 6" stroke="#f97316" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
@@ -530,18 +534,18 @@ const UserSmartRingCom: FC = () => {
               </div>
 
               {/* Steps */}
-              <div className="bg-white rounded-3xl border border-gray-100 p-4 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.06)] flex flex-col justify-between">
+              <div className="bg-surface rounded-xl border border-gray-100 p-4 shadow-xs flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold text-gray-500">Steps</span>
                   <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                     <FiActivity className="w-4 h-4" />
                   </div>
                 </div>
-                <p className="font-heading text-2xl font-extrabold text-gray-900 mt-2">
+                <p className="font-heading text-2xl font-bold text-gray-900 mt-2">
                   {currentMetrics.steps}
                 </p>
                 <div className="flex items-end justify-between mt-3 pt-2 border-t border-gray-50">
-                  <span className="text-[10px] font-semibold text-gray-400">Goal: 10k</span>
+                  <span className="text-[11px] font-semibold text-gray-400">Goal: 10k</span>
                   <div className="flex items-end gap-0.5 h-3.5">
                     {[35, 55, 65, 50, 85, 100].map((h, idx) => (
                       <span key={idx} className="w-1 rounded-full bg-emerald-500" style={{ height: `${h}%` }} />
@@ -554,12 +558,12 @@ const UserSmartRingCom: FC = () => {
             {/* Bottom Analytics Row */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
               {/* Health Trends Chart */}
-              <div className="lg:col-span-6 bg-white rounded-3xl border border-gray-100 p-5 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.05)] flex flex-col justify-between">
+              <div className="lg:col-span-6 bg-surface rounded-xl border border-gray-100 p-5 shadow-xs flex flex-col justify-between">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                   <h3 className="font-heading text-[15px] font-bold text-gray-900">Health Trends</h3>
                   <div className="flex items-center gap-3 text-[11px] font-semibold text-gray-500">
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-[#7c3aed]" /> Heart Rate
+                      <span className="w-2 h-2 rounded-full bg-primary" /> Heart Rate
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-sky-500" /> SpO₂
@@ -587,7 +591,7 @@ const UserSmartRingCom: FC = () => {
                     ].map((row) => (
                       <g key={row.label}>
                         <line x1="34" y1={row.y} x2="405" y2={row.y} stroke="#f3f4f6" strokeWidth="1" />
-                        <text x="24" y={row.y + 3} textAnchor="end" className="fill-gray-400 text-[9px] font-semibold">
+                        <text x="24" y={row.y + 3} textAnchor="end" className="fill-gray-400 text-[11px] font-semibold">
                           {row.label}
                         </text>
                       </g>
@@ -608,7 +612,7 @@ const UserSmartRingCom: FC = () => {
                     {[
                       [50, 38], [108, 42], [166, 34], [224, 40], [282, 32], [340, 36], [398, 35]
                     ].map(([cx, cy], idx) => (
-                      <circle key={`s-${idx}`} cx={cx} cy={cy} r="3" fill="#ffffff" stroke="#0ea5e9" strokeWidth="2" />
+                      <circle key={`s-${idx}`} cx={cx} cy={cy} r="3" fill="var(--zc-surface)" stroke="#0ea5e9" strokeWidth="2" />
                     ))}
 
                     <polyline
@@ -622,7 +626,7 @@ const UserSmartRingCom: FC = () => {
                     {[
                       [50, 90], [108, 96], [166, 88], [224, 93], [282, 78], [340, 76], [398, 84]
                     ].map(([cx, cy], idx) => (
-                      <circle key={`h-${idx}`} cx={cx} cy={cy} r="3" fill="#ffffff" stroke="#7c3aed" strokeWidth="2" />
+                      <circle key={`h-${idx}`} cx={cx} cy={cy} r="3" fill="var(--zc-surface)" stroke="#7c3aed" strokeWidth="2" />
                     ))}
 
                     <polyline
@@ -636,7 +640,7 @@ const UserSmartRingCom: FC = () => {
                     {[
                       [50, 115], [108, 119], [166, 115], [224, 110], [282, 116], [340, 120], [398, 112]
                     ].map(([cx, cy], idx) => (
-                      <circle key={`sl-${idx}`} cx={cx} cy={cy} r="3" fill="#ffffff" stroke="#10b981" strokeWidth="2" />
+                      <circle key={`sl-${idx}`} cx={cx} cy={cy} r="3" fill="var(--zc-surface)" stroke="#10b981" strokeWidth="2" />
                     ))}
 
                     {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, idx) => (
@@ -645,7 +649,7 @@ const UserSmartRingCom: FC = () => {
                         x={50 + idx * 58}
                         y="149"
                         textAnchor="middle"
-                        className="fill-gray-500 text-[9px] font-semibold"
+                        className="fill-gray-500 text-[11px] font-semibold"
                       >
                         {day}
                       </text>
@@ -655,9 +659,9 @@ const UserSmartRingCom: FC = () => {
               </div>
 
               {/* Wellness Insights */}
-              <div className="lg:col-span-3 bg-white rounded-3xl border border-gray-100 p-5 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.05)] flex flex-col">
+              <div className="lg:col-span-3 bg-surface rounded-xl border border-gray-100 p-5 shadow-xs flex flex-col">
                 <div className="flex items-center gap-2 mb-3.5">
-                  <div className="w-8 h-8 rounded-xl bg-purple-50 text-[#5301ab] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-purple-50 text-brand flex items-center justify-center">
                     <FiZap className="w-4 h-4" />
                   </div>
                   <h3 className="font-heading text-[14px] font-bold text-gray-900">Wellness Insights</h3>
@@ -674,10 +678,10 @@ const UserSmartRingCom: FC = () => {
               </div>
 
               {/* AI Health Summary */}
-              <div className="lg:col-span-3 bg-gradient-to-br from-[#faf8ff] to-[#f3e8ff]/70 rounded-3xl border border-purple-100 p-5 shadow-[0_6px_24px_-12px_rgba(83,1,171,0.08)] flex flex-col justify-between">
+              <div className="lg:col-span-3 bg-brand-soft rounded-xl border border-purple-100 p-5 shadow-md flex flex-col justify-between">
                 <div>
                   <div className="flex items-center gap-2 mb-3">
-                    <div className="w-8 h-8 rounded-xl bg-white text-[#5301ab] shadow-sm flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-xl bg-surface text-brand shadow-sm flex items-center justify-center">
                       <FiHeart className="w-4 h-4" />
                     </div>
                     <h3 className="font-heading text-[14px] font-bold text-gray-900">AI Health Summary</h3>
@@ -686,9 +690,9 @@ const UserSmartRingCom: FC = () => {
                     Your overall health is good. Keep maintaining a consistent sleep routine and stay active to improve your daily readiness.
                   </p>
                 </div>
-                <div className="mt-4 pt-3 border-t border-purple-200/60 flex items-center justify-between text-[11px] font-bold text-[#5301ab]">
+                <div className="mt-4 pt-3 border-t border-purple-200/60 flex items-center justify-between text-[11px] font-bold text-brand">
                   <span>Readiness Score</span>
-                  <span className="bg-white px-2.5 py-0.5 rounded-full shadow-sm">86 / 100</span>
+                  <span className="bg-surface px-2.5 py-0.5 rounded-full shadow-sm">86 / 100</span>
                 </div>
               </div>
             </div>
@@ -704,23 +708,21 @@ const UserSmartRingCom: FC = () => {
            ========================================================= */
         <div className="space-y-7 animate-in fade-in duration-300">
           {/* 1. PREMIUM HERO BANNER (Matches UserDashboardCom.tsx) */}
-          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#5301ab] via-[#6610c7] to-[#3c007d] text-white p-6 sm:p-8 lg:p-10 shadow-[0_14px_38px_-12px_rgba(83,1,171,0.45)]">
-            <div className="pointer-events-none absolute -top-24 -right-20 w-80 h-80 rounded-full bg-[#fd5800]/25 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-24 left-1/4 w-72 h-72 rounded-full bg-purple-400/20 blur-3xl" />
+          <div className="relative overflow-hidden rounded-xl bg-surface border border-line text-fg p-4 sm:p-5 lg:p-6 shadow-xs">
 
             <div className="relative z-10 grid grid-cols-1 xl:grid-cols-12 gap-8 items-center">
               {/* Left Copy & CTAs */}
               <div className="xl:col-span-7 space-y-4">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/15 text-[11px] font-bold tracking-wide">
-                  <FiShield className="w-3.5 h-3.5 text-orange-300" />
+                <div className="inline-flex items-center gap-2 text-[12px] font-semibold text-fg-subtle">
+                  <FiShield className="w-3.5 h-3.5 text-accent" />
                   <span>Zoro Care Wearable • 24×7 Health Tracking</span>
                 </div>
 
                 <div>
-                  <h1 className="font-heading text-2xl sm:text-3xl lg:text-[36px] font-extrabold tracking-tight leading-tight">
+                  <h1 className="font-heading text-2xl sm:text-[26px] lg:text-[28px] font-bold tracking-tight leading-tight">
                     Zoro Care Smart Ring
                   </h1>
-                  <p className="text-[14px] sm:text-[15px] text-purple-100/90 font-medium mt-2 max-w-xl leading-relaxed">
+                  <p className="text-[14px] sm:text-[15px] text-fg-muted font-medium mt-2 max-w-xl leading-relaxed">
                     A simple, stylish, and powerful titanium wearable engineered to monitor your heart rate, blood oxygen, sleep stages, and daily recovery 24×7.
                   </p>
                 </div>
@@ -730,9 +732,9 @@ const UserSmartRingCom: FC = () => {
                   {highlightSpecs.map((spec) => (
                     <span
                       key={spec}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-white backdrop-blur-sm"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-2 border border-line text-[11px] font-semibold text-fg"
                     >
-                      <FiCheck className="w-3 h-3 text-emerald-300 stroke-[3]" />
+                      <FiCheck className="w-3 h-3 text-emerald-600 stroke-[3]" />
                       {spec}
                     </span>
                   ))}
@@ -743,7 +745,7 @@ const UserSmartRingCom: FC = () => {
                   <button
                     type="button"
                     onClick={handleOpenBookingFlow}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#fd5800] hover:bg-[#e55000] text-white text-[13px] font-bold shadow-lg shadow-[#fd5800]/30 transition-all"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-accent hover:bg-accent-hover text-white text-[13px] font-bold shadow-xs transition-all"
                   >
                     {placedOrder ? 'Book Another Ring' : 'Book a Smart Ring — ₹7,999'}
                     <FiArrowRight className="w-4 h-4" />
@@ -752,9 +754,9 @@ const UserSmartRingCom: FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowConnectModal(true)}
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[13px] font-semibold backdrop-blur-md transition-all"
+                    className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-surface hover:bg-surface-2 border border-line text-fg text-[13px] font-semibold transition-all"
                   >
-                    <FiLink className="w-3.5 h-3.5 text-orange-300" />
+                    <FiLink className="w-3.5 h-3.5 text-accent" />
                     Already have a Ring? Connect
                   </button>
                 </div>
@@ -762,10 +764,10 @@ const UserSmartRingCom: FC = () => {
 
               {/* Right Glassmorphic Product Showcase Card */}
               <div className="xl:col-span-5 flex justify-center xl:justify-end">
-                <div className="w-full max-w-[360px] bg-white/10 backdrop-blur-xl rounded-3xl p-6 border border-white/15 shadow-xl flex flex-col items-center">
-                  <div className="w-full flex items-center justify-between text-[11px] font-bold text-purple-100 mb-3">
+                <div className="w-full max-w-[360px] bg-surface-2 rounded-xl p-6 border border-line shadow-md flex flex-col items-center">
+                  <div className="w-full flex items-center justify-between text-[11px] font-bold text-fg-muted mb-3">
                     <span>Wear it. Track it.</span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
+                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-400/30">
                       In Stock
                     </span>
                   </div>
@@ -778,18 +780,18 @@ const UserSmartRingCom: FC = () => {
                     />
                   </div>
 
-                  <div className="w-full grid grid-cols-3 divide-x divide-white/15 pt-4 mt-2 border-t border-white/15 text-center">
+                  <div className="w-full grid grid-cols-3 divide-x divide-line pt-4 mt-2 border-t border-line text-center">
                     <div>
-                      <p className="text-[10px] font-medium text-purple-200">Starting At</p>
-                      <p className="font-heading text-[16px] font-extrabold text-white mt-0.5">₹7,999</p>
+                      <p className="text-[11px] font-medium text-fg-muted">Starting At</p>
+                      <p className="font-heading text-[16px] font-bold text-fg mt-0.5">₹7,999</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-medium text-purple-200">Battery</p>
-                      <p className="font-heading text-[16px] font-extrabold text-emerald-300 mt-0.5">7 Days</p>
+                      <p className="text-[11px] font-medium text-fg-muted">Battery</p>
+                      <p className="font-heading text-[16px] font-bold text-emerald-600 mt-0.5">7 Days</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-medium text-purple-200">Sizes</p>
-                      <p className="font-heading text-[16px] font-extrabold text-white mt-0.5">6 – 11</p>
+                      <p className="text-[11px] font-medium text-fg-muted">Sizes</p>
+                      <p className="font-heading text-[16px] font-bold text-fg mt-0.5">6 – 11</p>
                     </div>
                   </div>
                 </div>
@@ -800,7 +802,7 @@ const UserSmartRingCom: FC = () => {
           {/* 2. HOW IT HELPS YOU (4 PREMIUM ELEVATED CARDS) */}
           <div className="space-y-4">
             <div className="px-1">
-              <h2 className="font-heading text-xl sm:text-[22px] font-extrabold text-gray-900 tracking-tight">
+              <h2 className="font-heading text-xl sm:text-[22px] font-bold text-gray-900 tracking-tight">
                 How It Helps You
               </h2>
               <p className="text-[13px] text-gray-500 font-medium mt-0.5">
@@ -808,22 +810,22 @@ const UserSmartRingCom: FC = () => {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5">
               {benefitCards.map((card) => (
                 <div
                   key={card.title}
-                  className={`bg-white rounded-3xl border border-gray-100 p-5 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.06)] hover:shadow-[0_14px_30px_-14px_rgba(83,1,171,0.16)] hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between ${card.hoverBorder}`}
+                  className={`bg-surface rounded-xl border border-gray-100 p-5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between ${card.hoverBorder}`}
                 >
                   <div className="flex items-center justify-between mb-4">
-                    <div className={`w-11 h-11 rounded-2xl flex items-center justify-center ${card.iconBg}`}>
+                    <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${card.iconBg}`}>
                       {card.icon}
                     </div>
-                    <span className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold tracking-wide ${card.tagBg}`}>
+                    <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wide ${card.tagBg}`}>
                       {card.tag}
                     </span>
                   </div>
                   <div>
-                    <h3 className="font-heading text-[15px] font-extrabold text-gray-900">{card.title}</h3>
+                    <h3 className="font-heading text-[15px] font-bold text-gray-900">{card.title}</h3>
                     <p className="text-[12px] text-gray-500 font-medium mt-1.5 leading-relaxed">{card.desc}</p>
                   </div>
                 </div>
@@ -835,11 +837,11 @@ const UserSmartRingCom: FC = () => {
           {showBookingFlow && (
             <div
               ref={bookingSectionRef}
-              className="bg-white rounded-[2rem] border border-gray-100 shadow-[0_10px_32px_-12px_rgba(83,1,171,0.12)] p-6 sm:p-7 flex flex-col justify-between animate-in fade-in slide-in-from-bottom-4 duration-300"
+              className="bg-surface rounded-xl border border-gray-100 shadow-md p-6 sm:p-7 flex flex-col justify-between animate-in fade-in slide-in-from-bottom-4 duration-300"
             >
               <div className="flex items-center justify-between gap-3 mb-6">
                 <div>
-                  <h3 className="font-heading text-lg sm:text-xl font-extrabold text-gray-900">
+                  <h3 className="font-heading text-lg sm:text-xl font-bold text-gray-900">
                     Book a Smart Ring – Step by Step
                   </h3>
                   <p className="text-[12px] text-gray-500 font-medium mt-0.5">
@@ -858,9 +860,9 @@ const UserSmartRingCom: FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
                 {/* Step 1: For Whom */}
-                <div className="rounded-2xl border border-gray-100 bg-gray-50/70 p-4 flex flex-col justify-between">
+                <div className="rounded-xl border border-gray-100 bg-gray-50/70 p-4 flex flex-col justify-between">
                   <div className="flex items-center gap-2 mb-3.5">
-                    <span className="w-6 h-6 rounded-full bg-[#5301ab] text-white text-[11px] font-bold flex items-center justify-center">1</span>
+                    <span className="w-6 h-6 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center">1</span>
                     <span className="text-[13px] font-bold text-gray-900">For Whom?</span>
                   </div>
                   <div className="space-y-2 my-auto">
@@ -869,8 +871,8 @@ const UserSmartRingCom: FC = () => {
                         key={opt}
                         className={`flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer text-[12px] font-bold transition-all ${
                           bookingFor === opt
-                            ? 'bg-white border-[#5301ab] text-[#5301ab] shadow-sm'
-                            : 'bg-white/60 border-gray-200/70 text-gray-600 hover:border-gray-300'
+                            ? 'bg-surface border-primary text-brand shadow-sm'
+                            : 'bg-surface/60 border-gray-200/70 text-gray-600 hover:border-gray-300'
                         }`}
                       >
                         <input
@@ -878,7 +880,7 @@ const UserSmartRingCom: FC = () => {
                           name="bookingFor"
                           checked={bookingFor === opt}
                           onChange={() => setBookingFor(opt)}
-                          className="w-3.5 h-3.5 text-[#5301ab] focus:ring-[#5301ab]"
+                          className="w-3.5 h-3.5 text-brand focus:ring-primary"
                         />
                         <span>{opt}</span>
                       </label>
@@ -887,16 +889,16 @@ const UserSmartRingCom: FC = () => {
                 </div>
 
                 {/* Step 2: Ring Size */}
-                <div className="rounded-2xl border border-gray-100 bg-gray-50/70 p-4 flex flex-col justify-between">
+                <div className="rounded-xl border border-gray-100 bg-gray-50/70 p-4 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="w-6 h-6 rounded-full bg-[#5301ab] text-white text-[11px] font-bold flex items-center justify-center">2</span>
+                      <span className="w-6 h-6 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center">2</span>
                       <span className="text-[13px] font-bold text-gray-900">Ring Size</span>
                     </div>
                     <button
                       type="button"
                       onClick={() => setShowSizeGuide(true)}
-                      className="text-[11px] font-bold text-[#5301ab] hover:underline mb-3 block"
+                      className="text-[11px] font-bold text-brand hover:underline mb-3 block"
                     >
                       How to find my ring size?
                     </button>
@@ -909,8 +911,8 @@ const UserSmartRingCom: FC = () => {
                         onClick={() => setRingSize(size)}
                         className={`py-2 rounded-xl text-[12px] font-bold border transition-all ${
                           ringSize === size
-                            ? 'bg-[#5301ab] text-white border-[#5301ab] shadow-sm'
-                            : 'bg-white text-gray-700 border-gray-200 hover:border-[#5301ab]/40'
+                            ? 'bg-primary text-white border-primary shadow-sm'
+                            : 'bg-surface text-gray-700 border-gray-200 hover:border-primary/40'
                         }`}
                       >
                         {size}
@@ -920,9 +922,9 @@ const UserSmartRingCom: FC = () => {
                 </div>
 
                 {/* Step 3: Delivery Location */}
-                <div className="rounded-2xl border border-gray-100 bg-gray-50/70 p-4 flex flex-col justify-between">
+                <div className="rounded-xl border border-gray-100 bg-gray-50/70 p-4 flex flex-col justify-between">
                   <div className="flex items-center gap-2 mb-3.5">
-                    <span className="w-6 h-6 rounded-full bg-[#5301ab] text-white text-[11px] font-bold flex items-center justify-center">3</span>
+                    <span className="w-6 h-6 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center">3</span>
                     <span className="text-[13px] font-bold text-gray-900">Delivery Location</span>
                   </div>
                   {isEditingAddress ? (
@@ -931,12 +933,12 @@ const UserSmartRingCom: FC = () => {
                         rows={3}
                         value={address}
                         onChange={(e) => setAddress(e.target.value)}
-                        className="w-full p-2.5 rounded-xl border border-[#5301ab]/40 text-[11px] font-medium text-gray-800 bg-white outline-none"
+                        className="w-full p-2.5 rounded-xl border border-primary/40 text-[11px] font-medium text-gray-800 bg-surface outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => setIsEditingAddress(false)}
-                        className="text-[11px] font-bold text-[#5301ab] hover:underline"
+                        className="text-[11px] font-bold text-brand hover:underline"
                       >
                         Save Address
                       </button>
@@ -945,10 +947,10 @@ const UserSmartRingCom: FC = () => {
                     <button
                       type="button"
                       onClick={() => setIsEditingAddress(true)}
-                      className="flex items-start justify-between gap-2 text-left bg-white p-3 rounded-xl border border-gray-200/80 hover:border-[#5301ab]/40 transition-colors"
+                      className="flex items-start justify-between gap-2 text-left bg-surface p-3 rounded-xl border border-gray-200/80 hover:border-primary/40 transition-colors"
                     >
                       <div className="flex items-start gap-2">
-                        <FiMapPin className="w-3.5 h-3.5 text-[#5301ab] shrink-0 mt-0.5" />
+                        <FiMapPin className="w-3.5 h-3.5 text-brand shrink-0 mt-0.5" />
                         <span className="text-[11px] font-medium text-gray-700 leading-snug">{address}</span>
                       </div>
                       <FiChevronRight className="w-3.5 h-3.5 text-gray-400 shrink-0 mt-0.5" />
@@ -957,23 +959,23 @@ const UserSmartRingCom: FC = () => {
                 </div>
 
                 {/* Step 4: Payment */}
-                <div className="rounded-2xl border border-gray-100 bg-gray-50/70 p-4 flex flex-col justify-between">
+                <div className="rounded-xl border border-gray-100 bg-gray-50/70 p-4 flex flex-col justify-between">
                   <div className="flex items-center gap-2 mb-3.5">
-                    <span className="w-6 h-6 rounded-full bg-[#5301ab] text-white text-[11px] font-bold flex items-center justify-center">4</span>
+                    <span className="w-6 h-6 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center">4</span>
                     <span className="text-[13px] font-bold text-gray-900">Payment</span>
                   </div>
                   <div className="space-y-2">
                     {[
                       { id: 'UPI' as PaymentMethod, label: 'UPI (GPay / PhonePe)', icon: <FiSmartphone className="w-3.5 h-3.5 text-emerald-600" /> },
                       { id: 'Card' as PaymentMethod, label: 'Debit / Credit Card', icon: <FiCreditCard className="w-3.5 h-3.5 text-blue-600" /> },
-                      { id: 'NetBanking' as PaymentMethod, label: 'Net Banking', icon: <FiGlobe className="w-3.5 h-3.5 text-[#5301ab]" /> }
+                      { id: 'NetBanking' as PaymentMethod, label: 'Net Banking', icon: <FiGlobe className="w-3.5 h-3.5 text-brand" /> }
                     ].map((method) => (
                       <label
                         key={method.id}
                         className={`flex items-center gap-2 p-2 rounded-xl border cursor-pointer text-[11px] font-bold transition-all ${
                           paymentMethod === method.id
-                            ? 'bg-white border-[#5301ab] text-gray-900 shadow-sm'
-                            : 'bg-white/60 border-gray-200/70 text-gray-600'
+                            ? 'bg-surface border-primary text-gray-900 shadow-sm'
+                            : 'bg-surface/60 border-gray-200/70 text-gray-600'
                         }`}
                       >
                         <input
@@ -981,7 +983,7 @@ const UserSmartRingCom: FC = () => {
                           name="paymentMethod"
                           checked={paymentMethod === method.id}
                           onChange={() => setPaymentMethod(method.id)}
-                          className="w-3.5 h-3.5 text-[#5301ab] focus:ring-[#5301ab]"
+                          className="w-3.5 h-3.5 text-brand focus:ring-primary"
                         />
                         {method.icon}
                         <span className="truncate">{method.label}</span>
@@ -998,7 +1000,7 @@ const UserSmartRingCom: FC = () => {
                 <button
                   type="button"
                   onClick={handleBookNow}
-                  className="px-6 py-3 rounded-full bg-[#5301ab] hover:bg-[#43008a] text-white text-[13px] font-bold shadow-md shadow-[#5301ab]/20 transition-all"
+                  className="px-6 py-3 rounded-full bg-primary hover:bg-primary-hover text-white text-[13px] font-bold shadow-md shadow-primary/20 transition-all"
                 >
                   Pay & Book Now (₹7,999)
                 </button>
@@ -1010,24 +1012,24 @@ const UserSmartRingCom: FC = () => {
           {placedOrder && (
             <div
               ref={orderSectionRef}
-              className="bg-white rounded-[2rem] border border-gray-100 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.06)] p-6 sm:p-7 animate-in fade-in slide-in-from-bottom-4 duration-300"
+              className="bg-surface rounded-xl border border-gray-100 shadow-xs p-6 sm:p-7 animate-in fade-in slide-in-from-bottom-4 duration-300"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-purple-50 text-[#5301ab] flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-purple-50 text-brand flex items-center justify-center">
                     <FiPackage className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="font-heading text-[17px] font-extrabold text-gray-900">Your Smart Ring Order</h3>
+                    <h3 className="font-heading text-[17px] font-bold text-gray-900">Your Smart Ring Order</h3>
                     <p className="text-[12px] text-gray-500 font-medium">
                       For {placedOrder.bookingFor} • Size {placedOrder.ringSize} • Paid via {placedOrder.paymentMethod}
                     </p>
                   </div>
                 </div>
 
-                <div className="bg-[#f5f3ff] border border-purple-100 rounded-2xl px-4 py-2 text-center self-start sm:self-auto">
-                  <p className="text-[9px] font-bold uppercase tracking-wider text-gray-500">Order ID</p>
-                  <p className="font-mono text-[12px] font-extrabold text-[#5301ab]">{placedOrder.orderId}</p>
+                <div className="bg-brand-soft border border-purple-100 rounded-xl px-4 py-2 text-center self-start sm:self-auto">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Order ID</p>
+                  <p className="font-mono text-[12px] font-bold text-brand">{placedOrder.orderId}</p>
                 </div>
               </div>
 
@@ -1039,38 +1041,38 @@ const UserSmartRingCom: FC = () => {
                     </div>
                     <div>
                       <p className="text-[12px] font-bold text-emerald-700 leading-none">Order Confirmed</p>
-                      <p className="text-[10px] text-gray-500 font-medium mt-1">{placedOrder.orderedAt}</p>
+                      <p className="text-[11px] text-gray-500 font-medium mt-1">{placedOrder.orderedAt}</p>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-white border-[4px] border-[#5301ab] shrink-0" />
+                    <div className="w-6 h-6 rounded-full bg-surface border-[4px] border-primary shrink-0" />
                     <div>
-                      <p className="text-[12px] font-bold text-[#5301ab] leading-none">To Arrive</p>
-                      <p className="text-[10px] text-gray-500 font-medium mt-1">Expected in 3–5 business days</p>
+                      <p className="text-[12px] font-bold text-brand leading-none">To Arrive</p>
+                      <p className="text-[11px] text-gray-500 font-medium mt-1">Expected in 3–5 business days</p>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-gray-200 border-4 border-white shrink-0" />
+                    <div className="w-6 h-6 rounded-full bg-gray-200 border-4 border-surface shrink-0" />
                     <div>
                       <p className="text-[12px] font-bold text-gray-400 leading-none">Out for Delivery</p>
-                      <p className="text-[10px] text-gray-400 font-medium mt-1">Pending dispatch</p>
+                      <p className="text-[11px] text-gray-400 font-medium mt-1">Pending dispatch</p>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-gray-200 border-4 border-white shrink-0" />
+                    <div className="w-6 h-6 rounded-full bg-gray-200 border-4 border-surface shrink-0" />
                     <div>
                       <p className="text-[12px] font-bold text-gray-400 leading-none">Delivered</p>
-                      <p className="text-[10px] text-gray-400 font-medium mt-1 truncate max-w-[140px]" title={placedOrder.address}>
+                      <p className="text-[11px] text-gray-400 font-medium mt-1 truncate max-w-[140px]" title={placedOrder.address}>
                         {placedOrder.address}
                       </p>
                     </div>
                   </div>
                 </div>
 
-                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#f5f3ff] to-[#ede9fe] border border-purple-100 p-2.5 flex items-center justify-center shrink-0 self-center md:self-auto">
+                <div className="w-20 h-20 rounded-xl bg-brand-soft border border-purple-100 p-2.5 flex items-center justify-center shrink-0 self-center md:self-auto">
                   <img
                     src={RING_IMG_SRC}
                     alt="Zoro Care Smart Ring"

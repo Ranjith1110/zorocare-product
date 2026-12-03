@@ -75,13 +75,13 @@ const SAOrderMedicineDetails: FC<Props> = ({ service }) => {
 
     const RenderOverview: FC = () => (
         <div className="p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-50/30 animate-in fade-in duration-300">
-            <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col">
+            <div className="bg-surface p-5 rounded-xl border border-gray-100 shadow-sm flex flex-col">
                 <div className="flex items-center justify-between mb-4">
                     <h4 className="text-[13px] font-bold text-gray-900">Orders Overview</h4>
                     <span className="text-[11px] font-semibold text-gray-500 flex items-center gap-1 bg-gray-50 px-2 py-1 rounded">This Month <BiChevronDown /></span>
                 </div>
                 <div className="flex-1 relative w-full h-40 mt-2">
-                    <div className="absolute left-0 top-0 bottom-6 flex flex-col justify-between text-[9px] text-gray-400 font-semibold">
+                    <div className="absolute left-0 top-0 bottom-6 flex flex-col justify-between text-[11px] text-gray-400 font-semibold">
                         <span>1k</span><span>500</span><span>0</span>
                     </div>
                     <div className="absolute left-6 right-0 top-0 bottom-6">
@@ -98,7 +98,7 @@ const SAOrderMedicineDetails: FC<Props> = ({ service }) => {
                     </div>
                 </div>
             </div>
-            <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col">
+            <div className="bg-surface p-5 rounded-xl border border-gray-100 shadow-sm flex flex-col">
                 <div className="flex items-center justify-between mb-4">
                     <h4 className="text-[13px] font-bold text-gray-900">Top Performing Stores</h4>
                     <span className="text-[11px] font-semibold text-gray-500 flex items-center gap-1 bg-gray-50 px-2 py-1 rounded">This Month <BiChevronDown /></span>
@@ -110,7 +110,7 @@ const SAOrderMedicineDetails: FC<Props> = ({ service }) => {
                             <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
                                 <div className="h-full bg-pink-500 rounded-full" style={{ width: `${85 - (i * 15)}%` }}></div>
                             </div>
-                            <span className="text-[10px] font-bold text-gray-900">{850 - (i * 150)} Orders</span>
+                            <span className="text-[11px] font-bold text-gray-900">{850 - (i * 150)} Orders</span>
                         </div>
                     ))}
                 </div>
@@ -136,7 +136,7 @@ const SAOrderMedicineDetails: FC<Props> = ({ service }) => {
                 </div>
                 <Button variant="primary" icon={<FiPlus className="w-4 h-4" />}>Onboard Medical Store</Button>
             </div>
-            <div className="w-full overflow-x-auto border border-gray-100 rounded-2xl">
+            <div className="w-full overflow-x-auto overscroll-x-contain border border-gray-100 rounded-xl">
                 <table className="w-full text-left border-collapse">
                     <thead>
                         <tr className="bg-gray-50/50 border-b border-gray-100">
@@ -157,7 +157,7 @@ const SAOrderMedicineDetails: FC<Props> = ({ service }) => {
                                 <td className="px-5 py-3.5 text-[12px] font-bold text-gray-900">{med.orders}</td>
                                 <td className="px-5 py-3.5"><ToggleSwitch defaultChecked={med.active} theme="pink" /></td>
                                 <td className="px-5 py-3.5 text-center">
-                                    <Button variant="neutral" className="!p-1 text-gray-400 hover:text-[#5301ab] inline-flex" icon={<FiEdit2 className="w-4 h-4" />}>{null}</Button>
+                                    <Button variant="neutral" className="!p-1 text-gray-400 hover:text-brand inline-flex" icon={<FiEdit2 className="w-4 h-4" />}>{null}</Button>
                                 </td>
                             </tr>
                         ))}
@@ -185,7 +185,7 @@ const SAOrderMedicineDetails: FC<Props> = ({ service }) => {
                 </div>
                 <Button variant="neutral" icon={<FiFilter className="w-4 h-4" />}>Filter Orders</Button>
             </div>
-            <div className="w-full overflow-x-auto border border-gray-100 rounded-2xl">
+            <div className="w-full overflow-x-auto overscroll-x-contain border border-gray-100 rounded-xl">
                 <table className="w-full text-left border-collapse">
                     <thead>
                         <tr className="bg-gray-50/50 border-b border-gray-100">
@@ -203,11 +203,11 @@ const SAOrderMedicineDetails: FC<Props> = ({ service }) => {
                                 <td className="px-4 py-3.5 text-[13px] font-bold text-gray-900">{o.patient}</td>
                                 <td className="px-4 py-3.5">
                                     <p className="text-[12px] font-bold text-gray-700">{o.corporate}</p>
-                                    <p className="text-[10px] text-gray-400">Broker: {o.broker}</p>
+                                    <p className="text-[11px] text-gray-400">Broker: {o.broker}</p>
                                 </td>
                                 <td className="px-4 py-3.5 text-[12px] font-medium text-gray-700 flex items-center gap-2 mt-1.5"><FiMapPin className="text-gray-400" /> {o.store}</td>
                                 <td className="px-4 py-3.5">
-                                    <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wide ${o.status === 'Dispatched' ? 'bg-blue-50 text-blue-600' : o.status === 'Processing' ? 'bg-orange-50 text-orange-600' : 'bg-red-50 text-red-600'}`}>
+                                    <span className={`px-2.5 py-1 rounded-md text-[11px] font-bold tracking-wide ${o.status === 'Dispatched' ? 'bg-blue-50 text-blue-600' : o.status === 'Processing' ? 'bg-orange-50 text-orange-600' : 'bg-red-50 text-red-600'}`}>
                                         {o.status}
                                     </span>
                                 </td>
@@ -227,7 +227,7 @@ const SAOrderMedicineDetails: FC<Props> = ({ service }) => {
 
     const RenderHistory: FC = () => (
         <div className="p-6 animate-in fade-in duration-300">
-            <div className="w-full overflow-x-auto border border-gray-100 rounded-2xl">
+            <div className="w-full overflow-x-auto overscroll-x-contain border border-gray-100 rounded-xl">
                 <table className="w-full text-left border-collapse">
                     <thead>
                         <tr className="bg-gray-50/50 border-b border-gray-100">
@@ -248,7 +248,7 @@ const SAOrderMedicineDetails: FC<Props> = ({ service }) => {
                                 <td className="px-5 py-3.5 text-[12px] font-medium text-gray-600">{h.store}</td>
                                 <td className="px-5 py-3.5 text-[13px] font-bold text-gray-900">{h.amount}</td>
                                 <td className="px-5 py-3.5">
-                                    <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wide ${h.status === 'Delivered' ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'}`}>
+                                    <span className={`px-2.5 py-1 rounded-md text-[11px] font-bold tracking-wide ${h.status === 'Delivered' ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'}`}>
                                         {h.status}
                                     </span>
                                 </td>
@@ -269,11 +269,11 @@ const SAOrderMedicineDetails: FC<Props> = ({ service }) => {
 
     const RenderReports: FC = () => (
         <div className="p-6 animate-in fade-in duration-300 flex flex-col md:flex-row gap-6 items-start h-[500px]">
-            <div className="w-full md:w-1/3 bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm h-full flex flex-col">
+            <div className="w-full md:w-1/3 bg-surface border border-gray-200 rounded-xl overflow-hidden shadow-sm h-full flex flex-col">
                 <div className="p-4 border-b border-gray-100 bg-gray-50 font-bold text-[13px] text-gray-800">Select Medical Store</div>
                 <div className="flex-1 overflow-y-auto divide-y divide-gray-100">
                     {mockMedicals.map(med => (
-                        <div
+                        <div role="button" tabIndex={0}
                             key={med.id}
                             onClick={() => setSelectedStore(med)}
                             className={`p-4 cursor-pointer transition-colors ${selectedStore.id === med.id ? 'bg-pink-50 border-l-4 border-pink-500' : 'hover:bg-gray-50 border-l-4 border-transparent'}`}
@@ -284,7 +284,7 @@ const SAOrderMedicineDetails: FC<Props> = ({ service }) => {
                     ))}
                 </div>
             </div>
-            <div className="w-full md:w-2/3 bg-white border border-gray-200 rounded-2xl shadow-sm h-full flex flex-col">
+            <div className="w-full md:w-2/3 bg-surface border border-gray-200 rounded-xl shadow-sm h-full flex flex-col">
                 <div className="p-5 border-b border-gray-100 flex justify-between items-center">
                     <div>
                         <h3 className="font-bold text-[16px] text-gray-900">{selectedStore.name} - Sales Report</h3>
@@ -359,16 +359,16 @@ const SAOrderMedicineDetails: FC<Props> = ({ service }) => {
     );
 
     return (
-        <div className="bg-white rounded-[2rem] border border-gray-100 shadow-[0_4px_30px_-10px_rgba(0,0,0,0.05)] overflow-hidden animate-in fade-in slide-in-from-bottom-8 duration-500">
+        <div className="bg-surface rounded-xl border border-gray-100 shadow-xs overflow-hidden animate-in fade-in slide-in-from-bottom-8 duration-500">
             <div className="p-6 md:p-8 border-b border-gray-100 flex flex-col lg:flex-row lg:items-start justify-between gap-6">
                 <div className="flex gap-5">
-                    <div className={`w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 shadow-sm border border-gray-100 ${service.bg} ${service.color}`}>
+                    <div className={`w-16 h-16 rounded-xl flex items-center justify-center shrink-0 shadow-sm border border-gray-100 ${service.bg} ${service.color}`}>
                         {React.cloneElement(service.icon as React.ReactElement<{ className?: string }>, { className: "w-8 h-8" })}
                     </div>
                     <div>
                         <div className="flex items-center gap-3 mb-1">
                             <h2 className="font-heading text-[22px] font-bold text-gray-900">{service.name}</h2>
-                            <span className="bg-emerald-50 text-emerald-600 px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wide">{service.status}</span>
+                            <span className="bg-emerald-50 text-emerald-600 px-2.5 py-1 rounded-md text-[11px] font-bold tracking-wide">{service.status}</span>
                         </div>
                         <p className="text-[13px] text-gray-500 font-medium">{service.desc}</p>
                     </div>
@@ -379,7 +379,7 @@ const SAOrderMedicineDetails: FC<Props> = ({ service }) => {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-gray-100 border-b border-gray-100">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-gray-100 border-b border-gray-100">
                 {detailKpis.map((kpi, idx) => (
                     <div key={idx} className="p-6 flex items-start gap-4 hover:bg-gray-50/50 transition-colors">
                         <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>

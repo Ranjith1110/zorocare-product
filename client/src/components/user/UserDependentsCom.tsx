@@ -155,7 +155,7 @@ const UserDependentsCom: FC = () => {
   const selectedMember = dependents.find((m) => m.id === selectedId) || dependents[0] || null;
 
   const quickActions: { label: string; serviceId: string; icon: ReactNode; iconBg: string; color: string; path: string }[] = [
-    { label: 'Tele Consult', serviceId: 'tele-consultation', icon: <FiVideo className="w-4 h-4" />, iconBg: 'bg-purple-50', color: 'text-[#5301ab]', path: '/user/services' },
+    { label: 'Tele Consult', serviceId: 'tele-consultation', icon: <FiVideo className="w-4 h-4" />, iconBg: 'bg-purple-50', color: 'text-brand', path: '/user/services' },
     { label: 'Lab Test', serviceId: 'lab-test', icon: <TbFlask className="w-4 h-4" />, iconBg: 'bg-blue-50', color: 'text-blue-600', path: '/user/services' },
     { label: 'Dental Care', serviceId: 'dental-care', icon: <TbDental className="w-4 h-4" />, iconBg: 'bg-pink-50', color: 'text-pink-600', path: '/user/services' },
     { label: 'Eye Care', serviceId: 'eye-care', icon: <FiEye className="w-4 h-4" />, iconBg: 'bg-sky-50', color: 'text-sky-600', path: '/user/services' },
@@ -354,7 +354,7 @@ const UserDependentsCom: FC = () => {
     <div className="w-full space-y-7 pb-10 animate-in fade-in duration-500">
       {/* Toast Notification */}
       {toastMsg && (
-        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-3.5 rounded-2xl flex items-center justify-between shadow-sm animate-in slide-in-from-top-4 duration-300">
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-3.5 rounded-xl flex items-center justify-between shadow-sm animate-in slide-in-from-top-4 duration-300">
           <div className="flex items-center gap-3 text-[13px] font-bold">
             <FiCheckCircle className="w-5 h-5 text-emerald-600 shrink-0" />
             <span>{toastMsg}</span>
@@ -367,11 +367,11 @@ const UserDependentsCom: FC = () => {
 
       {/* Image Cropper Modal (z-[60] so it sits cleanly above the Add/Edit modal) */}
       {cropImageSrc && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-gray-900/75 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl p-5 sm:p-6 max-w-md w-full shadow-2xl border border-gray-100 space-y-4 animate-in zoom-in-95 duration-200">
+        <div role="dialog" aria-modal="true" className="zc-modal-overlay zc-modal-full z-[60] animate-in fade-in duration-200">
+          <div className="bg-surface rounded-xl p-5 sm:p-6 max-w-md w-full shadow-lg border border-gray-100 space-y-4 animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-purple-100 text-[#5301ab] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-purple-100 text-brand flex items-center justify-center">
                   <FiCrop className="w-4 h-4" />
                 </div>
                 <div>
@@ -379,7 +379,7 @@ const UserDependentsCom: FC = () => {
                   <p className="text-[11px] text-gray-500 font-medium">Drag to reposition and zoom to fit</p>
                 </div>
               </div>
-              <button
+              <button aria-label="Close" data-zc-close
                 type="button"
                 onClick={() => setCropImageSrc(null)}
                 className="p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
@@ -389,7 +389,7 @@ const UserDependentsCom: FC = () => {
             </div>
 
             {/* Cropper Canvas Area */}
-            <div className="relative w-full h-72 rounded-2xl overflow-hidden bg-gray-900">
+            <div className="relative w-full h-72 rounded-xl overflow-hidden bg-ink">
               <Cropper
                 image={cropImageSrc}
                 crop={crop}
@@ -413,9 +413,9 @@ const UserDependentsCom: FC = () => {
                 step={0.05}
                 value={zoom}
                 onChange={(e) => setZoom(Number(e.target.value))}
-                className="w-full accent-[#5301ab] cursor-pointer"
+                className="w-full accent-primary cursor-pointer"
               />
-              <FiZoomIn className="w-4 h-4 text-[#5301ab] shrink-0" />
+              <FiZoomIn className="w-4 h-4 text-brand shrink-0" />
             </div>
 
             <div className="flex justify-end gap-2.5 pt-2 border-t border-gray-100">
@@ -430,7 +430,7 @@ const UserDependentsCom: FC = () => {
                 type="button"
                 disabled={cropping}
                 onClick={handleApplyCrop}
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#5301ab] hover:bg-[#43008a] disabled:opacity-60 text-white text-[13px] font-bold shadow-md shadow-[#5301ab]/20 transition-all"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover disabled:opacity-60 text-white text-[13px] font-bold shadow-md shadow-primary/20 transition-all"
               >
                 {cropping ? <FiLoader className="w-4 h-4 animate-spin" /> : <FiCheckCircle className="w-4 h-4" />}
                 {cropping ? 'Cropping...' : 'Apply Crop'}
@@ -442,17 +442,18 @@ const UserDependentsCom: FC = () => {
 
       {/* Add / Edit Dependent Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/50 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl p-6 sm:p-7 max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-100 relative animate-in zoom-in-95 duration-200">
+        <div role="dialog" aria-modal="true" className="zc-modal-overlay zc-modal-full z-50 animate-in fade-in duration-200">
+          <div className="bg-surface rounded-xl p-6 sm:p-7 max-w-lg w-full max-h-[90dvh] overflow-y-auto shadow-lg border border-gray-100 relative animate-in zoom-in-95 duration-200">
             <button
+              type="button" aria-label="Close" data-zc-close
               onClick={() => { setIsModalOpen(false); setFormErrors({}); }}
-              className="absolute top-5 right-5 p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+              className="absolute top-3 right-3 sm:top-5 sm:right-5 p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
             >
               <FiX className="w-5 h-5" />
             </button>
 
             <div className="flex items-center gap-3.5 mb-5">
-              <div className="w-11 h-11 rounded-2xl bg-purple-100 text-[#5301ab] flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-purple-100 text-brand flex items-center justify-center shrink-0">
                 <FiUsers className="w-5 h-5" />
               </div>
               <div>
@@ -467,15 +468,15 @@ const UserDependentsCom: FC = () => {
 
             <form onSubmit={handleSubmitDependent} className="space-y-4">
               {/* Optional Profile Photo Upload with Crop */}
-              <div className="flex items-center gap-4 p-3.5 rounded-2xl bg-gray-50/80 border border-gray-100">
+              <div className="flex items-center gap-4 p-3.5 rounded-xl bg-gray-50/80 border border-gray-100">
                 {formData.avatar ? (
                   <img
                     src={formData.avatar}
                     alt="Preview"
-                    className="w-14 h-14 rounded-full object-cover border-2 border-[#5301ab]/30 shrink-0"
+                    className="w-14 h-14 rounded-full object-cover border-2 border-primary/30 shrink-0"
                   />
                 ) : (
-                  <div className="w-14 h-14 rounded-full bg-purple-100 text-[#5301ab] font-extrabold text-lg flex items-center justify-center shrink-0">
+                  <div className="w-14 h-14 rounded-full bg-purple-100 text-brand font-bold text-lg flex items-center justify-center shrink-0">
                     {formData.name.trim() ? formData.name.trim().charAt(0).toUpperCase() : <FiUser className="w-6 h-6" />}
                   </div>
                 )}
@@ -485,7 +486,7 @@ const UserDependentsCom: FC = () => {
                     Profile Photo <span className="text-gray-400 font-medium">(Optional)</span>
                   </p>
                   <div className="flex flex-wrap items-center gap-2 mt-1.5">
-                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-gray-200 hover:border-[#5301ab]/40 text-[11px] font-bold text-[#5301ab] cursor-pointer shadow-xs transition-all">
+                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface border border-gray-200 hover:border-primary/40 text-[11px] font-bold text-brand cursor-pointer shadow-xs transition-all">
                       <FiUpload className="w-3.5 h-3.5" />
                       <span>{formData.avatar ? 'Change & Crop' : 'Upload & Crop'}</span>
                       <input type="file" accept="image/*" onChange={handleAvatarUpload} className="hidden" />
@@ -512,7 +513,7 @@ const UserDependentsCom: FC = () => {
                   onChange={(e) => { setFormData({ ...formData, name: e.target.value }); setFormErrors({ ...formErrors, name: '' }); }}
                   placeholder="Enter full name"
                   className={`w-full px-3.5 py-2.5 rounded-xl border text-[13px] outline-none transition-all ${
-                    formErrors.name ? 'border-red-500 bg-red-50/40' : 'border-gray-200 focus:border-[#5301ab]'
+                    formErrors.name ? 'border-red-500 bg-red-50/40' : 'border-gray-200 focus:border-primary'
                   }`}
                 />
                 {formErrors.name && <p className="text-red-500 text-[11px] font-semibold mt-1">{formErrors.name}</p>}
@@ -524,7 +525,7 @@ const UserDependentsCom: FC = () => {
                   <select
                     value={formData.relation}
                     onChange={(e) => setFormData({ ...formData, relation: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-[#5301ab] text-[13px] outline-none bg-white"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-primary text-[13px] outline-none bg-surface"
                   >
                     {['Self', 'Spouse', 'Son', 'Daughter', 'Mother', 'Father', 'Sibling', 'Other'].map((rel) => (
                       <option key={rel} value={rel}>{rel}</option>
@@ -540,7 +541,7 @@ const UserDependentsCom: FC = () => {
                     onChange={(e) => { setFormData({ ...formData, age: e.target.value }); setFormErrors({ ...formErrors, age: '' }); }}
                     placeholder="e.g. 28"
                     className={`w-full px-3.5 py-2.5 rounded-xl border text-[13px] outline-none transition-all ${
-                      formErrors.age ? 'border-red-500 bg-red-50/40' : 'border-gray-200 focus:border-[#5301ab]'
+                      formErrors.age ? 'border-red-500 bg-red-50/40' : 'border-gray-200 focus:border-primary'
                     }`}
                   />
                   {formErrors.age && <p className="text-red-500 text-[11px] font-semibold mt-1">{formErrors.age}</p>}
@@ -553,7 +554,7 @@ const UserDependentsCom: FC = () => {
                   <select
                     value={formData.gender}
                     onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-[#5301ab] text-[13px] outline-none bg-white"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-primary text-[13px] outline-none bg-surface"
                   >
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
@@ -568,7 +569,7 @@ const UserDependentsCom: FC = () => {
                   <select
                     value={formData.bloodGroup}
                     onChange={(e) => setFormData({ ...formData, bloodGroup: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-[#5301ab] text-[13px] outline-none bg-white"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-primary text-[13px] outline-none bg-surface"
                   >
                     <option value="">Not Specified</option>
                     {['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'].map((bg) => (
@@ -587,7 +588,7 @@ const UserDependentsCom: FC = () => {
                     onChange={(e) => { setFormData({ ...formData, phone: e.target.value }); setFormErrors({ ...formErrors, phone: '' }); }}
                     placeholder="+91 98765 43210"
                     className={`w-full px-3.5 py-2.5 rounded-xl border text-[13px] outline-none transition-all ${
-                      formErrors.phone ? 'border-red-500 bg-red-50/40' : 'border-gray-200 focus:border-[#5301ab]'
+                      formErrors.phone ? 'border-red-500 bg-red-50/40' : 'border-gray-200 focus:border-primary'
                     }`}
                   />
                   {formErrors.phone && <p className="text-red-500 text-[11px] font-semibold mt-1">{formErrors.phone}</p>}
@@ -603,7 +604,7 @@ const UserDependentsCom: FC = () => {
                     onChange={(e) => { setFormData({ ...formData, email: e.target.value }); setFormErrors({ ...formErrors, email: '' }); }}
                     placeholder="member@email.com"
                     className={`w-full px-3.5 py-2.5 rounded-xl border text-[13px] outline-none transition-all ${
-                      formErrors.email ? 'border-red-500 bg-red-50/40' : 'border-gray-200 focus:border-[#5301ab]'
+                      formErrors.email ? 'border-red-500 bg-red-50/40' : 'border-gray-200 focus:border-primary'
                     }`}
                   />
                   {formErrors.email && <p className="text-red-500 text-[11px] font-semibold mt-1">{formErrors.email}</p>}
@@ -619,7 +620,7 @@ const UserDependentsCom: FC = () => {
                   value={formData.location}
                   onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                   placeholder="e.g. Chennai, Tamil Nadu"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-[#5301ab] text-[13px] outline-none transition-all"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-primary text-[13px] outline-none transition-all"
                 />
               </div>
 
@@ -640,7 +641,7 @@ const UserDependentsCom: FC = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#5301ab] hover:bg-[#43008a] disabled:opacity-60 text-white text-[13px] font-bold shadow-md shadow-[#5301ab]/20 transition-all"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover disabled:opacity-60 text-white text-[13px] font-bold shadow-md shadow-primary/20 transition-all"
                 >
                   {submitting ? <FiLoader className="w-4 h-4 animate-spin" /> : <FiCheckCircle className="w-4 h-4" />}
                   {submitting ? 'Saving...' : editingId ? 'Update Dependent' : 'Save Dependent'}
@@ -652,21 +653,19 @@ const UserDependentsCom: FC = () => {
       )}
 
       {/* 1. PREMIUM HERO BANNER */}
-      <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#5301ab] via-[#6610c7] to-[#3c007d] text-white p-6 sm:p-8 lg:p-9 shadow-[0_14px_38px_-12px_rgba(83,1,171,0.45)]">
-        <div className="pointer-events-none absolute -top-24 -right-20 w-80 h-80 rounded-full bg-[#fd5800]/25 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/4 w-72 h-72 rounded-full bg-purple-400/20 blur-3xl" />
+      <div className="relative overflow-hidden rounded-xl bg-surface border border-line text-fg p-4 sm:p-5 lg:p-6 shadow-xs">
 
         <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
           <div className="space-y-3 max-w-xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/15 text-[11px] font-bold tracking-wide">
-              <FiShield className="w-3.5 h-3.5 text-orange-300" />
+            <div className="inline-flex items-center gap-2 text-[12px] font-semibold text-fg-subtle">
+              <FiShield className="w-3.5 h-3.5 text-accent" />
               <span>Family Care Hub • Up to 10 Dependents Covered</span>
             </div>
 
-            <h1 className="font-heading text-2xl sm:text-3xl lg:text-[34px] font-extrabold tracking-tight leading-tight">
+            <h1 className="font-heading text-2xl sm:text-[26px] lg:text-[28px] font-bold tracking-tight leading-tight">
               Family & Dependents
             </h1>
-            <p className="text-[14px] text-purple-100/90 font-medium leading-relaxed">
+            <p className="text-[14px] text-fg-muted font-medium leading-relaxed">
               Manage your family members, book consultations on their behalf, and access all medical reports in one place.
             </p>
 
@@ -674,13 +673,13 @@ const UserDependentsCom: FC = () => {
               <button
                 onClick={openAddModal}
                 disabled={dependents.length >= 10}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#fd5800] hover:bg-[#e55000] disabled:opacity-60 text-white text-[13px] font-bold shadow-lg shadow-[#fd5800]/30 transition-all"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-60 text-white text-[13px] font-bold shadow-xs transition-all"
               >
                 <FiPlus className="w-4 h-4" /> Add Dependent
               </button>
               <button
                 onClick={() => handleNavigateToServices()}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[13px] font-semibold backdrop-blur-md transition-all"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface hover:bg-surface-2 border border-line text-fg text-[13px] font-semibold transition-all"
               >
                 Book Family Service
               </button>
@@ -688,33 +687,33 @@ const UserDependentsCom: FC = () => {
           </div>
 
           {/* Right Glassmorphic Family Summary Card */}
-          <div className="bg-white/10 backdrop-blur-xl rounded-2xl p-5 border border-white/15 w-full xl:w-auto xl:min-w-[360px]">
+          <div className="bg-surface-2 rounded-xl p-5 border border-line w-full xl:w-auto xl:min-w-[360px]">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center">
-                  <FiUsers className="w-4 h-4 text-orange-300" />
+                <div className="w-7 h-7 rounded-lg bg-surface flex items-center justify-center">
+                  <FiUsers className="w-4 h-4 text-accent" />
                 </div>
                 <span className="text-[13px] font-bold tracking-wide">Family Overview</span>
               </div>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 text-[10px] font-bold">
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 text-[11px] font-bold">
                 Active Plan
               </span>
             </div>
 
-            <div className="grid grid-cols-3 divide-x divide-white/15">
+            <div className="grid grid-cols-3 divide-x divide-line">
               <div className="pr-3">
-                <p className="text-[11px] font-medium text-purple-200">Members</p>
-                <p className="font-heading text-2xl font-extrabold mt-1 leading-none">
-                  {dependents.length}<span className="text-sm text-purple-200/80 font-bold">/10</span>
+                <p className="text-[11px] font-medium text-fg-muted">Members</p>
+                <p className="font-heading text-2xl font-bold mt-1 leading-none">
+                  {dependents.length}<span className="text-sm text-fg-muted font-bold">/10</span>
                 </p>
               </div>
               <div className="px-4">
-                <p className="text-[11px] font-medium text-purple-200">Bookings</p>
-                <p className="font-heading text-2xl font-extrabold mt-1 leading-none">0</p>
+                <p className="text-[11px] font-medium text-fg-muted">Bookings</p>
+                <p className="font-heading text-2xl font-bold mt-1 leading-none">0</p>
               </div>
               <div className="pl-4">
-                <p className="text-[11px] font-medium text-purple-200">Reports</p>
-                <p className="font-heading text-2xl font-extrabold text-emerald-300 mt-1 leading-none">0</p>
+                <p className="text-[11px] font-medium text-fg-muted">Reports</p>
+                <p className="font-heading text-2xl font-bold text-emerald-600 mt-1 leading-none">0</p>
               </div>
             </div>
           </div>
@@ -723,7 +722,7 @@ const UserDependentsCom: FC = () => {
 
       {/* API Error Banner */}
       {apiError && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-5 py-3.5 rounded-2xl text-[13px] font-semibold flex items-center justify-between">
+        <div className="bg-red-50 border border-red-200 text-red-700 px-5 py-3.5 rounded-xl text-[13px] font-semibold flex items-center justify-between">
           <span>{apiError}</span>
           <button onClick={fetchDependents} className="underline font-bold">Retry</button>
         </div>
@@ -731,24 +730,24 @@ const UserDependentsCom: FC = () => {
 
       {/* 2. MAIN WORKSPACE */}
       {loading ? (
-        <div className="bg-white rounded-[2rem] border border-gray-100 p-12 flex flex-col items-center justify-center gap-3 shadow-xs">
-          <FiLoader className="w-7 h-7 text-[#5301ab] animate-spin" />
+        <div className="bg-surface rounded-xl border border-gray-100 p-6 flex flex-col items-center justify-center gap-3 shadow-xs">
+          <FiLoader className="w-7 h-7 text-brand animate-spin" />
           <p className="text-[13px] font-semibold text-gray-500">Loading family members...</p>
         </div>
       ) : dependents.length === 0 ? (
-        <div className="bg-white rounded-[2rem] border border-gray-100 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.06)] p-12 text-center space-y-4">
-          <div className="w-16 h-16 rounded-3xl bg-purple-50 text-[#5301ab] flex items-center justify-center mx-auto">
+        <div className="bg-surface rounded-xl border border-gray-100 shadow-xs p-6 text-center space-y-4">
+          <div className="w-16 h-16 rounded-xl bg-purple-50 text-brand flex items-center justify-center mx-auto">
             <FiUsers className="w-8 h-8" />
           </div>
           <div className="max-w-md mx-auto space-y-1.5">
-            <h2 className="font-heading text-xl font-extrabold text-gray-900">No Family Members Added Yet</h2>
+            <h2 className="font-heading text-xl font-bold text-gray-900">No Family Members Added Yet</h2>
             <p className="text-[13px] text-gray-500 font-medium">
               Add your spouse, children, or parents to easily book consultations, lab tests, and manage their health records.
             </p>
           </div>
           <button
             onClick={openAddModal}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#5301ab] hover:bg-[#43008a] text-white text-[13px] font-bold shadow-md shadow-[#5301ab]/20 transition-all"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary hover:bg-primary-hover text-white text-[13px] font-bold shadow-md shadow-primary/20 transition-all"
           >
             <FiPlus className="w-4 h-4" /> Add Your First Dependent
           </button>
@@ -756,10 +755,10 @@ const UserDependentsCom: FC = () => {
       ) : (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
           {/* LEFT SIDEBAR: Family Members Selector */}
-          <div className="xl:col-span-3 bg-white rounded-[2rem] border border-gray-100 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.06)] p-5 flex flex-col gap-4">
+          <div className="xl:col-span-3 bg-surface rounded-xl border border-gray-100 shadow-xs p-5 flex flex-col gap-4">
             <div className="flex items-center justify-between px-1">
-              <h2 className="font-heading text-[15px] font-extrabold text-gray-900">Family Members</h2>
-              <span className="text-[11px] font-bold text-[#5301ab] bg-purple-50 px-2.5 py-0.5 rounded-full">
+              <h2 className="font-heading text-[15px] font-bold text-gray-900">Family Members</h2>
+              <span className="text-[11px] font-bold text-brand bg-purple-50 px-2.5 py-0.5 rounded-full">
                 {dependents.length} Added
               </span>
             </div>
@@ -771,10 +770,10 @@ const UserDependentsCom: FC = () => {
                   <button
                     key={member.id}
                     onClick={() => setSelectedId(member.id)}
-                    className={`w-full flex items-center justify-between p-3 rounded-2xl border text-left transition-all ${
+                    className={`w-full flex items-center justify-between p-3 rounded-xl border text-left transition-all ${
                       isSelected
-                        ? 'bg-gradient-to-r from-[#f5f3ff] to-[#faf8ff] border-[#5301ab]/45 shadow-sm'
-                        : 'bg-white border-transparent hover:bg-gray-50 hover:border-gray-100'
+                        ? 'bg-brand-soft border-primary/45 shadow-sm'
+                        : 'bg-surface border-transparent hover:bg-gray-50 hover:border-gray-100'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -783,16 +782,16 @@ const UserDependentsCom: FC = () => {
                           src={member.avatar}
                           alt={member.name}
                           className={`w-11 h-11 rounded-full object-cover shrink-0 border-2 ${
-                            isSelected ? 'border-[#5301ab]' : 'border-gray-100'
+                            isSelected ? 'border-primary' : 'border-gray-100'
                           }`}
                         />
                       ) : (
-                        <div className="w-11 h-11 rounded-full bg-purple-100 text-[#5301ab] font-bold text-sm flex items-center justify-center shrink-0">
+                        <div className="w-11 h-11 rounded-full bg-purple-100 text-brand font-bold text-sm flex items-center justify-center shrink-0">
                           {member.name.charAt(0).toUpperCase()}
                         </div>
                       )}
                       <div className="min-w-0">
-                        <p className={`text-[13px] font-bold truncate ${isSelected ? 'text-[#5301ab]' : 'text-gray-900'}`}>
+                        <p className={`text-[13px] font-bold truncate ${isSelected ? 'text-brand' : 'text-gray-900'}`}>
                           {member.name}
                         </p>
                         <p className="text-[11px] font-medium text-gray-500 mt-0.5 truncate">
@@ -800,7 +799,7 @@ const UserDependentsCom: FC = () => {
                         </p>
                       </div>
                     </div>
-                    <FiChevronRight className={`w-4 h-4 shrink-0 transition-transform ${isSelected ? 'text-[#5301ab] translate-x-0.5' : 'text-gray-400'}`} />
+                    <FiChevronRight className={`w-4 h-4 shrink-0 transition-transform ${isSelected ? 'text-brand translate-x-0.5' : 'text-gray-400'}`} />
                   </button>
                 );
               })}
@@ -809,7 +808,7 @@ const UserDependentsCom: FC = () => {
             <button
               onClick={openAddModal}
               disabled={dependents.length >= 10}
-              className="w-full py-3 px-4 rounded-full bg-[#5301ab] hover:bg-[#43008a] disabled:opacity-50 text-white text-[12px] font-bold flex items-center justify-center gap-2 shadow-md shadow-[#5301ab]/20 transition-all"
+              className="w-full py-3 px-4 rounded-full bg-primary hover:bg-primary-hover disabled:opacity-50 text-white text-[12px] font-bold flex items-center justify-center gap-2 shadow-md shadow-primary/20 transition-all"
             >
               <FiPlus className="w-4 h-4" /> Add New Member
             </button>
@@ -819,7 +818,7 @@ const UserDependentsCom: FC = () => {
           {selectedMember && (
             <div className="xl:col-span-9 space-y-6">
               {/* Selected Member Profile + Quick Actions + Tabs */}
-              <div className="bg-white rounded-[2rem] border border-gray-100 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.06)] overflow-hidden">
+              <div className="bg-surface rounded-xl border border-gray-100 shadow-xs overflow-hidden">
                 <div className="p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                   {/* Profile Info */}
                   <div className="flex items-center gap-4">
@@ -828,17 +827,17 @@ const UserDependentsCom: FC = () => {
                         <img
                           src={selectedMember.avatar}
                           alt={selectedMember.name}
-                          className="w-20 h-20 rounded-full object-cover border-2 border-[#5301ab]/25 shadow-sm"
+                          className="w-20 h-20 rounded-full object-cover border-2 border-primary/25 shadow-sm"
                         />
                       ) : (
-                        <div className="w-20 h-20 rounded-full bg-purple-100 text-[#5301ab] font-extrabold text-2xl flex items-center justify-center border-2 border-purple-200">
+                        <div className="w-20 h-20 rounded-full bg-purple-100 text-brand font-bold text-2xl flex items-center justify-center border-2 border-purple-200">
                           {selectedMember.name.charAt(0).toUpperCase()}
                         </div>
                       )}
                       <button
                         onClick={() => openEditModal(selectedMember)}
                         title="Edit Dependent"
-                        className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[#5301ab] text-white flex items-center justify-center shadow-md border-2 border-white hover:bg-[#43008a] transition-colors"
+                        className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center shadow-md border-2 border-surface hover:bg-primary-hover transition-colors"
                       >
                         <FiEdit2 className="w-3.5 h-3.5" />
                       </button>
@@ -846,10 +845,10 @@ const UserDependentsCom: FC = () => {
 
                     <div>
                       <div className="flex items-center gap-2.5 flex-wrap">
-                        <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-gray-900 leading-tight">
+                        <h2 className="font-heading text-xl sm:text-2xl font-bold text-gray-900 leading-tight">
                           {selectedMember.name}
                         </h2>
-                        <span className="px-3 py-0.5 rounded-full text-[11px] font-bold bg-purple-50 text-[#5301ab] border border-purple-100">
+                        <span className="px-3 py-0.5 rounded-full text-[11px] font-bold bg-purple-50 text-brand border border-purple-100">
                           {selectedMember.relation}
                         </span>
                         {selectedMember.bloodGroup && (
@@ -861,15 +860,15 @@ const UserDependentsCom: FC = () => {
 
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-2.5 text-[12px] font-semibold text-gray-600">
                         <span className="inline-flex items-center gap-1.5">
-                          <FiCalendar className="w-3.5 h-3.5 text-[#5301ab]" /> {selectedMember.age} Years
+                          <FiCalendar className="w-3.5 h-3.5 text-brand" /> {selectedMember.age} Years
                         </span>
                         <span className="text-gray-300 hidden sm:inline">•</span>
                         <span className="inline-flex items-center gap-1.5">
-                          <FiUser className="w-3.5 h-3.5 text-[#5301ab]" /> {selectedMember.gender}
+                          <FiUser className="w-3.5 h-3.5 text-brand" /> {selectedMember.gender}
                         </span>
                         <span className="text-gray-300 hidden sm:inline">•</span>
                         <span className="inline-flex items-center gap-1.5">
-                          <FiPhone className="w-3.5 h-3.5 text-[#5301ab]" /> {selectedMember.phone}
+                          <FiPhone className="w-3.5 h-3.5 text-brand" /> {selectedMember.phone}
                         </span>
                       </div>
                     </div>
@@ -881,12 +880,12 @@ const UserDependentsCom: FC = () => {
                       <button
                         key={action.label}
                         onClick={() => handleNavigateToServices(action.serviceId)}
-                        className="flex flex-col items-center justify-center text-center p-3 rounded-2xl bg-gray-50/80 hover:bg-white border border-gray-100 hover:border-[#5301ab]/30 hover:shadow-sm transition-all group min-w-[82px]"
+                        className="flex flex-col items-center justify-center text-center p-3 rounded-xl bg-gray-50/80 hover:bg-surface border border-gray-100 hover:border-primary/30 hover:shadow-sm transition-all group min-w-[82px]"
                       >
                         <div className={`w-9 h-9 rounded-xl flex items-center justify-center mb-1.5 ${action.iconBg} ${action.color} group-hover:scale-105 transition-transform`}>
                           {action.icon}
                         </div>
-                        <span className="text-[11px] font-bold text-gray-700 group-hover:text-[#5301ab] leading-tight">
+                        <span className="text-[11px] font-bold text-gray-700 group-hover:text-brand leading-tight">
                           {action.label}
                         </span>
                       </button>
@@ -909,13 +908,13 @@ const UserDependentsCom: FC = () => {
                           key={tab.id}
                           onClick={() => setActiveTab(tab.id)}
                           className={`relative flex items-center gap-2 px-3 py-4 text-[13px] font-bold whitespace-nowrap transition-colors ${
-                            isActive ? 'text-[#5301ab]' : 'text-gray-500 hover:text-gray-900'
+                            isActive ? 'text-brand' : 'text-gray-500 hover:text-gray-900'
                           }`}
                         >
                           {tab.icon}
                           <span>{tab.label}</span>
                           {isActive && (
-                            <span className="absolute bottom-0 left-2 right-2 h-0.5 bg-gradient-to-r from-[#5301ab] to-[#fd5800] rounded-full" />
+                            <span className="absolute bottom-0 left-2 right-2 h-0.5 bg-primary rounded-full" />
                           )}
                         </button>
                       );
@@ -934,33 +933,33 @@ const UserDependentsCom: FC = () => {
               {/* TAB CONTENT: OVERVIEW */}
               {activeTab === 'overview' && (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 animate-in fade-in duration-300">
-                  <div className="bg-white rounded-3xl border border-gray-100 p-6 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.06)] flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-2xl bg-purple-50 text-[#5301ab] flex items-center justify-center">
+                  <div className="bg-surface rounded-xl border border-gray-100 p-6 shadow-xs flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-purple-50 text-brand flex items-center justify-center">
                       <FiCalendar className="w-5 h-5" />
                     </div>
                     <div>
                       <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Total Bookings</p>
-                      <p className="font-heading text-2xl font-extrabold text-gray-900">0</p>
+                      <p className="font-heading text-2xl font-bold text-gray-900">0</p>
                     </div>
                   </div>
 
-                  <div className="bg-white rounded-3xl border border-gray-100 p-6 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.06)] flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                  <div className="bg-surface rounded-xl border border-gray-100 p-6 shadow-xs flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
                       <FiFileText className="w-5 h-5" />
                     </div>
                     <div>
                       <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Health Reports</p>
-                      <p className="font-heading text-2xl font-extrabold text-gray-900">0</p>
+                      <p className="font-heading text-2xl font-bold text-gray-900">0</p>
                     </div>
                   </div>
 
-                  <div className="bg-white rounded-3xl border border-gray-100 p-6 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.06)] flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center">
+                  <div className="bg-surface rounded-xl border border-gray-100 p-6 shadow-xs flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center">
                       <FiHeart className="w-5 h-5" />
                     </div>
                     <div>
                       <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Blood Group</p>
-                      <p className="font-heading text-2xl font-extrabold text-gray-900">
+                      <p className="font-heading text-2xl font-bold text-gray-900">
                         {selectedMember.bloodGroup || '—'}
                       </p>
                     </div>
@@ -970,11 +969,11 @@ const UserDependentsCom: FC = () => {
 
               {/* TAB CONTENT: BOOKING HISTORY */}
               {activeTab === 'bookings' && (
-                <div className="bg-white rounded-[2rem] border border-gray-100 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.06)] p-8 text-center space-y-3 animate-in fade-in duration-300">
-                  <div className="w-12 h-12 rounded-2xl bg-purple-50 text-[#5301ab] flex items-center justify-center mx-auto">
+                <div className="bg-surface rounded-xl border border-gray-100 shadow-xs p-8 text-center space-y-3 animate-in fade-in duration-300">
+                  <div className="w-12 h-12 rounded-xl bg-purple-50 text-brand flex items-center justify-center mx-auto">
                     <FiCalendar className="w-5 h-5" />
                   </div>
-                  <h3 className="font-heading text-[16px] font-extrabold text-gray-900">
+                  <h3 className="font-heading text-[16px] font-bold text-gray-900">
                     No Bookings Yet for {selectedMember.name}
                   </h3>
                   <p className="text-[12px] text-gray-500 font-medium max-w-sm mx-auto">
@@ -982,7 +981,7 @@ const UserDependentsCom: FC = () => {
                   </p>
                   <button
                     onClick={() => handleNavigateToServices()}
-                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#5301ab] hover:bg-[#43008a] text-white text-[12px] font-bold shadow-sm transition-all"
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-primary hover:bg-primary-hover text-white text-[12px] font-bold shadow-sm transition-all"
                   >
                     Book a Service
                   </button>
@@ -991,11 +990,11 @@ const UserDependentsCom: FC = () => {
 
               {/* TAB CONTENT: REPORTS */}
               {activeTab === 'reports' && (
-                <div className="bg-white rounded-[2rem] border border-gray-100 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.06)] p-8 text-center space-y-3 animate-in fade-in duration-300">
-                  <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
+                <div className="bg-surface rounded-xl border border-gray-100 shadow-xs p-8 text-center space-y-3 animate-in fade-in duration-300">
+                  <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
                     <FiDownload className="w-5 h-5" />
                   </div>
-                  <h3 className="font-heading text-[16px] font-extrabold text-gray-900">
+                  <h3 className="font-heading text-[16px] font-bold text-gray-900">
                     No Medical Reports Available
                   </h3>
                   <p className="text-[12px] text-gray-500 font-medium max-w-sm mx-auto">
@@ -1006,50 +1005,50 @@ const UserDependentsCom: FC = () => {
 
               {/* TAB CONTENT: PROFILE & DETAILS */}
               {activeTab === 'profile' && (
-                <div className="bg-white rounded-[2rem] border border-gray-100 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.06)] p-6 animate-in fade-in duration-300">
+                <div className="bg-surface rounded-xl border border-gray-100 shadow-xs p-6 animate-in fade-in duration-300">
                   <div className="flex items-center justify-between mb-5">
-                    <h3 className="font-heading text-[16px] font-extrabold text-gray-900">Personal Details</h3>
+                    <h3 className="font-heading text-[16px] font-bold text-gray-900">Personal Details</h3>
                     <button
                       onClick={() => openEditModal(selectedMember)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-purple-50 hover:bg-[#5301ab] text-[#5301ab] hover:text-white text-[12px] font-bold transition-all"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-purple-50 hover:bg-primary text-brand hover:text-white text-[12px] font-bold transition-all"
                     >
                       <FiEdit2 className="w-3.5 h-3.5" /> Edit Details
                     </button>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="p-4 rounded-2xl bg-gray-50/80 border border-gray-100 flex items-center gap-3.5">
-                      <div className="w-9 h-9 rounded-xl bg-purple-50 text-[#5301ab] flex items-center justify-center shrink-0">
+                    <div className="p-4 rounded-xl bg-gray-50/80 border border-gray-100 flex items-center gap-3.5">
+                      <div className="w-9 h-9 rounded-xl bg-purple-50 text-brand flex items-center justify-center shrink-0">
                         <FiUser className="w-4 h-4" />
                       </div>
                       <div>
-                        <p className="text-[10px] font-bold uppercase text-gray-400">Full Name</p>
+                        <p className="text-[11px] font-bold uppercase text-gray-400">Full Name</p>
                         <p className="text-[13px] font-bold text-gray-900">{selectedMember.name}</p>
                       </div>
                     </div>
-                    <div className="p-4 rounded-2xl bg-gray-50/80 border border-gray-100 flex items-center gap-3.5">
-                      <div className="w-9 h-9 rounded-xl bg-purple-50 text-[#5301ab] flex items-center justify-center shrink-0">
+                    <div className="p-4 rounded-xl bg-gray-50/80 border border-gray-100 flex items-center gap-3.5">
+                      <div className="w-9 h-9 rounded-xl bg-purple-50 text-brand flex items-center justify-center shrink-0">
                         <FiMail className="w-4 h-4" />
                       </div>
                       <div>
-                        <p className="text-[10px] font-bold uppercase text-gray-400">Email Address</p>
+                        <p className="text-[11px] font-bold uppercase text-gray-400">Email Address</p>
                         <p className="text-[13px] font-bold text-gray-900">{selectedMember.email || 'Not provided'}</p>
                       </div>
                     </div>
-                    <div className="p-4 rounded-2xl bg-gray-50/80 border border-gray-100 flex items-center gap-3.5">
-                      <div className="w-9 h-9 rounded-xl bg-purple-50 text-[#5301ab] flex items-center justify-center shrink-0">
+                    <div className="p-4 rounded-xl bg-gray-50/80 border border-gray-100 flex items-center gap-3.5">
+                      <div className="w-9 h-9 rounded-xl bg-purple-50 text-brand flex items-center justify-center shrink-0">
                         <FiPhone className="w-4 h-4" />
                       </div>
                       <div>
-                        <p className="text-[10px] font-bold uppercase text-gray-400">Phone Number</p>
+                        <p className="text-[11px] font-bold uppercase text-gray-400">Phone Number</p>
                         <p className="text-[13px] font-bold text-gray-900">{selectedMember.phone}</p>
                       </div>
                     </div>
-                    <div className="p-4 rounded-2xl bg-gray-50/80 border border-gray-100 flex items-center gap-3.5">
-                      <div className="w-9 h-9 rounded-xl bg-purple-50 text-[#5301ab] flex items-center justify-center shrink-0">
+                    <div className="p-4 rounded-xl bg-gray-50/80 border border-gray-100 flex items-center gap-3.5">
+                      <div className="w-9 h-9 rounded-xl bg-purple-50 text-brand flex items-center justify-center shrink-0">
                         <FiMapPin className="w-4 h-4" />
                       </div>
                       <div>
-                        <p className="text-[10px] font-bold uppercase text-gray-400">Location</p>
+                        <p className="text-[11px] font-bold uppercase text-gray-400">Location</p>
                         <p className="text-[13px] font-bold text-gray-900">{selectedMember.location || 'Not provided'}</p>
                       </div>
                     </div>

@@ -86,8 +86,8 @@ const BASE_CATALOG: Omit<ServiceItem, 'serviceTier' | 'sourceLabel' | 'limitUnit
     title: 'General Doctor Consultation',
     icon: <FiVideo className="w-4 h-4" />,
     iconBg: 'bg-purple-50',
-    iconColor: 'text-[#5301ab]',
-    hoverBorder: 'hover:border-[#5301ab]/40',
+    iconColor: 'text-brand',
+    hoverBorder: 'hover:border-primary/40',
     image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=600&q=80',
     sponsoredCta: 'Book Consultation',
     paidDescription: 'Consult a certified general physician online from home.',
@@ -212,7 +212,7 @@ const BASE_CATALOG: Omit<ServiceItem, 'serviceTier' | 'sourceLabel' | 'limitUnit
     title: 'Hospital & Clinic Visits',
     icon: <FiShield className="w-4 h-4" />,
     iconBg: 'bg-orange-50',
-    iconColor: 'text-[#fd5800]',
+    iconColor: 'text-accent',
     hoverBorder: 'hover:border-orange-300',
     image: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=600&q=80',
     sponsoredCta: 'Book Clinic Visit',
@@ -740,11 +740,12 @@ const UserServicesCom: FC = () => {
 
       {/* UNPAID SERVICE CONFIRMATION POPUP */}
       {unpaidConfirmation && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-[2rem] p-6 sm:p-7 max-w-md w-full shadow-2xl border border-gray-100 relative text-center space-y-5 animate-in zoom-in-95 duration-200">
+        <div role="dialog" aria-modal="true" className="zc-modal-overlay z-50 animate-in fade-in duration-200">
+          <div className="bg-surface rounded-xl p-6 sm:p-7 max-w-md w-full shadow-lg border border-gray-100 relative text-center space-y-5 animate-in zoom-in-95 duration-200">
             <button
+              type="button" aria-label="Close" data-zc-close
               onClick={() => setUnpaidConfirmation(null)}
-              className="absolute top-5 right-5 p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+              className="absolute top-3 right-3 sm:top-5 sm:right-5 p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
             >
               <FiX className="w-5 h-5" />
             </button>
@@ -754,30 +755,30 @@ const UserServicesCom: FC = () => {
             </div>
 
             <div>
-              <span className="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-extrabold mb-2">
+              <span className="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold mb-2">
                 {unpaidConfirmation.sourceLabel} • ₹0
               </span>
-              <h3 className="font-heading text-2xl font-extrabold text-gray-900">
+              <h3 className="font-heading text-2xl font-bold text-gray-900">
                 Service Booked!
               </h3>
               <p className="text-[13px] text-gray-500 font-medium mt-1">
                 Your <strong>{unpaidConfirmation.serviceTitle}</strong> is confirmed under your active plan benefits.
               </p>
-              <p className="text-[11px] font-mono font-bold text-[#5301ab] mt-1.5">
+              <p className="text-[11px] font-mono font-bold text-brand mt-1.5">
                 Booking ID: {unpaidConfirmation.bookingCode}
               </p>
             </div>
 
-            <div className="bg-gray-50 rounded-2xl border border-gray-100 p-4 space-y-2.5 text-[13px] text-left">
+            <div className="bg-gray-50 rounded-xl border border-gray-100 p-4 space-y-2.5 text-[13px] text-left">
               <div className="flex items-center justify-between">
                 <span className="text-gray-500 font-semibold flex items-center gap-2">
-                  <FiCalendar className="w-4 h-4 text-[#5301ab]" /> Date
+                  <FiCalendar className="w-4 h-4 text-brand" /> Date
                 </span>
                 <span className="font-bold text-gray-900">{unpaidConfirmation.date}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-gray-500 font-semibold flex items-center gap-2">
-                  <FiClock className="w-4 h-4 text-[#5301ab]" /> Slot
+                  <FiClock className="w-4 h-4 text-brand" /> Slot
                 </span>
                 <span className="font-bold text-gray-900">{unpaidConfirmation.time}</span>
               </div>
@@ -796,7 +797,7 @@ const UserServicesCom: FC = () => {
             <button
               type="button"
               onClick={() => setUnpaidConfirmation(null)}
-              className="w-full py-3 px-5 rounded-full bg-[#5301ab] hover:bg-[#43008a] text-white text-[13px] font-bold shadow-md shadow-[#5301ab]/20 transition-all"
+              className="w-full py-3 px-5 rounded-full bg-primary hover:bg-primary-hover text-white text-[13px] font-bold shadow-md shadow-primary/20 transition-all"
             >
               Done
             </button>
@@ -806,13 +807,13 @@ const UserServicesCom: FC = () => {
 
       {/* GENERIC PAID / DISCOUNTED SERVICE BOOKING FLOW MODAL */}
       {paidFlowService && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-[2rem] max-w-md w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-gray-100 relative animate-in zoom-in-95 duration-200">
+        <div role="dialog" aria-modal="true" className="zc-modal-overlay zc-modal-full z-50 animate-in fade-in duration-200">
+          <div className="bg-surface rounded-xl max-w-md w-full max-h-[92dvh] overflow-y-auto shadow-lg border border-gray-100 relative animate-in zoom-in-95 duration-200">
             <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-              <h2 className="font-heading text-[16px] font-extrabold text-gray-900">
+              <h2 className="font-heading text-[16px] font-bold text-gray-900">
                 {paidStep === 'confirm-pay' ? 'Confirm & Pay' : 'Booking Confirmed'}
               </h2>
-              <button
+              <button aria-label="Close" data-zc-close
                 type="button"
                 onClick={() => setPaidFlowService(null)}
                 className="p-2 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
@@ -824,13 +825,13 @@ const UserServicesCom: FC = () => {
             <div className="p-6">
               {paidStep === 'confirm-pay' ? (
                 <div className="space-y-5">
-                  <div className="rounded-2xl bg-[#f5f3ff] border border-purple-100 p-4 flex items-center justify-between gap-3">
+                  <div className="rounded-xl bg-brand-soft border border-purple-100 p-4 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${paidFlowService.iconBg} ${paidFlowService.iconColor}`}>
                         {paidFlowService.icon}
                       </div>
                       <div>
-                        <p className="text-[14px] font-extrabold text-gray-900">{paidFlowService.title}</p>
+                        <p className="text-[14px] font-bold text-gray-900">{paidFlowService.title}</p>
                         <p className="text-[11px] font-medium text-gray-500">
                           {paidFlowService.serviceTier === 'discount' && paidFlowService.discountBadge
                             ? `${activeSubscription?.plan_name || 'Plan'} • ${paidFlowService.discountBadge}`
@@ -846,7 +847,7 @@ const UserServicesCom: FC = () => {
                           {paidFlowService.paidPrice}
                         </p>
                       )}
-                      <span className="font-heading text-xl font-black text-[#5301ab]">
+                      <span className="font-heading text-xl font-bold text-brand">
                         ₹{getEffectivePaidAmount(paidFlowService).toLocaleString('en-IN')}
                       </span>
                     </div>
@@ -858,7 +859,7 @@ const UserServicesCom: FC = () => {
                       <select
                         value={paidDate}
                         onChange={(e) => setPaidDate(e.target.value)}
-                        className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[12px] font-bold text-gray-800 bg-white outline-none focus:border-[#5301ab]"
+                        className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[12px] font-bold text-gray-800 bg-surface outline-none focus:border-primary"
                       >
                         <option value="Thu, Nov 14, 2026">Thu, Nov 14, 2026</option>
                         <option value="Fri, Nov 15, 2026">Fri, Nov 15, 2026</option>
@@ -870,7 +871,7 @@ const UserServicesCom: FC = () => {
                       <select
                         value={paidTime}
                         onChange={(e) => setPaidTime(e.target.value)}
-                        className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[12px] font-bold text-gray-800 bg-white outline-none focus:border-[#5301ab]"
+                        className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[12px] font-bold text-gray-800 bg-surface outline-none focus:border-primary"
                       >
                         <option value="09:00 AM">09:00 AM</option>
                         <option value="10:30 AM">10:30 AM</option>
@@ -881,20 +882,20 @@ const UserServicesCom: FC = () => {
                   </div>
 
                   <div className="space-y-2.5">
-                    <p className="text-[12px] font-extrabold text-gray-900">Payment Method</p>
+                    <p className="text-[12px] font-bold text-gray-900">Payment Method</p>
                     <div className="space-y-2">
                       {[
                         { id: 'UPI' as PaymentMethod, label: 'UPI (GPay / PhonePe / Paytm)', icon: <FiSmartphone className="w-4 h-4 text-emerald-600" /> },
                         { id: 'Card' as PaymentMethod, label: 'Debit / Credit Card', icon: <FiCreditCard className="w-4 h-4 text-blue-600" /> },
-                        { id: 'NetBanking' as PaymentMethod, label: 'Net Banking', icon: <FiGlobe className="w-4 h-4 text-[#5301ab]" /> },
+                        { id: 'NetBanking' as PaymentMethod, label: 'Net Banking', icon: <FiGlobe className="w-4 h-4 text-brand" /> },
                         { id: 'Wallet' as PaymentMethod, label: 'Wallet', icon: <FiBriefcase className="w-4 h-4 text-amber-600" /> }
                       ].map((method) => (
                         <label
                           key={method.id}
-                          className={`flex items-center gap-3 p-3 rounded-2xl border cursor-pointer transition-all ${
+                          className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
                             paidPaymentMethod === method.id
-                              ? 'bg-[#f5f3ff] border-[#5301ab] shadow-xs'
-                              : 'bg-white border-gray-200 hover:bg-gray-50'
+                              ? 'bg-brand-soft border-primary shadow-xs'
+                              : 'bg-surface border-gray-200 hover:bg-gray-50'
                           }`}
                         >
                           <input
@@ -902,7 +903,7 @@ const UserServicesCom: FC = () => {
                             name="genericPaidMethod"
                             checked={paidPaymentMethod === method.id}
                             onChange={() => setPaidPaymentMethod(method.id)}
-                            className="w-4 h-4 text-[#5301ab] focus:ring-[#5301ab]"
+                            className="w-4 h-4 text-brand focus:ring-primary"
                           />
                           {method.icon}
                           <span className="text-[13px] font-bold text-gray-800">{method.label}</span>
@@ -921,7 +922,7 @@ const UserServicesCom: FC = () => {
                     type="button"
                     disabled={paidSubmitting}
                     onClick={handleConfirmGenericPaidBooking}
-                    className="w-full py-3.5 px-5 rounded-full bg-[#5301ab] hover:bg-[#43008a] disabled:opacity-60 text-white text-[13px] font-bold inline-flex items-center justify-center gap-2 shadow-md shadow-[#5301ab]/20 transition-all"
+                    className="w-full py-3.5 px-5 rounded-full bg-primary hover:bg-primary-hover disabled:opacity-60 text-white text-[13px] font-bold inline-flex items-center justify-center gap-2 shadow-md shadow-primary/20 transition-all"
                   >
                     {paidSubmitting ? (
                       <>
@@ -941,15 +942,15 @@ const UserServicesCom: FC = () => {
                     <FiCheckCircle className="w-8 h-8" />
                   </div>
                   <div>
-                    <h3 className="font-heading text-2xl font-extrabold text-gray-900">Service Booked!</h3>
+                    <h3 className="font-heading text-2xl font-bold text-gray-900">Service Booked!</h3>
                     <p className="text-[13px] text-gray-500 font-medium mt-1">
                       Your <strong>{paidFlowService.title}</strong> is confirmed.
                     </p>
-                    <p className="text-[11px] font-mono font-bold text-[#5301ab] mt-1.5">
+                    <p className="text-[11px] font-mono font-bold text-brand mt-1.5">
                       Booking ID: {paidConfirmedCode}
                     </p>
                   </div>
-                  <div className="bg-gray-50 rounded-2xl border border-gray-100 p-4 space-y-2.5 text-[13px] text-left">
+                  <div className="bg-gray-50 rounded-xl border border-gray-100 p-4 space-y-2.5 text-[13px] text-left">
                     <div className="flex items-center justify-between">
                       <span className="text-gray-500 font-semibold">Date</span>
                       <span className="font-bold text-gray-900">{paidDate}</span>
@@ -968,7 +969,7 @@ const UserServicesCom: FC = () => {
                   <button
                     type="button"
                     onClick={() => setPaidFlowService(null)}
-                    className="w-full py-3 px-5 rounded-full bg-[#5301ab] hover:bg-[#43008a] text-white text-[13px] font-bold shadow-md shadow-[#5301ab]/20 transition-all"
+                    className="w-full py-3 px-5 rounded-full bg-primary hover:bg-primary-hover text-white text-[13px] font-bold shadow-md shadow-primary/20 transition-all"
                   >
                     Done
                   </button>
@@ -981,7 +982,7 @@ const UserServicesCom: FC = () => {
 
       {/* Booking / Action Toast */}
       {bookingToast && (
-        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-3.5 rounded-2xl flex items-center justify-between shadow-sm animate-in slide-in-from-top-4 duration-300">
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-3.5 rounded-xl flex items-center justify-between shadow-sm animate-in slide-in-from-top-4 duration-300">
           <div className="flex items-center gap-3">
             <FiCheckCircle className="w-5 h-5 text-emerald-600 shrink-0" />
             <span className="text-[13px] font-bold">{bookingToast}</span>
@@ -994,17 +995,18 @@ const UserServicesCom: FC = () => {
 
       {/* Add Insurance Modal */}
       {showAddInsuranceModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/50 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl border border-gray-100 relative animate-in zoom-in-95 duration-200">
+        <div role="dialog" aria-modal="true" className="zc-modal-overlay zc-modal-full z-50 animate-in fade-in duration-200">
+          <div className="bg-surface rounded-xl p-6 sm:p-7 max-w-md w-full shadow-lg border border-gray-100 relative animate-in zoom-in-95 duration-200">
             <button
+              type="button" aria-label="Close" data-zc-close
               onClick={() => { setShowAddInsuranceModal(false); setFormErrors({}); }}
-              className="absolute top-5 right-5 p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+              className="absolute top-3 right-3 sm:top-5 sm:right-5 p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
             >
               <FiX className="w-5 h-5" />
             </button>
 
             <div className="flex items-center gap-3.5 mb-5">
-              <div className="w-11 h-11 rounded-2xl bg-purple-100 text-[#5301ab] flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-purple-100 text-brand flex items-center justify-center shrink-0">
                 <FiShield className="w-5 h-5" />
               </div>
               <div>
@@ -1022,7 +1024,7 @@ const UserServicesCom: FC = () => {
                   onChange={(e) => { setInsForm({ ...insForm, partnerName: e.target.value }); setFormErrors({ ...formErrors, partnerName: '' }); }}
                   placeholder="e.g. WellCare Insurance"
                   className={`w-full px-3.5 py-2.5 rounded-xl border text-[13px] outline-none transition-all ${
-                    formErrors.partnerName ? 'border-red-500 bg-red-50/40' : 'border-gray-200 focus:border-[#5301ab]'
+                    formErrors.partnerName ? 'border-red-500 bg-red-50/40' : 'border-gray-200 focus:border-primary'
                   }`}
                 />
                 {formErrors.partnerName && <p className="text-red-500 text-[11px] font-semibold mt-1">{formErrors.partnerName}</p>}
@@ -1033,7 +1035,7 @@ const UserServicesCom: FC = () => {
                 <select
                   value={insForm.planName}
                   onChange={(e) => setInsForm({ ...insForm, planName: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-[#5301ab] text-[13px] outline-none bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-primary text-[13px] outline-none bg-surface"
                 >
                   <option value="Corporate Health Plan">Corporate Health Plan</option>
                   <option value="Family Floater Plan">Family Floater Plan</option>
@@ -1049,7 +1051,7 @@ const UserServicesCom: FC = () => {
                   onChange={(e) => { setInsForm({ ...insForm, policyNumber: e.target.value }); setFormErrors({ ...formErrors, policyNumber: '' }); }}
                   placeholder="e.g. WCI-2026-884920"
                   className={`w-full px-3.5 py-2.5 rounded-xl border text-[13px] outline-none transition-all ${
-                    formErrors.policyNumber ? 'border-red-500 bg-red-50/40' : 'border-gray-200 focus:border-[#5301ab]'
+                    formErrors.policyNumber ? 'border-red-500 bg-red-50/40' : 'border-gray-200 focus:border-primary'
                   }`}
                 />
                 {formErrors.policyNumber && <p className="text-red-500 text-[11px] font-semibold mt-1">{formErrors.policyNumber}</p>}
@@ -1065,7 +1067,7 @@ const UserServicesCom: FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#5301ab] hover:bg-[#43008a] text-white text-[13px] font-bold shadow-md shadow-[#5301ab]/20 transition-all"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-[13px] font-bold shadow-md shadow-primary/20 transition-all"
                 >
                   <FiCheck className="w-4 h-4" /> Link Insurance
                 </button>
@@ -1077,17 +1079,18 @@ const UserServicesCom: FC = () => {
 
       {/* View Insurance Details Modal */}
       {showDetailsModal && insurance && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/50 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl border border-gray-100 relative space-y-5 animate-in zoom-in-95 duration-200">
+        <div role="dialog" aria-modal="true" className="zc-modal-overlay z-50 animate-in fade-in duration-200">
+          <div className="bg-surface rounded-xl p-6 sm:p-7 max-w-md w-full shadow-lg border border-gray-100 relative space-y-5 animate-in zoom-in-95 duration-200">
             <button
+              type="button" aria-label="Close" data-zc-close
               onClick={() => setShowDetailsModal(false)}
-              className="absolute top-5 right-5 p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+              className="absolute top-3 right-3 sm:top-5 sm:right-5 p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
             >
               <FiX className="w-5 h-5" />
             </button>
 
             <div className="flex items-center gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-purple-100 text-[#5301ab] flex items-center justify-center shrink-0">
+              <div className="w-12 h-12 rounded-xl bg-purple-100 text-brand flex items-center justify-center shrink-0">
                 <FiShield className="w-6 h-6" />
               </div>
               <div>
@@ -1098,22 +1101,22 @@ const UserServicesCom: FC = () => {
               </div>
             </div>
 
-            <div className="bg-gray-50 rounded-2xl p-4 border border-gray-100 space-y-3 text-[13px]">
+            <div className="bg-gray-50 rounded-xl p-4 border border-gray-100 space-y-3 text-[13px]">
               <div className="flex items-center justify-between">
                 <span className="text-gray-500 font-medium flex items-center gap-1.5">
-                  <FiFileText className="w-3.5 h-3.5 text-[#5301ab]" /> Plan Name
+                  <FiFileText className="w-3.5 h-3.5 text-brand" /> Plan Name
                 </span>
                 <span className="font-bold text-gray-900">{insurance.planName}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-gray-500 font-medium flex items-center gap-1.5">
-                  <FiShield className="w-3.5 h-3.5 text-[#5301ab]" /> Policy Number
+                  <FiShield className="w-3.5 h-3.5 text-brand" /> Policy Number
                 </span>
-                <span className="font-mono font-bold text-[#5301ab]">{insurance.policyNumber}</span>
+                <span className="font-mono font-bold text-brand">{insurance.policyNumber}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-gray-500 font-medium flex items-center gap-1.5">
-                  <FiCalendar className="w-3.5 h-3.5 text-[#5301ab]" /> Valid Until
+                  <FiCalendar className="w-3.5 h-3.5 text-brand" /> Valid Until
                 </span>
                 <span className="font-bold text-gray-900">{insurance.validTill}</span>
               </div>
@@ -1128,7 +1131,7 @@ const UserServicesCom: FC = () => {
               </button>
               <button
                 onClick={() => setShowDetailsModal(false)}
-                className="px-5 py-2.5 rounded-xl bg-[#5301ab] hover:bg-[#43008a] text-white text-[13px] font-bold"
+                className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-[13px] font-bold"
               >
                 Close
               </button>
@@ -1140,35 +1143,33 @@ const UserServicesCom: FC = () => {
       {/* =========================================================
           1. PREMIUM HERO BANNER (SUBSCRIPTION / INSURANCE / INDIVIDUAL)
          ========================================================= */}
-      <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#5301ab] via-[#6610c7] to-[#3c007d] text-white p-6 sm:p-8 lg:p-9 shadow-[0_14px_38px_-12px_rgba(83,1,171,0.45)]">
-        <div className="pointer-events-none absolute -top-24 -right-20 w-80 h-80 rounded-full bg-[#fd5800]/25 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/4 w-72 h-72 rounded-full bg-purple-400/20 blur-3xl" />
+      <div className="relative overflow-hidden rounded-xl bg-surface border border-line text-fg p-4 sm:p-5 lg:p-6 shadow-xs">
 
         <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
           <div className="space-y-3 max-w-xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/15 text-[11px] font-bold tracking-wide">
+            <div className="inline-flex items-center gap-2 text-[12px] font-semibold text-fg-subtle">
               {hasActiveSubscription ? (
                 <>
-                  <FiAward className="w-3.5 h-3.5 text-orange-300" />
+                  <FiAward className="w-3.5 h-3.5 text-accent" />
                   <span>{activeSubscription?.plan_name} Active • Free Quotas & Discounts Unlocked</span>
                 </>
               ) : hasActiveInsurance ? (
                 <>
-                  <FiGift className="w-3.5 h-3.5 text-orange-300" />
+                  <FiGift className="w-3.5 h-3.5 text-accent" />
                   <span>Insurance Onboarded • Free Quota + Member Rates</span>
                 </>
               ) : (
                 <>
-                  <FiUser className="w-3.5 h-3.5 text-orange-300" />
+                  <FiUser className="w-3.5 h-3.5 text-accent" />
                   <span>Individual Account • Special Member Pricing</span>
                 </>
               )}
             </div>
 
-            <h1 className="font-heading text-2xl sm:text-3xl lg:text-[34px] font-extrabold tracking-tight leading-tight">
+            <h1 className="font-heading text-2xl sm:text-[26px] lg:text-[28px] font-bold tracking-tight leading-tight">
               {hasAnyPlan ? 'Sponsored & Plan Services' : 'Healthcare Services'}
             </h1>
-            <p className="text-[14px] text-purple-100/90 font-medium leading-relaxed">
+            <p className="text-[14px] text-fg-muted font-medium leading-relaxed">
               {hasActiveSubscription
                 ? `Your ${activeSubscription?.plan_name} unlocks free ₹0 consultations, diagnostic & pharmacy discounts, and member pricing. Exhausted quotas automatically continue at paid rates.`
                 : hasActiveInsurance && insurance
@@ -1180,14 +1181,14 @@ const UserServicesCom: FC = () => {
               {hasActiveSubscription ? (
                 <button
                   onClick={() => navigate('/user/subscription')}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#fd5800] hover:bg-[#e55000] text-white text-[13px] font-bold shadow-lg shadow-[#fd5800]/30 transition-all"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-[13px] font-bold shadow-xs transition-all"
                 >
                   Manage Subscription <FiArrowRight className="w-3.5 h-3.5" />
                 </button>
               ) : (
                 <button
                   onClick={() => navigate('/user/subscription')}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#fd5800] hover:bg-[#e55000] text-white text-[13px] font-bold shadow-lg shadow-[#fd5800]/30 transition-all"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-[13px] font-bold shadow-xs transition-all"
                 >
                   <FiAward className="w-4 h-4" /> Explore Subscription Plans
                 </button>
@@ -1196,14 +1197,14 @@ const UserServicesCom: FC = () => {
               {hasActiveInsurance ? (
                 <button
                   onClick={() => setShowDetailsModal(true)}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[13px] font-semibold backdrop-blur-md transition-all"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface hover:bg-surface-2 border border-line text-fg text-[13px] font-semibold transition-all"
                 >
                   View Insurance <FiExternalLink className="w-3.5 h-3.5" />
                 </button>
               ) : (
                 <button
                   onClick={() => setShowAddInsuranceModal(true)}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[13px] font-semibold backdrop-blur-md transition-all"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface hover:bg-surface-2 border border-line text-fg text-[13px] font-semibold transition-all"
                 >
                   <FiPlus className="w-3.5 h-3.5" /> Link Insurance
                 </button>
@@ -1212,94 +1213,94 @@ const UserServicesCom: FC = () => {
           </div>
 
           {/* Right Glassmorphic Coverage Card */}
-          <div className="bg-white/10 backdrop-blur-xl rounded-2xl p-5 border border-white/15 w-full xl:w-auto xl:min-w-[390px] space-y-4">
+          <div className="bg-surface-2 rounded-xl p-5 border border-line w-full xl:w-auto xl:min-w-[390px] space-y-4">
             {loadingSub ? (
-              <div className="py-6 flex items-center justify-center gap-2 text-purple-100 text-[13px] font-semibold">
+              <div className="py-6 flex items-center justify-center gap-2 text-fg-muted text-[13px] font-semibold">
                 <FiLoader className="w-4 h-4 animate-spin" /> Loading your active plan...
               </div>
             ) : hasActiveSubscription && activeSubscription ? (
               <>
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-                      <FiAward className="w-5 h-5 text-orange-300" />
+                    <div className="w-10 h-10 rounded-xl bg-surface-2 flex items-center justify-center shrink-0">
+                      <FiAward className="w-5 h-5 text-accent" />
                     </div>
                     <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-purple-200">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-fg-muted">
                         Active Subscription
                       </p>
-                      <p className="text-[15px] font-extrabold text-white leading-tight mt-0.5">
+                      <p className="text-[15px] font-bold text-fg leading-tight mt-0.5">
                         {activeSubscription.plan_name}
                       </p>
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-400/20 border border-emerald-400/30 text-emerald-300 text-[11px] font-bold">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-400/30 text-emerald-600 text-[11px] font-bold">
                     <FiCheckCircle className="w-3 h-3" /> Active
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 divide-x divide-white/15 pt-3 border-t border-white/15">
+                <div className="grid grid-cols-2 divide-x divide-line pt-3 border-t border-line">
                   <div className="pr-4">
-                    <p className="text-[10px] font-medium text-purple-200">Coverage</p>
-                    <p className="text-[13px] font-bold text-white mt-0.5 truncate">{activeSubscription.family_access}</p>
+                    <p className="text-[11px] font-medium text-fg-muted">Coverage</p>
+                    <p className="text-[13px] font-bold text-fg mt-0.5 truncate">{activeSubscription.family_access}</p>
                   </div>
                   <div className="pl-4">
-                    <p className="text-[10px] font-medium text-purple-200">Valid Until</p>
-                    <p className="text-[13px] font-bold text-emerald-300 mt-0.5">{formatDate(activeSubscription.end_date)}</p>
+                    <p className="text-[11px] font-medium text-fg-muted">Valid Until</p>
+                    <p className="text-[13px] font-bold text-emerald-600 mt-0.5">{formatDate(activeSubscription.end_date)}</p>
                   </div>
                 </div>
               </>
             ) : hasActiveInsurance && insurance ? (
-              <div onClick={() => setShowDetailsModal(true)} className="cursor-pointer space-y-4 group">
+              <div role="button" tabIndex={0} onClick={() => setShowDetailsModal(true)} className="cursor-pointer space-y-4 group">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-                      <FiShield className="w-5 h-5 text-orange-300" />
+                    <div className="w-10 h-10 rounded-xl bg-surface-2 flex items-center justify-center shrink-0">
+                      <FiShield className="w-5 h-5 text-accent" />
                     </div>
                     <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-purple-200">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-fg-muted">
                         Insurance Partner
                       </p>
-                      <p className="text-[15px] font-extrabold text-white leading-tight mt-0.5">
+                      <p className="text-[15px] font-bold text-fg leading-tight mt-0.5">
                         {insurance.partnerName}
                       </p>
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-400/20 border border-emerald-400/30 text-emerald-300 text-[11px] font-bold">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-400/30 text-emerald-600 text-[11px] font-bold">
                     <FiCheckCircle className="w-3 h-3" /> {insurance.status}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 divide-x divide-white/15 pt-3 border-t border-white/15">
+                <div className="grid grid-cols-2 divide-x divide-line pt-3 border-t border-line">
                   <div className="pr-4">
-                    <p className="text-[10px] font-medium text-purple-200">Plan</p>
-                    <p className="text-[13px] font-bold text-white mt-0.5 truncate">{insurance.planName}</p>
+                    <p className="text-[11px] font-medium text-fg-muted">Plan</p>
+                    <p className="text-[13px] font-bold text-fg mt-0.5 truncate">{insurance.planName}</p>
                   </div>
                   <div className="pl-4 flex items-center justify-between">
                     <div>
-                      <p className="text-[10px] font-medium text-purple-200">Policy ID</p>
-                      <p className="font-mono text-[12px] font-bold text-emerald-300 mt-0.5">{insurance.policyNumber}</p>
+                      <p className="text-[11px] font-medium text-fg-muted">Policy ID</p>
+                      <p className="font-mono text-[12px] font-bold text-emerald-600 mt-0.5">{insurance.policyNumber}</p>
                     </div>
-                    <FiChevronRight className="w-4 h-4 text-white/70 group-hover:translate-x-0.5 transition-transform" />
+                    <FiChevronRight className="w-4 h-4 text-fg-subtle group-hover:translate-x-0.5 transition-transform" />
                   </div>
                 </div>
               </div>
             ) : (
               <div className="space-y-4">
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-orange-400/20 text-orange-300 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-orange-400/20 text-accent flex items-center justify-center shrink-0">
                     <FiAlertCircle className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="text-[15px] font-extrabold text-white leading-tight">Individual Member Account</p>
-                    <p className="text-[12px] text-purple-100/90 font-medium mt-1 leading-relaxed">
+                    <p className="text-[15px] font-bold text-fg leading-tight">Individual Member Account</p>
+                    <p className="text-[12px] text-fg-muted font-medium mt-1 leading-relaxed">
                       Subscribe to a Zoro Care plan or link your insurance policy to unlock ₹0 services & discounts.
                     </p>
                   </div>
                 </div>
                 <button
                   onClick={() => navigate('/user/subscription')}
-                  className="w-full py-2.5 px-4 rounded-xl bg-white text-[#5301ab] hover:bg-purple-50 text-[12px] font-bold inline-flex items-center justify-center gap-1.5 shadow-sm transition-all"
+                  className="w-full py-2.5 px-4 rounded-xl bg-primary text-white hover:bg-primary-hover text-[12px] font-bold inline-flex items-center justify-center gap-1.5 shadow-sm transition-all"
                 >
                   <FiAward className="w-4 h-4" /> View Subscription Plans
                 </button>
@@ -1316,7 +1317,7 @@ const UserServicesCom: FC = () => {
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
             <div>
-              <h2 className="font-heading text-xl sm:text-[22px] font-extrabold text-gray-900 tracking-tight">
+              <h2 className="font-heading text-xl sm:text-[22px] font-bold text-gray-900 tracking-tight">
                 Sponsored & Included Services (Unpaid • ₹0)
               </h2>
               <p className="text-[13px] text-gray-500 font-medium mt-0.5">
@@ -1329,15 +1330,15 @@ const UserServicesCom: FC = () => {
           </div>
 
           {unpaidSponsoredServices.length === 0 ? (
-            <div className="rounded-3xl bg-gray-50 border border-dashed border-gray-200 p-8 text-center space-y-2">
-              <FiActivity className="w-7 h-7 text-[#5301ab] mx-auto" />
+            <div className="rounded-xl bg-gray-50 border border-dashed border-gray-200 p-8 text-center space-y-2">
+              <FiActivity className="w-7 h-7 text-brand mx-auto" />
               <p className="text-[14px] font-bold text-gray-900">All Free Quotas Completed</p>
               <p className="text-[12px] text-gray-500 font-medium">
                 Your services have been automatically moved to Paid Services below at member rates.
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
               {unpaidSponsoredServices.map((service) => {
                 const total = service.totalLimit ?? 1;
                 const used = service.usedValue ?? 0;
@@ -1348,7 +1349,7 @@ const UserServicesCom: FC = () => {
                 return (
                   <div
                     key={service.id}
-                    className={`bg-white rounded-3xl border border-gray-100 overflow-hidden flex flex-col justify-between shadow-[0_6px_24px_-12px_rgba(0,0,0,0.06)] hover:shadow-[0_16px_34px_-14px_rgba(83,1,171,0.18)] hover:-translate-y-1 transition-all duration-300 group ${service.hoverBorder}`}
+                    className={`bg-surface rounded-xl border border-gray-100 overflow-hidden flex flex-col justify-between shadow-xs hover:shadow-md hover:-translate-y-1 transition-all duration-300 group ${service.hoverBorder}`}
                   >
                     <div className="relative h-36 w-full overflow-hidden bg-gray-100">
                       <img
@@ -1358,7 +1359,7 @@ const UserServicesCom: FC = () => {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-black/5 to-transparent" />
 
-                      <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-extrabold tracking-wide shadow-sm backdrop-blur-md bg-emerald-500 text-white">
+                      <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wide shadow-sm bg-emerald-500 text-white">
                         {service.sourceLabel === 'Subscription' ? 'Plan Included • ₹0' : 'Sponsored • ₹0'}
                       </span>
 
@@ -1371,7 +1372,7 @@ const UserServicesCom: FC = () => {
 
                     <div className="p-5 flex flex-col flex-1 justify-between">
                       <div>
-                        <h3 className="font-heading text-[16px] font-extrabold text-gray-900 group-hover:text-[#5301ab] transition-colors">
+                        <h3 className="font-heading text-[16px] font-bold text-gray-900 group-hover:text-brand transition-colors">
                           {service.title}
                         </h3>
 
@@ -1383,7 +1384,7 @@ const UserServicesCom: FC = () => {
                           <div className="space-y-1.5">
                             <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
                               <div
-                                className="h-full rounded-full bg-gradient-to-r from-[#5301ab] to-[#fd5800] transition-all duration-500"
+                                className="h-full rounded-full bg-primary transition-all duration-500"
                                 style={{ width: `${Math.max(usagePercent, 6)}%` }}
                               />
                             </div>
@@ -1409,7 +1410,7 @@ const UserServicesCom: FC = () => {
                         type="button"
                         disabled={isBooking}
                         onClick={() => handleBookUnpaidService(service)}
-                        className="w-full mt-5 py-2.5 px-4 rounded-full bg-[#5301ab] hover:bg-[#43008a] disabled:opacity-60 text-white text-[12px] font-bold inline-flex items-center justify-center gap-1.5 shadow-md shadow-[#5301ab]/20 transition-all"
+                        className="w-full mt-5 py-2.5 px-4 rounded-full bg-primary hover:bg-primary-hover disabled:opacity-60 text-white text-[12px] font-bold inline-flex items-center justify-center gap-1.5 shadow-md shadow-primary/20 transition-all"
                       >
                         {isBooking ? (
                           <>
@@ -1429,8 +1430,8 @@ const UserServicesCom: FC = () => {
             </div>
           )}
 
-          <div className="rounded-2xl bg-gradient-to-r from-[#faf8ff] to-[#f3e8ff]/60 border border-purple-100 px-5 py-3.5 flex items-center gap-3 text-[12px] text-gray-600 font-medium">
-            <div className="w-7 h-7 rounded-lg bg-white text-[#5301ab] shadow-xs flex items-center justify-center shrink-0">
+          <div className="rounded-xl bg-brand-soft border border-purple-100 px-5 py-3.5 flex items-center gap-3 text-[12px] text-gray-600 font-medium">
+            <div className="w-7 h-7 rounded-lg bg-surface text-brand shadow-xs flex items-center justify-center shrink-0">
               <FiInfo className="w-4 h-4" />
             </div>
             <p>
@@ -1447,26 +1448,26 @@ const UserServicesCom: FC = () => {
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
             <div>
-              <h2 className="font-heading text-xl sm:text-[22px] font-extrabold text-gray-900 tracking-tight">
+              <h2 className="font-heading text-xl sm:text-[22px] font-bold text-gray-900 tracking-tight">
                 Discounted Services ({activeSubscription?.plan_name})
               </h2>
               <p className="text-[13px] text-gray-500 font-medium mt-0.5">
                 Exclusive subscription discounts automatically applied at checkout.
               </p>
             </div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-50 text-[#fd5800] border border-orange-200/70 text-[11px] font-bold self-start sm:self-auto">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-50 text-accent border border-orange-200/70 text-[11px] font-bold self-start sm:self-auto">
               <FiTag className="w-3.5 h-3.5" /> {discountedServices.length} Discounted Services
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
             {discountedServices.map((service) => {
               const discountedPrice = getEffectivePaidAmount(service);
 
               return (
                 <div
                   key={service.id}
-                  className={`bg-white rounded-3xl border border-orange-100 overflow-hidden flex flex-col justify-between shadow-[0_6px_24px_-12px_rgba(253,88,0,0.08)] hover:shadow-[0_16px_34px_-14px_rgba(253,88,0,0.18)] hover:-translate-y-1 transition-all duration-300 group ${service.hoverBorder}`}
+                  className={`bg-surface rounded-xl border border-orange-100 overflow-hidden flex flex-col justify-between shadow-[0_6px_24px_-12px_rgba(253,88,0,0.08)] hover:shadow-[0_16px_34px_-14px_rgba(253,88,0,0.18)] hover:-translate-y-1 transition-all duration-300 group ${service.hoverBorder}`}
                 >
                   <div className="relative h-36 w-full overflow-hidden bg-gray-100">
                     <img
@@ -1476,7 +1477,7 @@ const UserServicesCom: FC = () => {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-black/5 to-transparent" />
 
-                    <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-extrabold tracking-wide shadow-sm backdrop-blur-md bg-[#fd5800] text-white">
+                    <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wide shadow-sm bg-accent text-white">
                       {service.discountBadge}
                     </span>
 
@@ -1489,7 +1490,7 @@ const UserServicesCom: FC = () => {
 
                   <div className="p-5 flex flex-col flex-1 justify-between">
                     <div>
-                      <h3 className="font-heading text-[16px] font-extrabold text-gray-900 group-hover:text-[#5301ab] transition-colors">
+                      <h3 className="font-heading text-[16px] font-bold text-gray-900 group-hover:text-brand transition-colors">
                         {service.title}
                       </h3>
 
@@ -1498,7 +1499,7 @@ const UserServicesCom: FC = () => {
                       </p>
 
                       <div className="flex items-baseline gap-2 pt-3">
-                        <span className="font-heading text-2xl font-black text-[#5301ab]">
+                        <span className="font-heading text-2xl font-bold text-brand">
                           ₹{discountedPrice.toLocaleString('en-IN')}
                         </span>
                         <span className="text-[12px] font-semibold text-gray-400 line-through">
@@ -1511,7 +1512,7 @@ const UserServicesCom: FC = () => {
                     <button
                       type="button"
                       onClick={() => handleBookPaidService(service)}
-                      className="w-full mt-5 py-2.5 px-4 rounded-full bg-[#fd5800] hover:bg-[#e55000] text-white text-[12px] font-bold inline-flex items-center justify-center gap-1.5 shadow-md shadow-[#fd5800]/20 transition-all"
+                      className="w-full mt-5 py-2.5 px-4 rounded-full bg-accent hover:bg-accent-hover text-white text-[12px] font-bold inline-flex items-center justify-center gap-1.5 shadow-md shadow-accent/20 transition-all"
                     >
                       Book with Discount
                       <FiArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -1530,7 +1531,7 @@ const UserServicesCom: FC = () => {
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
           <div>
-            <h2 className="font-heading text-xl sm:text-[22px] font-extrabold text-gray-900 tracking-tight">
+            <h2 className="font-heading text-xl sm:text-[22px] font-bold text-gray-900 tracking-tight">
               {hasAnyPlan ? 'Paid Services' : 'Available Services (Paid)'}
             </h2>
             <p className="text-[13px] text-gray-500 font-medium mt-0.5">
@@ -1539,19 +1540,19 @@ const UserServicesCom: FC = () => {
                 : 'Book consultations, lab tests, dental, eye care, and wellness packages at transparent member rates.'}
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-purple-50 text-[#5301ab] border border-purple-100 text-[11px] font-bold self-start sm:self-auto">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-purple-50 text-brand border border-purple-100 text-[11px] font-bold self-start sm:self-auto">
             {paidServices.length} Services Available
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
           {paidServices.map((service) => {
             const isConvertedFromUnpaid = service.serviceTier === 'unpaid';
 
             return (
               <div
                 key={service.id}
-                className={`bg-white rounded-3xl border border-gray-100 overflow-hidden flex flex-col justify-between shadow-[0_6px_24px_-12px_rgba(0,0,0,0.06)] hover:shadow-[0_16px_34px_-14px_rgba(83,1,171,0.18)] hover:-translate-y-1 transition-all duration-300 group ${service.hoverBorder}`}
+                className={`bg-surface rounded-xl border border-gray-100 overflow-hidden flex flex-col justify-between shadow-xs hover:shadow-md hover:-translate-y-1 transition-all duration-300 group ${service.hoverBorder}`}
               >
                 <div className="relative h-36 w-full overflow-hidden bg-gray-100">
                   <img
@@ -1562,10 +1563,10 @@ const UserServicesCom: FC = () => {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-black/5 to-transparent" />
 
                   <span
-                    className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-extrabold tracking-wide shadow-sm backdrop-blur-md ${
+                    className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wide shadow-sm ${
                       isConvertedFromUnpaid
-                        ? 'bg-[#fd5800] text-white'
-                        : 'bg-white/95 text-[#5301ab]'
+                        ? 'bg-accent text-white'
+                        : 'bg-surface/95 text-brand'
                     }`}
                   >
                     {isConvertedFromUnpaid ? 'Quota Used • Paid' : 'Member Rate'}
@@ -1580,12 +1581,12 @@ const UserServicesCom: FC = () => {
 
                 <div className="p-5 flex flex-col flex-1 justify-between">
                   <div>
-                    <h3 className="font-heading text-[16px] font-extrabold text-gray-900 group-hover:text-[#5301ab] transition-colors">
+                    <h3 className="font-heading text-[16px] font-bold text-gray-900 group-hover:text-brand transition-colors">
                       {service.title}
                     </h3>
 
                     {isConvertedFromUnpaid && (
-                      <p className="text-[11px] font-bold text-[#fd5800] mt-1">
+                      <p className="text-[11px] font-bold text-accent mt-1">
                         Free quota completed ({service.includedText})
                       </p>
                     )}
@@ -1596,7 +1597,7 @@ const UserServicesCom: FC = () => {
 
                     <div className="flex items-baseline gap-1 pt-3">
                       <span className="text-[11px] font-semibold text-gray-400">From</span>
-                      <span className="font-heading text-2xl font-black text-[#5301ab]">{service.paidPrice}</span>
+                      <span className="font-heading text-2xl font-bold text-brand">{service.paidPrice}</span>
                       <span className="text-[11px] font-medium text-gray-500">{service.paidUnit}</span>
                     </div>
                   </div>
@@ -1604,7 +1605,7 @@ const UserServicesCom: FC = () => {
                   <button
                     type="button"
                     onClick={() => handleBookPaidService(service)}
-                    className="w-full mt-5 py-2.5 px-4 rounded-full bg-[#5301ab] hover:bg-[#43008a] text-white text-[12px] font-bold inline-flex items-center justify-center gap-1.5 shadow-md shadow-[#5301ab]/20 transition-all"
+                    className="w-full mt-5 py-2.5 px-4 rounded-full bg-primary hover:bg-primary-hover text-white text-[12px] font-bold inline-flex items-center justify-center gap-1.5 shadow-md shadow-primary/20 transition-all"
                   >
                     Book Now
                     <FiArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />

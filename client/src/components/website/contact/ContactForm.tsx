@@ -15,32 +15,32 @@ const contactDetails = [
         label: 'Email',
         value: 'support@zorocare.com',
         icon: Mail,
-        color: 'text-[#5301ab]',
-        bg: 'bg-[#5301ab]/10'
+        color: 'text-brand',
+        bg: 'bg-primary/10'
     },
     {
         id: 'phone',
         label: 'Phone',
         value: '+91 78100 43538',
         icon: PhoneCall,
-        color: 'text-[#fd5800]',
-        bg: 'bg-[#fd5800]/10'
+        color: 'text-accent',
+        bg: 'bg-accent/10'
     },
     {
         id: 'office',
         label: 'Office',
         value: 'ZoroCare Healthcare Technologies\nTamil Nadu, India',
         icon: MapPin,
-        color: 'text-[#5301ab]',
-        bg: 'bg-[#5301ab]/10'
+        color: 'text-brand',
+        bg: 'bg-primary/10'
     },
     {
         id: 'hours',
         label: 'Working Hours',
         value: 'Monday – Saturday\n9:00 AM – 6:00 PM',
         icon: Clock,
-        color: 'text-[#fd5800]',
-        bg: 'bg-[#fd5800]/10'
+        color: 'text-accent',
+        bg: 'bg-accent/10'
     }
 ];
 
@@ -65,11 +65,8 @@ const ContactForm: React.FC = () => {
     };
 
     return (
-        <section className="relative w-full bg-[#faf9fb] py-20 lg:py-32 overflow-hidden">
+        <section className="relative w-full bg-surface-2 py-20 lg:py-32 overflow-hidden">
             
-            {/* Background Decorative Elements */}
-            <div className="absolute top-0 right-0 w-[40rem] h-[40rem] bg-[#5301ab]/5 blur-[120px] rounded-full pointer-events-none"></div>
-            <div className="absolute bottom-0 left-0 w-[30rem] h-[30rem] bg-[#fd5800]/5 blur-[120px] rounded-full pointer-events-none"></div>
 
             <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-20">
@@ -77,12 +74,12 @@ const ContactForm: React.FC = () => {
                     {/* --- LEFT SIDE: Contact Info --- */}
                     <div className="flex flex-col">
                         <div className="mb-10">
-                            <h2 className="text-sm font-bold tracking-widest text-[#5301ab] uppercase mb-4">
+                            <h2 className="text-sm font-bold tracking-widest text-brand uppercase mb-4">
                                 Contact Information
                             </h2>
                             <h3 className="text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-tight leading-tight mb-6">
                                 Let's talk about <br />
-                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#5301ab] to-[#fd5800]">
+                                <span className="text-brand ">
                                     your care.
                                 </span>
                             </h3>
@@ -112,7 +109,7 @@ const ContactForm: React.FC = () => {
                         </div>
 
                         {/* Emergency Notice */}
-                        <div className="mt-auto bg-red-50 border border-red-100 rounded-3xl p-6 md:p-8 relative overflow-hidden">
+                        <div className="mt-auto bg-red-50 border border-red-100 rounded-xl p-6 md:p-8 relative overflow-hidden">
                             <div className="absolute top-0 left-0 w-1.5 h-full bg-red-500"></div>
                             <div className="flex gap-4">
                                 <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0 mt-1">
@@ -134,10 +131,8 @@ const ContactForm: React.FC = () => {
 
                     {/* --- RIGHT SIDE: Contact Form --- */}
                     <div className="relative">
-                        {/* Shadow Glow */}
-                        <div className="absolute inset-0 bg-gradient-to-tr from-[#5301ab]/20 to-[#fd5800]/20 rounded-[3rem] blur-2xl transform scale-95"></div>
                         
-                        <div className="relative bg-white rounded-[2.5rem] p-8 md:p-12 shadow-2xl border border-gray-100">
+                        <div className="relative bg-surface rounded-xl p-8 md:p-8 shadow-lg border border-gray-100">
                             <div className="mb-8">
                                 <h3 className="text-2xl font-extrabold text-gray-900 mb-2">Send us a message</h3>
                                 <p className="text-gray-500 text-sm">Fill out the form below and our team will get back to you.</p>
@@ -153,7 +148,7 @@ const ContactForm: React.FC = () => {
                                             name="fullName"
                                             value={formData.fullName}
                                             onChange={handleChange}
-                                            className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3.5 text-gray-900 text-sm focus:ring-2 focus:ring-[#5301ab]/20 focus:border-[#5301ab] outline-none transition-all"
+                                            className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3.5 text-gray-900 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
                                             placeholder="John Doe"
                                             required
                                         />
@@ -166,7 +161,7 @@ const ContactForm: React.FC = () => {
                                             name="email"
                                             value={formData.email}
                                             onChange={handleChange}
-                                            className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3.5 text-gray-900 text-sm focus:ring-2 focus:ring-[#5301ab]/20 focus:border-[#5301ab] outline-none transition-all"
+                                            className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3.5 text-gray-900 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
                                             placeholder="john@example.com"
                                             required
                                         />
@@ -182,7 +177,7 @@ const ContactForm: React.FC = () => {
                                             name="phone"
                                             value={formData.phone}
                                             onChange={handleChange}
-                                            className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3.5 text-gray-900 text-sm focus:ring-2 focus:ring-[#5301ab]/20 focus:border-[#5301ab] outline-none transition-all"
+                                            className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3.5 text-gray-900 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
                                             placeholder="+91 XXXXX XXXXX"
                                         />
                                     </div>
@@ -194,7 +189,7 @@ const ContactForm: React.FC = () => {
                                                 name="subject"
                                                 value={formData.subject}
                                                 onChange={handleChange}
-                                                className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3.5 text-gray-900 text-sm focus:ring-2 focus:ring-[#5301ab]/20 focus:border-[#5301ab] outline-none transition-all appearance-none cursor-pointer"
+                                                className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3.5 text-gray-900 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all appearance-none cursor-pointer"
                                                 required
                                             >
                                                 <option value="" disabled>Select a subject</option>
@@ -219,7 +214,7 @@ const ContactForm: React.FC = () => {
                                         value={formData.message}
                                         onChange={handleChange}
                                         rows={5}
-                                        className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3.5 text-gray-900 text-sm focus:ring-2 focus:ring-[#5301ab]/20 focus:border-[#5301ab] outline-none transition-all resize-none"
+                                        className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3.5 text-gray-900 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all resize-none"
                                         placeholder="How can we help you?"
                                         required
                                     ></textarea>
@@ -227,7 +222,7 @@ const ContactForm: React.FC = () => {
 
                                 <button 
                                     type="submit"
-                                    className="w-full sm:w-auto inline-flex justify-center items-center gap-2 bg-gradient-to-r from-[#5301ab] to-[#fd5800] text-white px-10 py-4 rounded-xl font-bold text-[15px] hover:opacity-90 transition-opacity shadow-lg shadow-[#fd5800]/20"
+                                    className="w-full sm:w-auto inline-flex justify-center items-center gap-2 bg-primary text-white px-6 py-4 rounded-xl font-bold text-[15px] hover:opacity-90 transition-opacity shadow-lg shadow-accent/20"
                                 >
                                     Send Message
                                     <Send className="w-4 h-4" strokeWidth={2.5} />

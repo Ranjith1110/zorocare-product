@@ -289,8 +289,8 @@ const UserHistoryCom: FC = () => {
     };
 
     return [
-      { name: 'All Services', count: countByCat('All Services'), icon: <FiCheckCircle className="w-4 h-4" />, color: 'text-[#5301ab]' },
-      { name: 'Tele Consultation', count: countByCat('Tele Consultation'), icon: <FiVideo className="w-4 h-4" />, color: 'text-[#6d28d9]' },
+      { name: 'All Services', count: countByCat('All Services'), icon: <FiCheckCircle className="w-4 h-4" />, color: 'text-brand' },
+      { name: 'Tele Consultation', count: countByCat('Tele Consultation'), icon: <FiVideo className="w-4 h-4" />, color: 'text-brand' },
       { name: 'Lab Test', count: countByCat('Lab Test'), icon: <TbFlask className="w-4 h-4" />, color: 'text-blue-600' },
       { name: 'Dental Care', count: countByCat('Dental Care'), icon: <TbDental className="w-4 h-4" />, color: 'text-pink-600' },
       { name: 'Eye Care', count: countByCat('Eye Care'), icon: <FiEye className="w-4 h-4" />, color: 'text-sky-600' },
@@ -363,7 +363,7 @@ const UserHistoryCom: FC = () => {
       case 'Lab Test':
         return { icon: <TbFlask className="w-5 h-5" />, bg: 'bg-blue-50 text-blue-600' };
       case 'Tele Consultation':
-        return { icon: <FiVideo className="w-5 h-5" />, bg: 'bg-purple-50 text-[#5301ab]' };
+        return { icon: <FiVideo className="w-5 h-5" />, bg: 'bg-purple-50 text-brand' };
       case 'Dental Care':
         return { icon: <TbDental className="w-5 h-5" />, bg: 'bg-pink-50 text-pink-600' };
       case 'Eye Care':
@@ -375,7 +375,7 @@ const UserHistoryCom: FC = () => {
       case 'Care Program':
         return { icon: <FiSun className="w-5 h-5" />, bg: 'bg-emerald-50 text-emerald-600' };
       default:
-        return { icon: <FiShield className="w-5 h-5" />, bg: 'bg-purple-50 text-[#5301ab]' };
+        return { icon: <FiShield className="w-5 h-5" />, bg: 'bg-purple-50 text-brand' };
     }
   };
 
@@ -384,7 +384,7 @@ const UserHistoryCom: FC = () => {
       case 'Completed':
         return 'bg-emerald-50 text-emerald-700 border-emerald-200/70';
       case 'Confirmed':
-        return 'bg-purple-50 text-[#5301ab] border-purple-200/70';
+        return 'bg-purple-50 text-brand border-purple-200/70';
       case 'Cancelled':
         return 'bg-red-50 text-red-600 border-red-200/70';
     }
@@ -442,7 +442,7 @@ const UserHistoryCom: FC = () => {
     <div className="w-full space-y-7 pb-10 animate-in fade-in duration-500">
       {/* Toast Notification */}
       {toastMsg && (
-        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-3.5 rounded-2xl flex items-center justify-between shadow-sm animate-in slide-in-from-top-4 duration-300">
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-3.5 rounded-xl flex items-center justify-between shadow-sm animate-in slide-in-from-top-4 duration-300">
           <div className="flex items-center gap-3 text-[13px] font-bold">
             <FiCheckCircle className="w-5 h-5 text-emerald-600 shrink-0" />
             <span>{toastMsg}</span>
@@ -455,16 +455,17 @@ const UserHistoryCom: FC = () => {
 
       {/* Report Preview Modal */}
       {previewReport && selectedBooking && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/50 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl border border-gray-100 relative space-y-5 animate-in zoom-in-95 duration-200">
+        <div role="dialog" aria-modal="true" className="zc-modal-overlay z-50 animate-in fade-in duration-200">
+          <div className="bg-surface rounded-xl p-6 sm:p-7 max-w-md w-full shadow-lg border border-gray-100 relative space-y-5 animate-in zoom-in-95 duration-200">
             <button
+              type="button" aria-label="Close" data-zc-close
               onClick={() => setPreviewReport(null)}
-              className="absolute top-5 right-5 p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+              className="absolute top-3 right-3 sm:top-5 sm:right-5 p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
             >
               <FiX className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-2xl bg-purple-100 text-[#5301ab] flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-purple-100 text-brand flex items-center justify-center shrink-0">
                 <FiFileText className="w-5 h-5" />
               </div>
               <div className="min-w-0">
@@ -474,8 +475,8 @@ const UserHistoryCom: FC = () => {
                 </p>
               </div>
             </div>
-            <div className="bg-gradient-to-br from-[#faf8ff] to-[#f3e8ff]/50 rounded-2xl border border-dashed border-purple-200 p-8 text-center space-y-2">
-              <FiFileText className="w-10 h-10 text-[#5301ab]/70 mx-auto" />
+            <div className="bg-brand-soft rounded-xl border border-dashed border-purple-200 p-8 text-center space-y-2">
+              <FiFileText className="w-10 h-10 text-brand/70 mx-auto" />
               <p className="text-[13px] font-bold text-gray-900">Verified Medical Document</p>
               <p className="text-[11px] text-gray-500 font-medium">
                 Booking ID: {selectedBooking.id} • {selectedBooking.member}
@@ -493,7 +494,7 @@ const UserHistoryCom: FC = () => {
                   showToast(`Downloading ${previewReport.title}...`);
                   setPreviewReport(null);
                 }}
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#5301ab] hover:bg-[#43008a] text-white text-[12px] font-bold shadow-md shadow-[#5301ab]/20 transition-all"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-[12px] font-bold shadow-md shadow-primary/20 transition-all"
               >
                 <FiDownload className="w-3.5 h-3.5" /> Download PDF
               </button>
@@ -505,74 +506,72 @@ const UserHistoryCom: FC = () => {
       {/* =========================================================
           1. PREMIUM HERO BANNER (LIVE STATS OVERVIEW)
          ========================================================= */}
-      <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#5301ab] via-[#6610c7] to-[#3c007d] text-white p-6 sm:p-8 lg:p-9 shadow-[0_14px_38px_-12px_rgba(83,1,171,0.45)]">
-        <div className="pointer-events-none absolute -top-24 -right-20 w-80 h-80 rounded-full bg-[#fd5800]/25 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/4 w-72 h-72 rounded-full bg-purple-400/20 blur-3xl" />
+      <div className="relative overflow-hidden rounded-xl bg-surface border border-line text-fg p-4 sm:p-5 lg:p-6 shadow-xs">
 
         <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
           <div className="space-y-3 max-w-xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/15 text-[11px] font-bold tracking-wide">
-              <FiClock className="w-3.5 h-3.5 text-orange-300" />
+            <div className="inline-flex items-center gap-2 text-[12px] font-semibold text-fg-subtle">
+              <FiClock className="w-3.5 h-3.5 text-accent" />
               <span>Medical Archive • Live Bookings & Reports</span>
             </div>
 
-            <h1 className="font-heading text-2xl sm:text-3xl lg:text-[34px] font-extrabold tracking-tight leading-tight">
+            <h1 className="font-heading text-2xl sm:text-[26px] lg:text-[28px] font-bold tracking-tight leading-tight">
               Service History
             </h1>
-            <p className="text-[14px] text-purple-100/90 font-medium leading-relaxed">
+            <p className="text-[14px] text-fg-muted font-medium leading-relaxed">
               Track all your past and ongoing consultations, diagnostic lab tests, and verified health reports in one place.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <button
                 onClick={handleDownloadHistoryCsv}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#fd5800] hover:bg-[#e55000] text-white text-[13px] font-bold shadow-lg shadow-[#fd5800]/30 transition-all"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-[13px] font-bold shadow-xs transition-all"
               >
                 <FiDownload className="w-4 h-4" /> Export History (CSV)
               </button>
               <button
                 onClick={() => navigate('/user/services')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[13px] font-semibold backdrop-blur-md transition-all"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface hover:bg-surface-2 border border-line text-fg text-[13px] font-semibold transition-all"
               >
-                Book New Service <FiArrowRight className="w-3.5 h-3.5 text-orange-300" />
+                Book New Service <FiArrowRight className="w-3.5 h-3.5 text-accent" />
               </button>
             </div>
           </div>
 
           {/* Right Glassmorphic 4-Stat Summary Card */}
-          <div className="bg-white/10 backdrop-blur-xl rounded-2xl p-5 border border-white/15 w-full xl:w-auto xl:min-w-[430px]">
+          <div className="bg-surface-2 rounded-xl p-5 border border-line w-full xl:w-auto xl:min-w-[430px]">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center">
-                  <FiCalendar className="w-4 h-4 text-orange-300" />
+                <div className="w-7 h-7 rounded-lg bg-surface flex items-center justify-center">
+                  <FiCalendar className="w-4 h-4 text-accent" />
                 </div>
                 <span className="text-[13px] font-bold tracking-wide">Activity Summary</span>
               </div>
               <button
                 type="button"
                 onClick={fetchHistoryAndDependents}
-                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-400/20 hover:bg-emerald-400/30 text-emerald-300 text-[10px] font-bold transition-colors"
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-600 text-[11px] font-bold transition-colors"
               >
                 <FiRefreshCw className={`w-3 h-3 ${loading ? 'animate-spin' : ''}`} /> Refresh
               </button>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-0 sm:divide-x divide-white/15">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-0 sm:divide-x divide-line">
               <div className="sm:pr-4">
-                <p className="text-[11px] font-medium text-purple-200">Total</p>
-                <p className="font-heading text-2xl font-extrabold mt-1 leading-none">{kpiStats.total}</p>
+                <p className="text-[11px] font-medium text-fg-muted">Total</p>
+                <p className="font-heading text-2xl font-bold mt-1 leading-none">{kpiStats.total}</p>
               </div>
               <div className="sm:px-4">
-                <p className="text-[11px] font-medium text-purple-200">Completed</p>
-                <p className="font-heading text-2xl font-extrabold text-emerald-300 mt-1 leading-none">{kpiStats.completed}</p>
+                <p className="text-[11px] font-medium text-fg-muted">Completed</p>
+                <p className="font-heading text-2xl font-bold text-emerald-600 mt-1 leading-none">{kpiStats.completed}</p>
               </div>
               <div className="sm:px-4">
-                <p className="text-[11px] font-medium text-purple-200">Upcoming</p>
-                <p className="font-heading text-2xl font-extrabold text-orange-300 mt-1 leading-none">{kpiStats.upcoming}</p>
+                <p className="text-[11px] font-medium text-fg-muted">Upcoming</p>
+                <p className="font-heading text-2xl font-bold text-accent mt-1 leading-none">{kpiStats.upcoming}</p>
               </div>
               <div className="sm:pl-4">
-                <p className="text-[11px] font-medium text-purple-200">Cancelled</p>
-                <p className="font-heading text-2xl font-extrabold text-rose-300 mt-1 leading-none">{kpiStats.cancelled}</p>
+                <p className="text-[11px] font-medium text-fg-muted">Cancelled</p>
+                <p className="font-heading text-2xl font-bold text-rose-600 mt-1 leading-none">{kpiStats.cancelled}</p>
               </div>
             </div>
           </div>
@@ -581,7 +580,7 @@ const UserHistoryCom: FC = () => {
 
       {/* API Error Banner */}
       {apiError && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-5 py-3.5 rounded-2xl text-[13px] font-semibold flex items-center justify-between">
+        <div className="bg-red-50 border border-red-200 text-red-700 px-5 py-3.5 rounded-xl text-[13px] font-semibold flex items-center justify-between">
           <span>{apiError}</span>
           <button onClick={fetchHistoryAndDependents} className="underline font-bold">Retry</button>
         </div>
@@ -591,24 +590,24 @@ const UserHistoryCom: FC = () => {
           2. MAIN WORKSPACE (LOADING / EMPTY / 3-COLUMN LIVE VIEW)
          ========================================================= */}
       {loading ? (
-        <div className="bg-white rounded-[2rem] border border-gray-100 p-14 flex flex-col items-center justify-center gap-3 shadow-xs">
-          <FiLoader className="w-7 h-7 text-[#5301ab] animate-spin" />
+        <div className="bg-surface rounded-xl border border-gray-100 p-6 flex flex-col items-center justify-center gap-3 shadow-xs">
+          <FiLoader className="w-7 h-7 text-brand animate-spin" />
           <p className="text-[13px] font-semibold text-gray-500">Loading your service history...</p>
         </div>
       ) : bookings.length === 0 ? (
-        <div className="bg-white rounded-[2rem] border border-gray-100 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.06)] p-12 text-center space-y-4">
-          <div className="w-16 h-16 rounded-3xl bg-purple-50 text-[#5301ab] flex items-center justify-center mx-auto">
+        <div className="bg-surface rounded-xl border border-gray-100 shadow-xs p-6 text-center space-y-4">
+          <div className="w-16 h-16 rounded-xl bg-purple-50 text-brand flex items-center justify-center mx-auto">
             <FiCalendar className="w-8 h-8" />
           </div>
           <div className="max-w-md mx-auto space-y-1.5">
-            <h2 className="font-heading text-xl font-extrabold text-gray-900">No Service Bookings Yet</h2>
+            <h2 className="font-heading text-xl font-bold text-gray-900">No Service Bookings Yet</h2>
             <p className="text-[13px] text-gray-500 font-medium">
               Once you book a consultation, lab test, dental, or eye care service, your complete booking history and reports will appear here.
             </p>
           </div>
           <button
             onClick={() => navigate('/user/services')}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#5301ab] hover:bg-[#43008a] text-white text-[13px] font-bold shadow-md shadow-[#5301ab]/20 transition-all"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary hover:bg-primary-hover text-white text-[13px] font-bold shadow-md shadow-primary/20 transition-all"
           >
             Explore & Book Services <FiArrowRight className="w-4 h-4" />
           </button>
@@ -616,18 +615,18 @@ const UserHistoryCom: FC = () => {
       ) : (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
           {/* LEFT SIDEBAR: FILTERS (col-span-3) */}
-          <div className="xl:col-span-3 bg-white rounded-[2rem] border border-gray-100 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.06)] p-5 space-y-5">
+          <div className="xl:col-span-3 bg-surface rounded-xl border border-gray-100 shadow-xs p-5 space-y-5">
             {/* View History For (Populated from /api/user/dependents) */}
             <div className="space-y-2">
-              <label className="text-[12px] font-extrabold uppercase tracking-wider text-gray-400 block px-1">
+              <label className="text-[12px] font-bold uppercase tracking-wider text-gray-400 block px-1">
                 View History For
               </label>
               <div className="relative flex items-center">
-                <FiUser className="w-4 h-4 text-[#5301ab] absolute left-3.5 pointer-events-none" />
+                <FiUser className="w-4 h-4 text-brand absolute left-3.5 pointer-events-none" />
                 <select
                   value={selectedMember}
                   onChange={(e) => setSelectedMember(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-200 focus:border-[#5301ab] text-[13px] font-bold text-gray-800 bg-gray-50/60 outline-none cursor-pointer transition-all"
+                  className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary text-[13px] font-bold text-gray-800 bg-gray-50/60 outline-none cursor-pointer transition-all"
                 >
                   {memberOptions.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -640,29 +639,29 @@ const UserHistoryCom: FC = () => {
 
             {/* Service Category */}
             <div className="space-y-2 pt-3 border-t border-gray-100">
-              <p className="text-[12px] font-extrabold uppercase tracking-wider text-gray-400 px-1">
+              <p className="text-[12px] font-bold uppercase tracking-wider text-gray-400 px-1">
                 Service Category
               </p>
-              <div className="space-y-1">
+              <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden xl:block xl:space-y-1 xl:overflow-visible xl:pb-0">
                 {categories.map((cat) => {
                   const isActive = selectedCategory === cat.name;
                   return (
                     <button
                       key={cat.name}
                       onClick={() => setSelectedCategory(cat.name)}
-                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[12px] font-bold border transition-all ${
+                      className={`shrink-0 xl:w-full flex items-center justify-between gap-2 px-3 min-h-10 xl:py-2.5 rounded-xl text-[12px] font-bold border transition-all ${
                         isActive
-                          ? 'bg-gradient-to-r from-[#f5f3ff] to-[#faf8ff] border-[#5301ab]/35 text-[#5301ab] shadow-xs'
-                          : 'bg-white border-transparent text-gray-700 hover:bg-gray-50'
+                          ? 'bg-brand-soft border-primary/35 text-brand shadow-xs'
+                          : 'bg-surface border-gray-200 xl:border-transparent text-gray-700 hover:bg-gray-50'
                       }`}
                     >
-                      <span className="flex items-center gap-2.5 truncate">
-                        <span className={isActive ? 'text-[#5301ab]' : cat.color}>{cat.icon}</span>
-                        <span className="truncate">{cat.name}</span>
+                      <span className="flex items-center gap-2.5 xl:truncate whitespace-nowrap">
+                        <span className={isActive ? 'text-brand' : cat.color}>{cat.icon}</span>
+                        <span className="xl:truncate">{cat.name}</span>
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
-                          isActive ? 'bg-[#5301ab] text-white' : 'bg-gray-100 text-gray-500'
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                          isActive ? 'bg-primary text-white' : 'bg-gray-100 text-gray-500'
                         }`}
                       >
                         {cat.count}
@@ -675,15 +674,15 @@ const UserHistoryCom: FC = () => {
 
             {/* Date Range */}
             <div className="space-y-2 pt-3 border-t border-gray-100">
-              <label className="text-[12px] font-extrabold uppercase tracking-wider text-gray-400 block px-1">
+              <label className="text-[12px] font-bold uppercase tracking-wider text-gray-400 block px-1">
                 Date Range
               </label>
               <div className="relative flex items-center">
-                <FiCalendar className="w-4 h-4 text-[#5301ab] absolute left-3.5 pointer-events-none" />
+                <FiCalendar className="w-4 h-4 text-brand absolute left-3.5 pointer-events-none" />
                 <select
                   value={dateRange}
                   onChange={(e) => setDateRange(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-200 focus:border-[#5301ab] text-[13px] font-bold text-gray-800 bg-gray-50/60 outline-none cursor-pointer transition-all"
+                  className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary text-[13px] font-bold text-gray-800 bg-gray-50/60 outline-none cursor-pointer transition-all"
                 >
                   <option value="All Time">All Time</option>
                   <option value="Last 6 Months">Last 6 Months</option>
@@ -696,7 +695,7 @@ const UserHistoryCom: FC = () => {
             <div className="space-y-2 pt-1">
               <button
                 onClick={handleResetFilters}
-                className="w-full py-2.5 px-4 rounded-full bg-purple-50 hover:bg-[#5301ab] text-[#5301ab] hover:text-white text-[12px] font-bold inline-flex items-center justify-center gap-2 transition-all"
+                className="w-full py-2.5 px-4 rounded-full bg-purple-50 hover:bg-primary text-brand hover:text-white text-[12px] font-bold inline-flex items-center justify-center gap-2 transition-all"
               >
                 <FiSliders className="w-3.5 h-3.5" /> Reset All Filters
               </button>
@@ -704,9 +703,9 @@ const UserHistoryCom: FC = () => {
           </div>
 
           {/* MIDDLE COLUMN: BOOKING LIST (col-span-5) */}
-          <div className="xl:col-span-5 bg-white rounded-[2rem] border border-gray-100 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.06)] p-5 space-y-4">
+          <div className="xl:col-span-5 bg-surface rounded-xl border border-gray-100 shadow-xs p-5 space-y-4">
             <div className="flex flex-col gap-3.5">
-              <div className="flex flex-wrap items-center gap-1.5 bg-gray-50/80 p-1.5 rounded-2xl border border-gray-100">
+              <div className="flex flex-wrap items-center gap-1.5 bg-gray-50/80 p-1.5 rounded-xl border border-gray-100">
                 {(['All History', 'Completed', 'Upcoming', 'Cancelled'] as StatusTab[]).map((tab) => {
                   const isActive = statusTab === tab;
                   return (
@@ -715,8 +714,8 @@ const UserHistoryCom: FC = () => {
                       onClick={() => setStatusTab(tab)}
                       className={`flex-1 px-3 py-2 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all ${
                         isActive
-                          ? 'bg-[#5301ab] text-white shadow-sm'
-                          : 'text-gray-600 hover:text-gray-900 hover:bg-white'
+                          ? 'bg-primary text-white shadow-sm'
+                          : 'text-gray-600 hover:text-gray-900 hover:bg-surface'
                       }`}
                     >
                       {tab}
@@ -732,19 +731,19 @@ const UserHistoryCom: FC = () => {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search by Service, Member or Booking ID..."
-                  className="w-full pl-10 pr-4 py-2.5 rounded-full border border-gray-200 focus:border-[#5301ab] bg-gray-50/50 focus:bg-white text-[12px] font-medium text-gray-800 placeholder-gray-400 outline-none transition-all"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-full border border-gray-200 focus:border-primary bg-gray-50/50 focus:bg-surface text-[12px] font-medium text-gray-800 placeholder-gray-400 outline-none transition-all"
                 />
               </div>
             </div>
 
             <div className="space-y-2.5">
               {filteredBookings.length === 0 ? (
-                <div className="text-center py-14 bg-gray-50/70 rounded-2xl border border-dashed border-gray-200 space-y-2">
+                <div className="text-center py-14 bg-gray-50/70 rounded-xl border border-dashed border-gray-200 space-y-2">
                   <FiXCircle className="w-7 h-7 text-gray-300 mx-auto" />
                   <p className="text-[13px] font-bold text-gray-600">No service records match your filters.</p>
                   <button
                     onClick={handleResetFilters}
-                    className="text-[12px] font-bold text-[#5301ab] hover:underline"
+                    className="text-[12px] font-bold text-brand hover:underline"
                   >
                     Clear filters
                   </button>
@@ -758,35 +757,35 @@ const UserHistoryCom: FC = () => {
                     <button
                       key={item.id}
                       onClick={() => setSelectedBookingId(item.id)}
-                      className={`w-full text-left p-4 rounded-2xl border flex items-center justify-between gap-3 transition-all group ${
+                      className={`w-full text-left p-4 rounded-xl border flex items-center justify-between gap-3 transition-all group ${
                         isSelected
-                          ? 'bg-gradient-to-r from-[#f5f3ff] to-[#faf8ff] border-[#5301ab]/45 shadow-sm'
-                          : 'bg-white border-gray-100 hover:bg-gray-50/80 hover:border-gray-200'
+                          ? 'bg-brand-soft border-primary/45 shadow-sm'
+                          : 'bg-surface border-gray-100 hover:bg-gray-50/80 hover:border-gray-200'
                       }`}
                     >
                       <div className="flex items-center gap-3.5 min-w-0">
-                        <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${visual.bg}`}>
+                        <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${visual.bg}`}>
                           {visual.icon}
                         </div>
                         <div className="min-w-0">
-                          <p className={`text-[13px] font-extrabold truncate transition-colors ${isSelected ? 'text-[#5301ab]' : 'text-gray-900 group-hover:text-[#5301ab]'}`}>
+                          <p className={`text-[13px] font-bold line-clamp-2 sm:truncate transition-colors ${isSelected ? 'text-brand' : 'text-gray-900 group-hover:text-brand'}`}>
                             {item.title}
                           </p>
-                          <div className="flex items-center gap-2 mt-1 text-[11px] font-medium text-gray-500">
-                            <span className="font-mono font-semibold text-gray-600">{item.id}</span>
-                            <span className="text-gray-300">•</span>
+                          <div className="flex flex-wrap items-center gap-x-2 mt-1 text-[11px] font-medium text-gray-500">
+                            <span className="font-mono font-semibold text-gray-600 whitespace-nowrap">{item.id}</span>
+                            <span className="text-gray-300" aria-hidden="true">•</span>
                             <span>{item.date}</span>
                           </div>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold border ${getStatusBadge(item.status)}`}>
+                      <div className="flex max-sm:flex-col max-sm:items-end items-center gap-2 shrink-0">
+                        <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold border ${getStatusBadge(item.status)}`}>
                           {item.status}
                         </span>
                         <FiChevronRight
                           className={`w-4 h-4 transition-transform ${
-                            isSelected ? 'text-[#5301ab] translate-x-0.5' : 'text-gray-400 group-hover:translate-x-0.5'
+                            isSelected ? 'text-brand translate-x-0.5' : 'text-gray-400 group-hover:translate-x-0.5'
                           }`}
                         />
                       </div>
@@ -799,18 +798,18 @@ const UserHistoryCom: FC = () => {
 
           {/* RIGHT COLUMN: BOOKING DETAILS & REPORTS (col-span-4) */}
           {selectedBooking && selectedVisual && (
-            <div className="xl:col-span-4 bg-white rounded-[2rem] border border-gray-100 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.06)] overflow-hidden">
-              <div className="h-1.5 w-full bg-gradient-to-r from-[#5301ab] to-[#fd5800]" />
+            <div className="xl:col-span-4 bg-surface rounded-xl border border-gray-100 shadow-xs overflow-hidden">
+              <div className="h-1.5 w-full bg-primary " />
 
               <div className="p-6 space-y-5">
                 {/* Selected Booking Header */}
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${selectedVisual.bg}`}>
+                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${selectedVisual.bg}`}>
                       {selectedVisual.icon}
                     </div>
                     <div className="min-w-0">
-                      <h2 className="font-heading text-[16px] font-extrabold text-gray-900 leading-snug truncate">
+                      <h2 className="font-heading text-[16px] font-bold text-gray-900 leading-snug truncate">
                         {selectedBooking.title}
                       </h2>
                       <p className="text-[12px] font-mono font-semibold text-gray-500 mt-0.5">
@@ -826,48 +825,48 @@ const UserHistoryCom: FC = () => {
                 </div>
 
                 {/* Booking Details Inner Card */}
-                <div className="rounded-2xl border border-gray-100 bg-gray-50/70 p-4 space-y-3.5">
+                <div className="rounded-xl border border-gray-100 bg-gray-50/70 p-4 space-y-3.5">
                   <div className="flex items-center gap-2 pb-2.5 border-b border-gray-200/70">
-                    <FiFileText className="w-4 h-4 text-[#5301ab]" />
-                    <h3 className="font-heading text-[14px] font-extrabold text-gray-900">Booking Details</h3>
+                    <FiFileText className="w-4 h-4 text-brand" />
+                    <h3 className="font-heading text-[14px] font-bold text-gray-900">Booking Details</h3>
                   </div>
 
                   <div className="space-y-3 text-[12px]">
                     <div className="grid grid-cols-12 gap-2 items-start">
                       <span className="col-span-5 flex items-center gap-2 text-gray-500 font-semibold">
-                        <FiCalendar className="w-3.5 h-3.5 text-[#5301ab] shrink-0" /> Date
+                        <FiCalendar className="w-3.5 h-3.5 text-brand shrink-0" /> Date
                       </span>
                       <span className="col-span-7 font-bold text-gray-900">{selectedBooking.dateTime}</span>
                     </div>
 
                     <div className="grid grid-cols-12 gap-2 items-start">
                       <span className="col-span-5 flex items-center gap-2 text-gray-500 font-semibold">
-                        <FiMapPin className="w-3.5 h-3.5 text-[#5301ab] shrink-0" /> Mode
+                        <FiMapPin className="w-3.5 h-3.5 text-brand shrink-0" /> Mode
                       </span>
                       <span className="col-span-7 font-bold text-gray-900 leading-snug">{selectedBooking.location}</span>
                     </div>
 
                     <div className="grid grid-cols-12 gap-2 items-start">
                       <span className="col-span-5 flex items-center gap-2 text-gray-500 font-semibold">
-                        <FiUser className="w-3.5 h-3.5 text-[#5301ab] shrink-0" /> Member
+                        <FiUser className="w-3.5 h-3.5 text-brand shrink-0" /> Member
                       </span>
                       <span className="col-span-7 font-bold text-gray-900">{selectedBooking.member}</span>
                     </div>
 
                     <div className="grid grid-cols-12 gap-2 items-start">
                       <span className="col-span-5 flex items-center gap-2 text-gray-500 font-semibold">
-                        <FiFileText className="w-3.5 h-3.5 text-[#5301ab] shrink-0" /> Type
+                        <FiFileText className="w-3.5 h-3.5 text-brand shrink-0" /> Type
                       </span>
                       <span className="col-span-7 font-bold text-gray-900 leading-snug">{selectedBooking.plan}</span>
                     </div>
 
                     <div className="grid grid-cols-12 gap-2 items-center">
                       <span className="col-span-5 flex items-center gap-2 text-gray-500 font-semibold">
-                        <FiCreditCard className="w-3.5 h-3.5 text-[#5301ab] shrink-0" /> Payment
+                        <FiCreditCard className="w-3.5 h-3.5 text-brand shrink-0" /> Payment
                       </span>
-                      <div className="col-span-7 flex flex-wrap items-center gap-1.5 font-extrabold text-gray-900">
+                      <div className="col-span-7 flex flex-wrap items-center gap-1.5 font-bold text-gray-900">
                         <span>{selectedBooking.amount}</span>
-                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60 text-[10px] font-bold">
+                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60 text-[11px] font-bold">
                           {selectedBooking.paymentType}
                         </span>
                       </div>
@@ -897,13 +896,13 @@ const UserHistoryCom: FC = () => {
                 </div>
 
                 {/* Reports & Results Inner Card */}
-                <div className="rounded-2xl border border-gray-100 bg-gray-50/70 p-4 space-y-3">
+                <div className="rounded-xl border border-gray-100 bg-gray-50/70 p-4 space-y-3">
                   <div className="flex items-center justify-between pb-2.5 border-b border-gray-200/70">
                     <div className="flex items-center gap-2">
-                      <FiBarChart2 className="w-4 h-4 text-[#5301ab]" />
-                      <h3 className="font-heading text-[14px] font-extrabold text-gray-900">Reports & Results</h3>
+                      <FiBarChart2 className="w-4 h-4 text-brand" />
+                      <h3 className="font-heading text-[14px] font-bold text-gray-900">Reports & Results</h3>
                     </div>
-                    <span className="text-[10px] font-bold text-gray-500 bg-white px-2 py-0.5 rounded-full border border-gray-100">
+                    <span className="text-[11px] font-bold text-gray-500 bg-surface px-2 py-0.5 rounded-full border border-gray-100">
                       {selectedBooking.reports.length} Files
                     </span>
                   </div>
@@ -917,7 +916,7 @@ const UserHistoryCom: FC = () => {
                       {selectedBooking.reports.map((report) => (
                         <div
                           key={report.id}
-                          className="bg-white rounded-2xl border border-gray-100 p-3 flex items-center justify-between gap-2.5 shadow-xs hover:border-purple-100 transition-colors"
+                          className="bg-surface rounded-xl border border-gray-100 p-3 flex items-center justify-between gap-2.5 shadow-xs hover:border-purple-100 transition-colors"
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <div
@@ -929,7 +928,7 @@ const UserHistoryCom: FC = () => {
                             </div>
                             <div className="min-w-0">
                               <p className="text-[12px] font-bold text-gray-900 truncate">{report.title}</p>
-                              <p className="text-[10px] font-medium text-gray-500 mt-0.5">
+                              <p className="text-[11px] font-medium text-gray-500 mt-0.5">
                                 {report.format} • {report.size}
                               </p>
                             </div>
@@ -939,13 +938,13 @@ const UserHistoryCom: FC = () => {
                             <button
                               onClick={() => showToast(`Downloading ${report.title}...`)}
                               title="Download"
-                              className="w-8 h-8 rounded-full hover:bg-purple-50 text-[#5301ab] flex items-center justify-center transition-colors"
+                              className="w-8 h-8 rounded-full hover:bg-purple-50 text-brand flex items-center justify-center transition-colors"
                             >
                               <FiDownload className="w-4 h-4" />
                             </button>
                             <button
                               onClick={() => setPreviewReport(report)}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-purple-50 hover:bg-[#5301ab] text-[#5301ab] hover:text-white text-[11px] font-bold transition-all"
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-purple-50 hover:bg-primary text-brand hover:text-white text-[11px] font-bold transition-all"
                             >
                               <FiEye className="w-3.5 h-3.5" /> View
                             </button>
@@ -957,19 +956,19 @@ const UserHistoryCom: FC = () => {
                 </div>
 
                 {/* Next Recommended Card */}
-                <div className="rounded-2xl bg-gradient-to-br from-[#faf8ff] to-[#f3e8ff]/70 border border-purple-100 p-4 space-y-3">
-                  <div className="flex items-center gap-2 text-[#5301ab]">
-                    <div className="w-7 h-7 rounded-lg bg-white shadow-xs flex items-center justify-center">
-                      <FiStar className="w-3.5 h-3.5 text-[#fd5800]" />
+                <div className="rounded-xl bg-brand-soft border border-purple-100 p-4 space-y-3">
+                  <div className="flex items-center gap-2 text-brand">
+                    <div className="w-7 h-7 rounded-lg bg-surface shadow-xs flex items-center justify-center">
+                      <FiStar className="w-3.5 h-3.5 text-accent" />
                     </div>
-                    <h4 className="font-heading text-[13px] font-extrabold text-gray-900">Next Recommended</h4>
+                    <h4 className="font-heading text-[13px] font-bold text-gray-900">Next Recommended</h4>
                   </div>
                   <p className="text-[12px] text-gray-600 font-medium leading-relaxed">
                     {selectedBooking.recommendation}
                   </p>
                   <button
                     onClick={handleBookFollowUp}
-                    className="w-full py-2.5 px-4 rounded-full bg-[#5301ab] hover:bg-[#43008a] text-white text-[12px] font-bold inline-flex items-center justify-center gap-1.5 shadow-sm shadow-[#5301ab]/20 transition-all"
+                    className="w-full py-2.5 px-4 rounded-full bg-primary hover:bg-primary-hover text-white text-[12px] font-bold inline-flex items-center justify-center gap-1.5 shadow-sm shadow-primary/20 transition-all"
                   >
                     <FiCalendar className="w-3.5 h-3.5" /> Book Follow-up
                   </button>

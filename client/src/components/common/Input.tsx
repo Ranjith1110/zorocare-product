@@ -31,7 +31,7 @@ const Input: FC<InputProps> = ({
     const inputType = isPassword ? (showPassword ? 'text' : 'password') : type;
 
     const themeRings: Record<string, string> = {
-        purple: 'focus:ring-[#5301ab]/20 focus:border-[#5301ab]',
+        purple: 'focus:ring-primary/20 focus:border-primary',
         pink: 'focus:ring-pink-500/20 focus:border-pink-500',
         emerald: 'focus:ring-emerald-500/20 focus:border-emerald-500',
         blue: 'focus:ring-blue-600/20 focus:border-blue-600',
@@ -40,18 +40,18 @@ const Input: FC<InputProps> = ({
         orange: 'focus:ring-orange-500/20 focus:border-orange-500',
     };
 
-    const baseInputStyles = `w-full bg-transparent text-gray-900 text-[13px] outline-none transition-all placeholder-gray-400 ${prefix ? 'px-3 py-2.5' : 'px-4 py-2.5'}`;
+    const baseInputStyles = `w-full bg-transparent text-gray-900 text-[14px] outline-none transition-all placeholder-gray-400 ${prefix ? 'px-3 py-2.5' : 'px-4 py-2.5'}`;
     const focusStyles = themeRings[theme] || themeRings.purple;
 
     return (
         <div className={`space-y-1.5 w-full ${className}`}>
             {label && (
-                <label className="text-[12px] font-bold text-gray-700 block">
+                <label className="text-[13px] font-semibold text-fg-muted block">
                     {label} {required && <span className="text-red-500">*</span>}
                 </label>
             )}
 
-            <div className={`relative flex rounded-xl overflow-hidden border border-gray-200 bg-gray-50 focus-within:bg-white focus-within:ring-2 ${focusStyles} transition-all`}>
+            <div className={`relative flex rounded-lg overflow-hidden border border-line bg-surface  focus-within:ring-2 ${focusStyles} transition-all`}>
                 
                 {prefix && (
                     <div className="flex items-center gap-1.5 px-3 bg-gray-100 border-r border-gray-200 shrink-0">
@@ -77,14 +77,21 @@ const Input: FC<InputProps> = ({
                     {...props}
                 />
 
-                {(iconRight || isPassword) && (
-                    <div
-                        className={`absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 ${isPassword ? 'cursor-pointer hover:text-gray-600' : 'pointer-events-none'}`}
-                        onClick={isPassword ? () => setShowPassword(!showPassword) : undefined}
+                {isPassword ? (
+                    <button
+                        type="button"
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        aria-pressed={showPassword}
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-md text-fg-subtle hover:text-fg"
                     >
-                        {isPassword ? (showPassword ? <FiEyeOff className="w-4 h-4" /> : <FiEye className="w-4 h-4" />) : iconRight}
+                        {showPassword ? <FiEyeOff className="w-4 h-4" /> : <FiEye className="w-4 h-4" />}
+                    </button>
+                ) : iconRight ? (
+                    <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-fg-subtle pointer-events-none">
+                        {iconRight}
                     </div>
-                )}
+                ) : null}
             </div>
         </div>
     );

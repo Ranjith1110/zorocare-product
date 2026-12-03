@@ -25,7 +25,7 @@ interface ValueProp {
 const InsuranceHealthcheckupsCom: FC = () => {
 
     const topKPIs: KPI[] = [
-        { title: 'Total Bookings', value: '1,256', trend: '18.4%', icon: <FiCalendar className="w-6 h-6" />, color: 'text-[#5301ab]', bg: 'bg-[#5301ab]/10' },
+        { title: 'Total Bookings', value: '1,256', trend: '18.4%', icon: <FiCalendar className="w-6 h-6" />, color: 'text-brand', bg: 'bg-primary/10' },
         { title: 'Completed', value: '856', trend: '16.7%', icon: <FiCheckCircle className="w-6 h-6" />, color: 'text-emerald-500', bg: 'bg-emerald-50' },
         { title: 'Upcoming', value: '312', trend: '12.2%', icon: <FiClock className="w-6 h-6" />, color: 'text-orange-500', bg: 'bg-orange-50' },
         { title: 'Reports Generated', value: '1,102', trend: '15.3%', icon: <FiFileText className="w-6 h-6" />, color: 'text-blue-500', bg: 'bg-blue-50' },
@@ -36,10 +36,10 @@ const InsuranceHealthcheckupsCom: FC = () => {
             title: 'Basic Health Checkup',
             description: 'Essential tests to assess your overall health and fitness.',
             image: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=400&h=250&fit=crop',
-            icon: <FiUser className="w-5 h-5" />, iconColor: 'text-[#5301ab]', iconBg: 'bg-[#5301ab]/10',
+            icon: <FiUser className="w-5 h-5" />, iconColor: 'text-brand', iconBg: 'bg-primary/10',
             parametersCount: 28,
             tests: ['CBC', 'Fasting Blood Sugar', 'Lipid Profile', 'TSH'],
-            buttonText: 'Book Now', buttonColor: '!bg-[#5301ab] hover:!bg-[#43008a]'
+            buttonText: 'Book Now', buttonColor: '!bg-primary hover:!bg-primary-hover'
         },
         {
             title: 'Heart Health Checkup',
@@ -48,7 +48,7 @@ const InsuranceHealthcheckupsCom: FC = () => {
             icon: <FiHeart className="w-5 h-5" />, iconColor: 'text-red-500', iconBg: 'bg-red-50',
             parametersCount: 35,
             tests: ['ECG', 'Lipid Profile', 'Echo', 'hs-CRP'],
-            buttonText: 'Book Now', buttonColor: '!bg-[#5301ab] hover:!bg-[#43008a]'
+            buttonText: 'Book Now', buttonColor: '!bg-primary hover:!bg-primary-hover'
         },
         {
             title: 'Liver Function Checkup',
@@ -57,7 +57,7 @@ const InsuranceHealthcheckupsCom: FC = () => {
             icon: <FiActivity className="w-5 h-5" />, iconColor: 'text-emerald-500', iconBg: 'bg-emerald-50',
             parametersCount: 30,
             tests: ['LFT', 'HBsAg', 'Ultrasound', 'GGT'],
-            buttonText: 'Book Now', buttonColor: '!bg-[#5301ab] hover:!bg-[#43008a]'
+            buttonText: 'Book Now', buttonColor: '!bg-primary hover:!bg-primary-hover'
         },
         {
             title: 'Diabetes Checkup',
@@ -66,7 +66,7 @@ const InsuranceHealthcheckupsCom: FC = () => {
             icon: <FiDroplet className="w-5 h-5" />, iconColor: 'text-orange-500', iconBg: 'bg-orange-50',
             parametersCount: 32,
             tests: ['FBS', 'HbA1c', 'PPBS', 'Microalbumin'],
-            buttonText: 'Book Now', buttonColor: '!bg-[#5301ab] hover:!bg-[#43008a]'
+            buttonText: 'Book Now', buttonColor: '!bg-primary hover:!bg-primary-hover'
         },
         {
             title: 'Wellness Full Body Checkup',
@@ -75,7 +75,7 @@ const InsuranceHealthcheckupsCom: FC = () => {
             icon: <FiUsers className="w-5 h-5" />, iconColor: 'text-blue-500', iconBg: 'bg-blue-50',
             parametersCount: 60,
             tests: ['CBC', 'LFT', 'KFT', 'Thyroid', 'Vitamin D'],
-            buttonText: 'Book Now', buttonColor: '!bg-[#5301ab] hover:!bg-[#43008a]'
+            buttonText: 'Book Now', buttonColor: '!bg-primary hover:!bg-primary-hover'
         }
     ];
 
@@ -84,36 +84,36 @@ const InsuranceHealthcheckupsCom: FC = () => {
             title: 'Executive Health Checkup',
             description: 'Comprehensive checkup for busy professionals.',
             image: 'https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?w=400&h=250&fit=crop',
-            icon: <FiUser className="w-5 h-5" />, iconColor: 'text-[#5301ab]', iconBg: 'bg-[#5301ab]/10',
-            parametersCount: 70, price: '₹2,499', buttonText: 'Pay & Book Now', buttonColor: '!bg-[#fd5800] hover:!bg-[#e04e00]'
+            icon: <FiUser className="w-5 h-5" />, iconColor: 'text-brand', iconBg: 'bg-primary/10',
+            parametersCount: 70, price: '₹2,499', buttonText: 'Pay & Book Now', buttonColor: '!bg-accent hover:!bg-accent-hover'
         },
         {
             title: 'Advanced Cardiac Checkup',
             description: 'In-depth evaluation of your heart health.',
             image: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=400&h=250&fit=crop',
             icon: <FiHeart className="w-5 h-5" />, iconColor: 'text-red-500', iconBg: 'bg-red-50',
-            parametersCount: 80, price: '₹4,499', buttonText: 'Pay & Book Now', buttonColor: '!bg-[#fd5800] hover:!bg-[#e04e00]'
+            parametersCount: 80, price: '₹4,499', buttonText: 'Pay & Book Now', buttonColor: '!bg-accent hover:!bg-accent-hover'
         },
         {
             title: 'Respiratory Health Checkup',
             description: 'Assess your lung health and respiratory wellness.',
             image: 'https://images.unsplash.com/photo-1584036561566-baf8f5f1b144?w=400&h=250&fit=crop',
             icon: <FiActivity className="w-5 h-5" />, iconColor: 'text-emerald-500', iconBg: 'bg-emerald-50',
-            parametersCount: 55, price: '₹2,199', buttonText: 'Pay & Book Now', buttonColor: '!bg-[#fd5800] hover:!bg-[#e04e00]'
+            parametersCount: 55, price: '₹2,199', buttonText: 'Pay & Book Now', buttonColor: '!bg-accent hover:!bg-accent-hover'
         },
         {
             title: 'Digestive Health Checkup',
             description: 'Evaluate your digestive system and related parameters.',
             image: 'https://images.unsplash.com/photo-1505751172876-fa1923c5c528?w=400&h=250&fit=crop',
             icon: <TbStethoscope className="w-5 h-5" />, iconColor: 'text-orange-500', iconBg: 'bg-orange-50',
-            parametersCount: 50, price: '₹2,299', buttonText: 'Pay & Book Now', buttonColor: '!bg-[#fd5800] hover:!bg-[#e04e00]'
+            parametersCount: 50, price: '₹2,299', buttonText: 'Pay & Book Now', buttonColor: '!bg-accent hover:!bg-accent-hover'
         },
         {
             title: 'Women Health Checkup',
             description: 'Specialized checkup for women\'s health.',
             image: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=400&h=250&fit=crop',
             icon: <FiUsers className="w-5 h-5" />, iconColor: 'text-blue-500', iconBg: 'bg-blue-50',
-            parametersCount: 60, price: '₹2,799', buttonText: 'Pay & Book Now', buttonColor: '!bg-[#fd5800] hover:!bg-[#e04e00]'
+            parametersCount: 60, price: '₹2,799', buttonText: 'Pay & Book Now', buttonColor: '!bg-accent hover:!bg-accent-hover'
         }
     ];
 
@@ -141,16 +141,16 @@ const InsuranceHealthcheckupsCom: FC = () => {
                 </div>
             </div>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-4">
                 {topKPIs.map((kpi, idx) => (
-                    <div key={idx} className="bg-white p-5 rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] flex items-center gap-4 hover:shadow-md transition-shadow">
+                    <div key={idx} className="bg-surface p-4 sm:p-5 rounded-md border border-gray-100 shadow-xs flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 hover:shadow-md transition-shadow min-w-0">
                         <div className={`w-12 h-12 rounded-md flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>
                             {kpi.icon}
                         </div>
                         <div>
-                            <p className="text-[10px] font-bold text-gray-500 mb-1 uppercase tracking-wider">{kpi.title}</p>
+                            <p className="text-[11px] font-bold text-gray-500 mb-1 uppercase tracking-wider">{kpi.title}</p>
                             <h3 className="font-heading text-xl font-bold text-gray-900 leading-none">{kpi.value}</h3>
-                            <p className="text-[9px] font-bold flex items-center gap-0.5 mt-1.5 text-emerald-500">
+                            <p className="text-[11px] font-bold flex items-center gap-0.5 mt-1.5 text-emerald-500">
                                 <FiArrowUpRight className="w-3 h-3" /> {kpi.trend} <span className="text-gray-400 font-medium font-sans ml-0.5">vs last month</span>
                             </p>
                         </div>
@@ -158,10 +158,10 @@ const InsuranceHealthcheckupsCom: FC = () => {
                 ))}
             </div>
 
-            <div className="bg-white rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] p-6 md:p-8">
+            <div className="bg-surface rounded-md border border-gray-100 shadow-xs p-6 md:p-8">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 border-b border-gray-50 pb-6">
                     <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-md bg-[#5301ab]/10 text-[#5301ab] flex items-center justify-center shrink-0">
+                        <div className="w-12 h-12 rounded-md bg-primary/10 text-brand flex items-center justify-center shrink-0">
                             <FiGift className="w-6 h-6" />
                         </div>
                         <div>
@@ -171,13 +171,13 @@ const InsuranceHealthcheckupsCom: FC = () => {
                     </div>
                     <div className="flex items-center gap-4">
                         <div className="hidden sm:flex items-center gap-2 bg-gray-50 border border-gray-100 px-3 py-2 rounded-md">
-                            <FiShield className="text-[#5301ab] w-4 h-4" />
+                            <FiShield className="text-brand w-4 h-4" />
                             <div>
                                 <p className="text-[11px] font-bold text-gray-900 leading-tight">100% Cashless</p>
-                                <p className="text-[9px] text-gray-500 font-medium">No payment required</p>
+                                <p className="text-[11px] text-gray-500 font-medium">No payment required</p>
                             </div>
                         </div>
-                        <Button variant="secondary" className="!text-[#5301ab] !border-[#5301ab]/20 hover:!bg-[#5301ab]/5 !py-2 !px-4" icon={<FiArrowRight className="w-4 h-4" />}>
+                        <Button variant="secondary" className="!text-brand !border-primary/20 hover:!bg-primary/5 !py-2 !px-4" icon={<FiArrowRight className="w-4 h-4" />}>
                             View All
                         </Button>
                     </div>
@@ -186,10 +186,10 @@ const InsuranceHealthcheckupsCom: FC = () => {
                 <div className="flex flex-col xl:flex-row gap-8">
                     <div className="xl:w-[75%] flex gap-5 overflow-x-auto pb-4 scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                         {sponsoredCheckups.map((card, idx) => (
-                            <div key={idx} className="bg-white rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.02)] flex flex-col min-w-[280px] max-w-[300px] shrink-0 hover:shadow-md transition-shadow relative overflow-hidden group">
+                            <div key={idx} className="bg-surface rounded-md border border-gray-100 shadow-xs flex flex-col min-w-[280px] max-w-[300px] shrink-0 hover:shadow-md transition-shadow relative overflow-hidden group">
                                 <div className="relative h-[150px] w-full overflow-hidden bg-gray-50">
                                     <img src={card.image} alt={card.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                                    <div className={`absolute -bottom-5 left-5 w-10 h-10 rounded-full flex items-center justify-center shadow-md bg-white border border-gray-50 z-10 ${card.iconColor}`}>
+                                    <div className={`absolute -bottom-5 left-5 w-10 h-10 rounded-full flex items-center justify-center shadow-md bg-surface border border-gray-50 z-10 ${card.iconColor}`}>
                                         <div className={`w-8 h-8 rounded-full flex items-center justify-center ${card.iconBg}`}>
                                             {card.icon}
                                         </div>
@@ -199,7 +199,7 @@ const InsuranceHealthcheckupsCom: FC = () => {
                                     <h4 className="font-bold text-[15px] text-gray-900 leading-tight mb-1.5">{card.title}</h4>
                                     <p className="text-[11px] text-gray-500 font-medium leading-relaxed mb-4 min-h-[34px]">{card.description}</p>
                                     <div className="mb-4">
-                                        <span className="bg-[#5301ab]/5 text-[#5301ab] px-2.5 py-1 rounded text-[10px] font-bold tracking-wide">
+                                        <span className="bg-primary/5 text-brand px-2.5 py-1 rounded text-[11px] font-bold tracking-wide">
                                             Parameters ({card.parametersCount})
                                         </span>
                                     </div>
@@ -224,7 +224,7 @@ const InsuranceHealthcheckupsCom: FC = () => {
                     <div className="xl:w-[25%] bg-gray-50/80 rounded-md border border-gray-100 p-6 flex flex-col relative overflow-hidden">
                         <div className="flex items-start justify-between mb-8 relative z-10">
                             <h3 className="font-bold text-gray-900 text-[16px] leading-tight">How Sponsored<br />Checkups Work?</h3>
-                            <div className="w-12 h-12 bg-white rounded-md shadow-sm border border-gray-100 flex items-center justify-center text-[#5301ab]">
+                            <div className="w-12 h-12 bg-surface rounded-md shadow-sm border border-gray-100 flex items-center justify-center text-brand">
                                 <FiFileText className="w-6 h-6" />
                             </div>
                         </div>
@@ -235,8 +235,8 @@ const InsuranceHealthcheckupsCom: FC = () => {
                                 {howItWorksSteps.map((step, idx) => (
                                     <div key={idx} className="flex items-start gap-4 group">
                                         <div className="relative shrink-0 mt-0.5">
-                                            <div className="w-6 h-6 rounded-full bg-white border border-[#5301ab]/30 flex items-center justify-center shadow-sm relative z-10 group-hover:border-[#5301ab] group-hover:bg-[#5301ab]/5 transition-colors">
-                                                <span className="text-[9px] font-bold text-[#5301ab]">{step.id}</span>
+                                            <div className="w-6 h-6 rounded-full bg-surface border border-primary/30 flex items-center justify-center shadow-sm relative z-10 group-hover:border-primary group-hover:bg-primary/5 transition-colors">
+                                                <span className="text-[11px] font-bold text-brand">{step.id}</span>
                                             </div>
                                         </div>
                                         <div>
@@ -251,10 +251,10 @@ const InsuranceHealthcheckupsCom: FC = () => {
                 </div>
             </div>
 
-            <div className="bg-white rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] p-6 md:p-8">
+            <div className="bg-surface rounded-md border border-gray-100 shadow-xs p-6 md:p-8">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 border-b border-gray-50 pb-6">
                     <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-md bg-orange-50 text-[#fd5800] flex items-center justify-center shrink-0">
+                        <div className="w-12 h-12 rounded-md bg-orange-50 text-accent flex items-center justify-center shrink-0">
                             <FiBriefcase className="w-6 h-6" />
                         </div>
                         <div>
@@ -263,10 +263,10 @@ const InsuranceHealthcheckupsCom: FC = () => {
                         </div>
                     </div>
                     <div className="hidden sm:flex items-center gap-2 bg-gray-50 border border-gray-100 px-3 py-2 rounded-md">
-                        <FiTag className="text-[#fd5800] w-4 h-4" />
+                        <FiTag className="text-accent w-4 h-4" />
                         <div>
                             <p className="text-[11px] font-bold text-gray-900 leading-tight">Affordable Prices</p>
-                            <p className="text-[9px] text-gray-500 font-medium">Best value for your health</p>
+                            <p className="text-[11px] text-gray-500 font-medium">Best value for your health</p>
                         </div>
                     </div>
                 </div>
@@ -274,10 +274,10 @@ const InsuranceHealthcheckupsCom: FC = () => {
                 <div className="flex flex-col xl:flex-row gap-8">
                     <div className="xl:w-[75%] flex gap-5 overflow-x-auto pb-4 scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                         {paidCheckups.map((card, idx) => (
-                            <div key={idx} className="bg-white rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] flex flex-col min-w-[280px] max-w-[300px] shrink-0 hover:shadow-md transition-shadow relative overflow-hidden group">
+                            <div key={idx} className="bg-surface rounded-md border border-gray-100 shadow-xs flex flex-col min-w-[280px] max-w-[300px] shrink-0 hover:shadow-md transition-shadow relative overflow-hidden group">
                                 <div className="relative h-[150px] w-full overflow-hidden bg-gray-50">
                                     <img src={card.image} alt={card.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                                    <div className={`absolute -bottom-5 left-5 w-10 h-10 rounded-full flex items-center justify-center shadow-md bg-white border border-gray-50 z-10 ${card.iconColor}`}>
+                                    <div className={`absolute -bottom-5 left-5 w-10 h-10 rounded-full flex items-center justify-center shadow-md bg-surface border border-gray-50 z-10 ${card.iconColor}`}>
                                         <div className={`w-8 h-8 rounded-full flex items-center justify-center ${card.iconBg}`}>
                                             {card.icon}
                                         </div>
@@ -287,13 +287,13 @@ const InsuranceHealthcheckupsCom: FC = () => {
                                     <h4 className="font-bold text-[15px] text-gray-900 leading-tight mb-1.5">{card.title}</h4>
                                     <p className="text-[11px] text-gray-500 font-medium leading-relaxed mb-4 min-h-[34px]">{card.description}</p>
                                     <div className="mb-auto">
-                                        <span className="bg-gray-50 border border-gray-100 text-gray-600 px-2.5 py-1 rounded text-[10px] font-bold tracking-wide">
+                                        <span className="bg-gray-50 border border-gray-100 text-gray-600 px-2.5 py-1 rounded text-[11px] font-bold tracking-wide">
                                             Parameters ({card.parametersCount})
                                         </span>
                                     </div>
                                     <div className="flex flex-col gap-3 mt-5">
                                         <div className="text-right w-full">
-                                            <span className="font-heading text-[22px] font-bold text-[#fd5800] leading-none">{card.price}</span>
+                                            <span className="font-heading text-[22px] font-bold text-accent leading-none">{card.price}</span>
                                         </div>
                                         <Button variant="primary" className={`w-full !py-2.5 !text-[13px] ${card.buttonColor}`}>
                                             {card.buttonText}
@@ -309,7 +309,7 @@ const InsuranceHealthcheckupsCom: FC = () => {
                         <div className="space-y-5 flex-1">
                             {whyChooseProps.map((prop, idx) => (
                                 <div key={idx} className="flex items-start gap-3">
-                                    <div className="w-8 h-8 rounded-md bg-orange-50 text-[#fd5800] flex items-center justify-center shrink-0">
+                                    <div className="w-8 h-8 rounded-md bg-orange-50 text-accent flex items-center justify-center shrink-0">
                                         {prop.icon}
                                     </div>
                                     <p className="text-[12px] font-bold text-gray-700 leading-snug pt-1">{prop.title} health parameters</p>
@@ -317,7 +317,7 @@ const InsuranceHealthcheckupsCom: FC = () => {
                             ))}
                         </div>
                         <div className="bg-orange-50/50 border border-orange-100 rounded-md p-3 flex items-start gap-3 mt-6">
-                            <FiCheckCircle className="text-[#fd5800] w-5 h-5 shrink-0 mt-0.5" />
+                            <FiCheckCircle className="text-accent w-5 h-5 shrink-0 mt-0.5" />
                             <p className="text-[11px] font-bold text-gray-800 leading-relaxed">All tests are conducted at NABL accredited labs.</p>
                         </div>
                     </div>

@@ -158,19 +158,19 @@ const Services: React.FC = () => {
     const activeService = servicesData[activeIndex];
 
     return (
-        <section className="relative w-full py-20 bg-[#faf9fb] bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:20px_20px]">
+        <section className="relative w-full py-20 bg-surface-2 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:20px_20px]">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
                 {/* Heading */}
                 <div className="text-center max-w-3xl mx-auto mb-16">
-                    <p className="text-[#5301ab] font-bold tracking-wide text-sm mb-3 uppercase">
+                    <p className="text-brand font-bold tracking-wide text-sm mb-3 uppercase">
                         Our Healthcare Services
                     </p>
 
                     <h2 className="text-4xl md:text-5xl font-extrabold text-gray-900 tracking-tight">
                         All Your Health Needs,{' '}
                         <br className="hidden sm:block" />
-                        Under <span className="text-[#fd5800]">One Roof</span>
+                        Under <span className="text-accent">One Roof</span>
                     </h2>
                 </div>
 
@@ -182,12 +182,12 @@ const Services: React.FC = () => {
                             const isActive = activeIndex === index;
 
                             return (
-                                <div
+                                <div role="button" tabIndex={0}
                                     key={service.id}
                                     onClick={() => setActiveIndex(index)}
-                                    className={`cursor-pointer rounded-2xl overflow-hidden transition-all duration-300 border ${isActive
-                                            ? 'bg-[#5301ab] border-[#5301ab] shadow-xl shadow-[#5301ab]/20'
-                                            : 'bg-white border-gray-200 hover:border-[#5301ab]/30 hover:shadow-md'
+                                    className={`cursor-pointer rounded-xl overflow-hidden transition-all duration-300 border ${isActive
+                                            ? 'bg-primary border-primary shadow-md shadow-primary/20'
+                                            : 'bg-surface border-gray-200 hover:border-primary/30 hover:shadow-md'
                                         }`}
                                 >
                                     {/* Service Header */}
@@ -196,8 +196,8 @@ const Services: React.FC = () => {
 
                                             <div
                                                 className={`w-12 h-12 shrink-0 rounded-full flex items-center justify-center transition-colors duration-300 ${isActive
-                                                        ? 'bg-[#fd5800] text-white'
-                                                        : 'bg-[#5301ab]/10 text-[#5301ab]'
+                                                        ? 'bg-accent text-white'
+                                                        : 'bg-primary/10 text-brand'
                                                     }`}
                                             >
                                                 <svg
@@ -271,7 +271,7 @@ const Services: React.FC = () => {
 
                                                 <button
                                                     onClick={(e) => e.stopPropagation()}
-                                                    className="bg-[#fd5800] text-white px-6 py-2.5 rounded-lg font-semibold text-sm hover:bg-white hover:text-[#fd5800] transition-colors shadow-lg"
+                                                    className="bg-accent text-white px-6 py-2.5 rounded-lg font-semibold text-sm hover:bg-surface hover:text-accent transition-colors shadow-lg"
                                                 >
                                                     Explore Service
                                                 </button>
@@ -286,7 +286,7 @@ const Services: React.FC = () => {
 
                     {/* Preview Panel */}
                     <div className="hidden lg:block lg:w-[45%] relative">
-                        <div className="sticky top-28 w-full bg-white rounded-[2rem] shadow-2xl p-3 border border-gray-100 h-[600px] flex flex-col transition-all duration-500">
+                        <div className="sticky top-28 w-full bg-surface rounded-xl shadow-lg p-3 border border-gray-100 h-[600px] flex flex-col transition-all duration-500">
 
                             {/* Browser Header */}
                             <div className="flex items-center gap-2 px-4 py-3 border-b border-gray-100 mb-2">
@@ -301,7 +301,7 @@ const Services: React.FC = () => {
                             </div>
 
                             {/* Image */}
-                            <div className="relative flex-1 rounded-2xl overflow-hidden bg-gray-100 group">
+                            <div className="relative flex-1 rounded-xl overflow-hidden bg-gray-100 group">
                                 <img
                                     key={activeIndex}
                                     src={activeService.image}
@@ -311,7 +311,7 @@ const Services: React.FC = () => {
 
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-8">
 
-                                    <span className="text-[#fd5800] font-bold text-sm tracking-wider uppercase mb-2">
+                                    <span className="text-accent font-bold text-sm tracking-wider uppercase mb-2">
                                         {activeService.title}
                                     </span>
 

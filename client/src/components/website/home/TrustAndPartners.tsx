@@ -149,7 +149,7 @@ const testimonials = [
 
 const TrustAndPartners: React.FC = () => {
     return (
-        <section className="w-full py-16 md:py-24 bg-[#faf9fb] overflow-hidden">
+        <section className="w-full py-16 md:py-24 bg-surface-2 overflow-hidden">
             <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
 
                 {/* Trusted Partners */}
@@ -159,9 +159,9 @@ const TrustAndPartners: React.FC = () => {
                     </h2>
 
                     <div className="relative flex overflow-hidden">
-                        <div className="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-[#faf9fb] to-transparent z-10 pointer-events-none" />
+                        <div className="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-surface-2 to-transparent z-10 pointer-events-none" />
 
-                        <div className="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-[#faf9fb] to-transparent z-10 pointer-events-none" />
+                        <div className="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-surface-2 to-transparent z-10 pointer-events-none" />
 
                         <div className="flex animate-marquee hover:pause group w-max">
                             {[...partners, ...partners].map((partner, index) => (
@@ -182,19 +182,19 @@ const TrustAndPartners: React.FC = () => {
                 <div className="mb-24">
                     <h2 className="text-center text-3xl md:text-4xl font-extrabold text-gray-900 mb-12">
                         Why Families Trust{' '}
-                        <span className="text-[#fd5800]">ZoroCare</span>
+                        <span className="text-accent">ZoroCare</span>
                     </h2>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 md:gap-6">
                         {trustFeatures.map((feature) => (
                             <div
                                 key={feature.id}
-                                className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 flex flex-col items-center text-center hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group"
+                                className="bg-surface rounded-xl p-8 shadow-sm border border-gray-100 flex flex-col items-center text-center hover:shadow-md hover:-translate-y-1 transition-all duration-300 group"
                             >
                                 <div className="relative mb-6">
-                                    <div className="absolute -inset-2 bg-[#5301ab]/10 rounded-full scale-0 group-hover:scale-100 transition-transform duration-300" />
+                                    <div className="absolute -inset-2 bg-primary/10 rounded-full scale-0 group-hover:scale-100 transition-transform duration-300" />
 
-                                    <div className="relative w-12 h-12 bg-white border-2 border-[#5301ab]/20 rounded-full flex items-center justify-center text-[#5301ab] group-hover:text-[#fd5800] group-hover:border-[#fd5800] transition-colors duration-300 shadow-sm">
+                                    <div className="relative w-12 h-12 bg-surface border-2 border-primary/20 rounded-full flex items-center justify-center text-brand group-hover:text-accent group-hover:border-accent transition-colors duration-300 shadow-sm">
                                         {feature.icon}
                                     </div>
                                 </div>
@@ -218,19 +218,19 @@ const TrustAndPartners: React.FC = () => {
                     </h2>
 
                     <div className="relative flex overflow-hidden py-4">
-                        <div className="absolute left-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-r from-[#faf9fb] to-transparent z-10 pointer-events-none" />
+                        <div className="absolute left-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-r from-surface-2 to-transparent z-10 pointer-events-none" />
 
-                        <div className="absolute right-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-l from-[#faf9fb] to-transparent z-10 pointer-events-none" />
+                        <div className="absolute right-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-l from-surface-2 to-transparent z-10 pointer-events-none" />
 
                         <div className="flex animate-marquee-slow hover:pause group w-max">
                             {[...testimonials, ...testimonials].map(
                                 (testimonial, index) => (
                                     <div
                                         key={`testimonial-${index}`}
-                                        className="w-[320px] md:w-[400px] mx-4 bg-[#110022] rounded-[2rem] p-8 shadow-xl border border-white/5 flex flex-col justify-between hover:-translate-y-1 transition-transform duration-300"
+                                        className="w-[320px] md:w-[400px] mx-4 bg-ink rounded-xl p-8 shadow-md border border-white/5 flex flex-col justify-between hover:-translate-y-1 transition-transform duration-300"
                                     >
                                         <div>
-                                            <div className="text-[#5301ab] mb-4">
+                                            <div className="text-brand mb-4">
                                                 <svg
                                                     className="w-8 h-8"
                                                     fill="currentColor"
@@ -250,7 +250,7 @@ const TrustAndPartners: React.FC = () => {
                                                 <img
                                                     src={testimonial.image}
                                                     alt={testimonial.name}
-                                                    className="w-12 h-12 rounded-full border-2 border-[#fd5800] object-cover"
+                                                    className="w-12 h-12 rounded-full border-2 border-accent object-cover"
                                                 />
 
                                                 <div>

@@ -274,21 +274,21 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white rounded-[2rem] max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-gray-100 relative animate-in zoom-in-95 duration-200">
+    <div role="dialog" aria-modal="true" className="zc-modal-overlay zc-modal-full z-50 animate-in fade-in duration-200">
+      <div className="bg-surface rounded-xl max-w-lg w-full max-h-[92dvh] overflow-y-auto shadow-lg border border-gray-100 relative animate-in zoom-in-95 duration-200">
         {/* Top Modal Header */}
-        <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-md px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+        <div className="sticky top-0 z-20 bg-surface/95 px-6 py-4 border-b border-gray-100 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             {step !== 'choose-type' && step !== 'booked' && (
               <button
                 type="button"
                 onClick={handleBack}
-                className="p-2 -ml-2 rounded-full text-gray-600 hover:bg-gray-100 hover:text-[#5301ab] transition-colors"
+                className="p-2 -ml-2 rounded-full text-gray-600 hover:bg-gray-100 hover:text-brand transition-colors"
               >
                 <FiArrowLeft className="w-4 h-4" />
               </button>
             )}
-            <h2 className="font-heading text-[16px] font-extrabold text-gray-900">
+            <h2 className="font-heading text-[16px] font-bold text-gray-900">
               {step === 'choose-type' && 'Tele Consultation'}
               {step === 'gp-details' && 'General Physician'}
               {step === 'choose-speciality' && 'Speciality Consultation'}
@@ -298,7 +298,7 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
             </h2>
           </div>
 
-          <button
+          <button aria-label="Close" data-zc-close
             type="button"
             onClick={onClose}
             className="p-2 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
@@ -314,13 +314,13 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
              ===================================================== */}
           {step === 'choose-type' && (
             <div className="space-y-5 animate-in fade-in duration-200">
-              <div className="rounded-3xl overflow-hidden bg-gradient-to-br from-[#f5f3ff] to-[#ede9fe] border border-purple-100 p-4 text-center">
+              <div className="rounded-xl overflow-hidden bg-brand-soft border border-purple-100 p-4 text-center">
                 <img
                   src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=600&q=80"
                   alt="Consult a Doctor Online"
-                  className="w-full h-40 object-cover rounded-2xl shadow-sm"
+                  className="w-full h-40 object-cover rounded-xl shadow-sm"
                 />
-                <h3 className="font-heading text-xl font-extrabold text-gray-900 mt-4">
+                <h3 className="font-heading text-xl font-bold text-gray-900 mt-4">
                   Consult a Doctor Online
                 </h3>
                 <p className="text-[12px] text-gray-500 font-medium mt-1">
@@ -337,14 +337,14 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
                     setBookingTime('10:30 AM');
                     setStep('gp-details');
                   }}
-                  className="w-full p-4 rounded-2xl border border-gray-100 hover:border-[#5301ab]/40 bg-gray-50/70 hover:bg-[#f5f3ff]/60 flex items-center justify-between gap-3 text-left transition-all group"
+                  className="w-full p-4 rounded-xl border border-gray-100 hover:border-primary/40 bg-gray-50/70 hover:bg-brand-soft/60 flex items-center justify-between gap-3 text-left transition-all group"
                 >
                   <div className="flex items-center gap-3.5">
-                    <div className="w-11 h-11 rounded-2xl bg-purple-100 text-[#5301ab] flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-xl bg-purple-100 text-brand flex items-center justify-center shrink-0">
                       <FiUser className="w-5 h-5" />
                     </div>
                     <div>
-                      <p className="font-heading text-[14px] font-extrabold text-gray-900 group-hover:text-[#5301ab]">
+                      <p className="font-heading text-[14px] font-bold text-gray-900 group-hover:text-brand">
                         General Physician
                       </p>
                       <p className="text-[11px] text-gray-500 font-medium mt-0.5">
@@ -352,7 +352,7 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
                       </p>
                     </div>
                   </div>
-                  <FiChevronRight className="w-5 h-5 text-gray-400 group-hover:text-[#5301ab] shrink-0" />
+                  <FiChevronRight className="w-5 h-5 text-gray-400 group-hover:text-brand shrink-0" />
                 </button>
 
                 {/* Option 2: Speciality Consultation */}
@@ -363,14 +363,14 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
                     setBookingTime('11:30 AM');
                     setStep('choose-speciality');
                   }}
-                  className="w-full p-4 rounded-2xl border border-gray-100 hover:border-[#5301ab]/40 bg-gray-50/70 hover:bg-[#f5f3ff]/60 flex items-center justify-between gap-3 text-left transition-all group"
+                  className="w-full p-4 rounded-xl border border-gray-100 hover:border-primary/40 bg-gray-50/70 hover:bg-brand-soft/60 flex items-center justify-between gap-3 text-left transition-all group"
                 >
                   <div className="flex items-center gap-3.5">
-                    <div className="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
                       <TbStethoscope className="w-5 h-5" />
                     </div>
                     <div>
-                      <p className="font-heading text-[14px] font-extrabold text-gray-900 group-hover:text-[#5301ab]">
+                      <p className="font-heading text-[14px] font-bold text-gray-900 group-hover:text-brand">
                         Speciality Consultation
                       </p>
                       <p className="text-[11px] text-gray-500 font-medium mt-0.5">
@@ -378,23 +378,23 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
                       </p>
                     </div>
                   </div>
-                  <FiChevronRight className="w-5 h-5 text-gray-400 group-hover:text-[#5301ab] shrink-0" />
+                  <FiChevronRight className="w-5 h-5 text-gray-400 group-hover:text-brand shrink-0" />
                 </button>
               </div>
 
               {/* Trust Badges */}
               <div className="grid grid-cols-3 gap-2 pt-3 border-t border-gray-100 text-center">
                 <div className="flex flex-col items-center gap-1">
-                  <FiShield className="w-4 h-4 text-[#5301ab]" />
-                  <span className="text-[10px] font-bold text-gray-600">Verified Doctors</span>
+                  <FiShield className="w-4 h-4 text-brand" />
+                  <span className="text-[11px] font-bold text-gray-600">Verified Doctors</span>
                 </div>
                 <div className="flex flex-col items-center gap-1">
-                  <FiLock className="w-4 h-4 text-[#5301ab]" />
-                  <span className="text-[10px] font-bold text-gray-600">Secure & Private</span>
+                  <FiLock className="w-4 h-4 text-brand" />
+                  <span className="text-[11px] font-bold text-gray-600">Secure & Private</span>
                 </div>
                 <div className="flex flex-col items-center gap-1">
-                  <FiZap className="w-4 h-4 text-[#5301ab]" />
-                  <span className="text-[10px] font-bold text-gray-600">Quick Consultation</span>
+                  <FiZap className="w-4 h-4 text-brand" />
+                  <span className="text-[11px] font-bold text-gray-600">Quick Consultation</span>
                 </div>
               </div>
             </div>
@@ -405,11 +405,11 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
              ===================================================== */}
           {step === 'gp-details' && (
             <div className="space-y-5 animate-in fade-in duration-200">
-              <div className="flex flex-col sm:flex-row items-center gap-4 bg-gradient-to-br from-[#faf8ff] to-[#f3e8ff]/50 rounded-3xl p-4 border border-purple-100">
+              <div className="flex flex-col sm:flex-row items-center gap-4 bg-brand-soft rounded-xl p-4 border border-purple-100">
                 <img
                   src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=300&q=80"
                   alt="General Physician"
-                  className="w-24 h-24 rounded-2xl object-cover shadow-sm shrink-0"
+                  className="w-24 h-24 rounded-xl object-cover shadow-sm shrink-0"
                 />
                 <ul className="space-y-2 text-[12px] font-semibold text-gray-700">
                   {[
@@ -428,15 +428,15 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
               </div>
 
               {/* Fee Card */}
-              <div className="rounded-2xl bg-gray-50 border border-gray-100 p-4 flex items-center justify-between">
+              <div className="rounded-xl bg-gray-50 border border-gray-100 p-4 flex items-center justify-between">
                 <div>
                   <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Consultation Fee</p>
                   <div className="flex items-baseline gap-2 mt-1">
-                    <span className="font-heading text-3xl font-black text-gray-900">
+                    <span className="font-heading text-2xl font-bold text-gray-900">
                       {isSponsoredFree ? '₹0' : `₹${feeAmount}`}
                     </span>
                     <span className="text-[13px] font-semibold text-gray-400 line-through">₹{originalFee}</span>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-extrabold">
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[11px] font-bold">
                       {isSponsoredFree ? 'SPONSORED' : '25% OFF'}
                     </span>
                   </div>
@@ -446,7 +446,7 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
               <button
                 type="button"
                 onClick={() => setStep('confirm-pay')}
-                className="w-full py-3.5 px-5 rounded-full bg-[#5301ab] hover:bg-[#43008a] text-white text-[13px] font-bold inline-flex items-center justify-center gap-2 shadow-md shadow-[#5301ab]/20 transition-all"
+                className="w-full py-3.5 px-5 rounded-full bg-primary hover:bg-primary-hover text-white text-[13px] font-bold inline-flex items-center justify-center gap-2 shadow-md shadow-primary/20 transition-all"
               >
                 {isSponsoredFree ? 'Continue to Confirm Booking' : 'Pay & Book Consultation'}
                 <FiArrowRight className="w-4 h-4" />
@@ -474,18 +474,18 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
                         setSelectedSpeciality(spec);
                         setStep('speciality-details');
                       }}
-                      className={`p-4 rounded-2xl border text-center flex flex-col items-center gap-2 transition-all hover:-translate-y-0.5 ${
+                      className={`p-4 rounded-xl border text-center flex flex-col items-center gap-2 transition-all hover:-translate-y-0.5 ${
                         isSelected
-                          ? 'bg-[#f5f3ff] border-[#5301ab]/50 shadow-sm'
-                          : 'bg-white border-gray-100 hover:border-[#5301ab]/30 hover:bg-gray-50/70'
+                          ? 'bg-brand-soft border-primary/50 shadow-sm'
+                          : 'bg-surface border-gray-100 hover:border-primary/30 hover:bg-gray-50/70'
                       }`}
                     >
-                      <div className={`w-11 h-11 rounded-2xl flex items-center justify-center ${spec.iconBg} ${spec.iconColor}`}>
+                      <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${spec.iconBg} ${spec.iconColor}`}>
                         {spec.icon}
                       </div>
                       <div>
-                        <p className="text-[13px] font-extrabold text-gray-900">{spec.name}</p>
-                        <p className="text-[10px] font-medium text-gray-500 mt-0.5">{spec.subtitle}</p>
+                        <p className="text-[13px] font-bold text-gray-900">{spec.name}</p>
+                        <p className="text-[11px] font-medium text-gray-500 mt-0.5">{spec.subtitle}</p>
                       </div>
                     </button>
                   );
@@ -499,11 +499,11 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
              ===================================================== */}
           {step === 'speciality-details' && (
             <div className="space-y-5 animate-in fade-in duration-200">
-              <div className="flex flex-col sm:flex-row items-center gap-4 bg-gradient-to-br from-[#faf8ff] to-[#f3e8ff]/50 rounded-3xl p-4 border border-purple-100">
+              <div className="flex flex-col sm:flex-row items-center gap-4 bg-brand-soft rounded-xl p-4 border border-purple-100">
                 <img
                   src={selectedSpeciality.doctorImage}
                   alt={selectedSpeciality.name}
-                  className="w-24 h-24 rounded-2xl object-cover shadow-sm shrink-0"
+                  className="w-24 h-24 rounded-xl object-cover shadow-sm shrink-0"
                 />
                 <ul className="space-y-2 text-[12px] font-semibold text-gray-700">
                   {selectedSpeciality.highlights.map((point) => (
@@ -517,15 +517,15 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
                 </ul>
               </div>
 
-              <div className="rounded-2xl bg-gray-50 border border-gray-100 p-4 flex items-center justify-between">
+              <div className="rounded-xl bg-gray-50 border border-gray-100 p-4 flex items-center justify-between">
                 <div>
                   <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Consultation Fee</p>
                   <div className="flex items-baseline gap-2 mt-1">
-                    <span className="font-heading text-3xl font-black text-gray-900">
+                    <span className="font-heading text-2xl font-bold text-gray-900">
                       {isSponsoredFree ? '₹0' : `₹${feeAmount}`}
                     </span>
                     <span className="text-[13px] font-semibold text-gray-400 line-through">₹{originalFee}</span>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-extrabold">
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[11px] font-bold">
                       {isSponsoredFree ? 'SPONSORED' : '25% OFF'}
                     </span>
                   </div>
@@ -535,7 +535,7 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
               <button
                 type="button"
                 onClick={() => setStep('confirm-pay')}
-                className="w-full py-3.5 px-5 rounded-full bg-[#5301ab] hover:bg-[#43008a] text-white text-[13px] font-bold inline-flex items-center justify-center gap-2 shadow-md shadow-[#5301ab]/20 transition-all"
+                className="w-full py-3.5 px-5 rounded-full bg-primary hover:bg-primary-hover text-white text-[13px] font-bold inline-flex items-center justify-center gap-2 shadow-md shadow-primary/20 transition-all"
               >
                 {isSponsoredFree ? 'Continue to Confirm Booking' : 'Pay & Book Consultation'}
                 <FiArrowRight className="w-4 h-4" />
@@ -549,17 +549,17 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
           {step === 'confirm-pay' && (
             <div className="space-y-5 animate-in fade-in duration-200">
               {/* Summary Banner */}
-              <div className="rounded-2xl bg-[#f5f3ff] border border-purple-100 p-4 flex items-center justify-between gap-3">
+              <div className="rounded-xl bg-brand-soft border border-purple-100 p-4 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-white text-[#5301ab] shadow-xs flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-surface text-brand shadow-xs flex items-center justify-center shrink-0">
                     {isGP ? <FiUser className="w-5 h-5" /> : selectedSpeciality.icon}
                   </div>
                   <div>
-                    <p className="text-[14px] font-extrabold text-gray-900">{consultationTitle}</p>
+                    <p className="text-[14px] font-bold text-gray-900">{consultationTitle}</p>
                     <p className="text-[11px] font-medium text-gray-500">Online Consultation (Video Call)</p>
                   </div>
                 </div>
-                <span className="font-heading text-xl font-black text-[#5301ab]">
+                <span className="font-heading text-xl font-bold text-brand">
                   {isSponsoredFree ? '₹0' : `₹${feeAmount}`}
                 </span>
               </div>
@@ -571,7 +571,7 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
                   <select
                     value={bookingDate}
                     onChange={(e) => setBookingDate(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[12px] font-bold text-gray-800 bg-white outline-none focus:border-[#5301ab]"
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[12px] font-bold text-gray-800 bg-surface outline-none focus:border-primary"
                   >
                     <option value="Thu, Nov 14, 2026">Thu, Nov 14, 2026</option>
                     <option value="Fri, Nov 15, 2026">Fri, Nov 15, 2026</option>
@@ -583,7 +583,7 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
                   <select
                     value={bookingTime}
                     onChange={(e) => setBookingTime(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[12px] font-bold text-gray-800 bg-white outline-none focus:border-[#5301ab]"
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[12px] font-bold text-gray-800 bg-surface outline-none focus:border-primary"
                   >
                     <option value="10:30 AM">10:30 AM</option>
                     <option value="11:30 AM">11:30 AM</option>
@@ -596,20 +596,20 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
               {/* Payment Method (Only when Paid) */}
               {!isSponsoredFree && (
                 <div className="space-y-2.5">
-                  <p className="text-[12px] font-extrabold text-gray-900">Payment Method</p>
+                  <p className="text-[12px] font-bold text-gray-900">Payment Method</p>
                   <div className="space-y-2">
                     {[
                       { id: 'UPI' as PaymentMethod, label: 'UPI (GPay / PhonePe / Paytm)', icon: <FiSmartphone className="w-4 h-4 text-emerald-600" /> },
                       { id: 'Card' as PaymentMethod, label: 'Debit / Credit Card', icon: <FiCreditCard className="w-4 h-4 text-blue-600" /> },
-                      { id: 'NetBanking' as PaymentMethod, label: 'Net Banking', icon: <FiGlobe className="w-4 h-4 text-[#5301ab]" /> },
+                      { id: 'NetBanking' as PaymentMethod, label: 'Net Banking', icon: <FiGlobe className="w-4 h-4 text-brand" /> },
                       { id: 'Wallet' as PaymentMethod, label: 'Wallet', icon: <FiBriefcase className="w-4 h-4 text-amber-600" /> }
                     ].map((method) => (
                       <label
                         key={method.id}
-                        className={`flex items-center gap-3 p-3 rounded-2xl border cursor-pointer transition-all ${
+                        className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
                           paymentMethod === method.id
-                            ? 'bg-[#f5f3ff] border-[#5301ab] shadow-xs'
-                            : 'bg-white border-gray-200 hover:bg-gray-50'
+                            ? 'bg-brand-soft border-primary shadow-xs'
+                            : 'bg-surface border-gray-200 hover:bg-gray-50'
                         }`}
                       >
                         <input
@@ -617,7 +617,7 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
                           name="telePayment"
                           checked={paymentMethod === method.id}
                           onChange={() => setPaymentMethod(method.id)}
-                          className="w-4 h-4 text-[#5301ab] focus:ring-[#5301ab]"
+                          className="w-4 h-4 text-brand focus:ring-primary"
                         />
                         {method.icon}
                         <span className="text-[13px] font-bold text-gray-800">{method.label}</span>
@@ -637,7 +637,7 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
                 type="button"
                 disabled={submitting}
                 onClick={handleConfirmBooking}
-                className="w-full py-3.5 px-5 rounded-full bg-[#5301ab] hover:bg-[#43008a] disabled:opacity-60 text-white text-[13px] font-bold inline-flex items-center justify-center gap-2 shadow-md shadow-[#5301ab]/20 transition-all"
+                className="w-full py-3.5 px-5 rounded-full bg-primary hover:bg-primary-hover disabled:opacity-60 text-white text-[13px] font-bold inline-flex items-center justify-center gap-2 shadow-md shadow-primary/20 transition-all"
               >
                 {submitting ? (
                   <>
@@ -663,35 +663,35 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
               </div>
 
               <div>
-                <h3 className="font-heading text-2xl font-extrabold text-gray-900">
+                <h3 className="font-heading text-2xl font-bold text-gray-900">
                   Consultation Booked!
                 </h3>
                 <p className="text-[13px] text-gray-500 font-medium mt-1">
                   Your {consultationTitle} is confirmed.
                 </p>
                 {confirmedCode && (
-                  <p className="text-[11px] font-mono font-bold text-[#5301ab] mt-1.5">
+                  <p className="text-[11px] font-mono font-bold text-brand mt-1.5">
                     Booking ID: {confirmedCode}
                   </p>
                 )}
               </div>
 
-              <div className="bg-gray-50 rounded-2xl border border-gray-100 p-4 space-y-3 text-[13px] text-left">
+              <div className="bg-gray-50 rounded-xl border border-gray-100 p-4 space-y-3 text-[13px] text-left">
                 <div className="flex items-center justify-between">
                   <span className="text-gray-500 font-semibold flex items-center gap-2">
-                    <FiCalendar className="w-4 h-4 text-[#5301ab]" /> Date
+                    <FiCalendar className="w-4 h-4 text-brand" /> Date
                   </span>
                   <span className="font-bold text-gray-900">{bookingDate}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-gray-500 font-semibold flex items-center gap-2">
-                    <FiClock className="w-4 h-4 text-[#5301ab]" /> Time
+                    <FiClock className="w-4 h-4 text-brand" /> Time
                   </span>
                   <span className="font-bold text-gray-900">{bookingTime}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-gray-500 font-semibold flex items-center gap-2">
-                    <FiVideo className="w-4 h-4 text-[#5301ab]" /> Mode
+                    <FiVideo className="w-4 h-4 text-brand" /> Mode
                   </span>
                   <span className="font-bold text-gray-900">Online (Video Call)</span>
                 </div>
@@ -701,7 +701,7 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
                 <button
                   type="button"
                   onClick={handleAddToCalendar}
-                  className="flex-1 py-3 px-4 rounded-full bg-white hover:bg-purple-50 border border-[#5301ab]/30 text-[#5301ab] text-[13px] font-bold inline-flex items-center justify-center gap-2 transition-all"
+                  className="flex-1 py-3 px-4 rounded-full bg-surface hover:bg-purple-50 border border-primary/30 text-brand text-[13px] font-bold inline-flex items-center justify-center gap-2 transition-all"
                 >
                   <FiCalendar className="w-4 h-4" />
                   {calendarAdded ? 'Added to Calendar' : 'Add to Calendar'}
@@ -709,7 +709,7 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="flex-1 py-3 px-4 rounded-full bg-[#5301ab] hover:bg-[#43008a] text-white text-[13px] font-bold shadow-md shadow-[#5301ab]/20 transition-all"
+                  className="flex-1 py-3 px-4 rounded-full bg-primary hover:bg-primary-hover text-white text-[13px] font-bold shadow-md shadow-primary/20 transition-all"
                 >
                   Done
                 </button>

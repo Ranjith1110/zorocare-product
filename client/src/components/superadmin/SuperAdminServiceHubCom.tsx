@@ -103,23 +103,23 @@ const SuperAdminServiceHubCom: FC = () => {
       </div>
 
       {viewMode === 'catalog' && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 lg:gap-5 animate-in fade-in slide-in-from-top-4 duration-500">
+        <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4 animate-in fade-in slide-in-from-top-4 duration-500">
           {topKpis.map((kpi, idx) => (
-            <div key={idx} className="bg-white p-4 xl:p-5 rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] flex flex-col justify-center hover:shadow-md transition-shadow">
-              <div className="flex items-start gap-4">
-                <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>
+            <div key={idx} className="bg-surface p-4 xl:p-5 rounded-xl border border-gray-100 shadow-xs flex flex-col justify-center hover:shadow-md transition-shadow">
+              <div className="flex flex-col lg:flex-row items-start gap-2.5 lg:gap-4">
+                <div className={`w-9 h-9 lg:w-11 lg:h-11 rounded-lg lg:rounded-xl flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>
                   {kpi.icon}
                 </div>
                 <div>
                   <p className="text-[11px] font-bold text-gray-500 mb-0.5">{kpi.title}</p>
                   <h3 className="font-heading text-2xl font-bold text-gray-900 leading-none">{kpi.value}</h3>
-                  <div className="flex items-center gap-1 mt-1.5">
+                  <div className="flex flex-wrap items-center gap-x-1 mt-1.5">
                     {kpi.trend && (
-                      <span className="text-[10px] font-bold text-emerald-500 flex items-center">
+                      <span className="text-[11px] font-bold text-emerald-500 flex items-center">
                         <FiArrowUpRight className="w-3 h-3 mr-0.5" /> {kpi.trend}
                       </span>
                     )}
-                    <p className="text-[10px] font-medium text-gray-400">{kpi.subtitle}</p>
+                    <p className="text-[11px] font-medium text-gray-400">{kpi.subtitle}</p>
                   </div>
                 </div>
               </div>
@@ -144,20 +144,20 @@ const SuperAdminServiceHubCom: FC = () => {
                     theme="purple"
                   />
                 </div>
-                <div className="w-full sm:w-[140px]">
+                <div className="flex-1 min-w-[120px] sm:flex-none sm:w-[140px]">
                   <Select
                     options={['All Status', 'Active', 'Inactive']}
                     theme="purple"
                   />
                 </div>
-                <div className="w-full sm:w-[140px]">
+                <div className="flex-1 min-w-[120px] sm:flex-none sm:w-[140px]">
                   <Select
                     options={['Sort By', 'Newest', 'Popular', 'Name A-Z']}
                     theme="purple"
                   />
                 </div>
 
-                <div className="flex items-center bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden shrink-0 h-[42px]">
+                <div className="flex items-center bg-surface border border-gray-200 rounded-xl shadow-sm overflow-hidden shrink-0 h-[42px]">
                   <Button
                     onClick={() => setViewStyle('grid')}
                     variant="neutral"
@@ -174,41 +174,41 @@ const SuperAdminServiceHubCom: FC = () => {
               </div>
             </div>
 
-            <div className={viewStyle === 'grid' ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" : "space-y-4"}>
+            <div className={viewStyle === 'grid' ? "grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5" : "space-y-3 sm:space-y-4"}>
               {catalogServices.map((service) => (
                 viewStyle === 'grid' ? (
-                  <div key={service.id} className="bg-white rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] p-5 flex flex-col h-full hover:shadow-md transition-shadow group">
-                    <div className="flex items-start justify-between mb-3">
-                      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${service.bg} ${service.color}`}>{service.icon}</div>
-                      <span className="bg-emerald-50 text-emerald-600 px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wide">{service.status}</span>
+                  <div key={service.id} className="bg-surface rounded-xl border border-gray-100 shadow-xs p-4 sm:p-5 flex flex-col h-full hover:shadow-md transition-shadow group">
+                    <div className="flex items-start justify-between mb-2.5 sm:mb-3">
+                      <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0 ${service.bg} ${service.color}`}>{service.icon}</div>
+                      <span className="bg-emerald-50 text-emerald-600 px-2.5 py-1 rounded-md text-[11px] font-bold tracking-wide">{service.status}</span>
                     </div>
                     <h4 className="font-bold text-gray-900 text-[15px] leading-tight mb-1.5">{service.name}</h4>
-                    <p className="text-[12px] text-gray-500 font-medium leading-relaxed mb-5 flex-1">{service.desc}</p>
-                    <Button variant="secondary" onClick={() => handleManageClick(service)} className="w-full !border-gray-100 hover:!border-[#5301ab]/30 !bg-transparent hover:!bg-[#5301ab]/5 !shadow-none">
+                    <p className="text-[12px] text-gray-500 font-medium leading-relaxed mb-3 sm:mb-5 flex-1 max-sm:line-clamp-2">{service.desc}</p>
+                    <Button variant="secondary" onClick={() => handleManageClick(service)} className="w-full !border-gray-100 hover:!border-primary/30 !bg-transparent hover:!bg-primary/5 !shadow-none">
                       Manage Service <FiChevronRight className="w-4 h-4" />
                     </Button>
                   </div>
                 ) : (
-                  <div key={service.id} className="bg-white rounded-2xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] p-4 flex flex-col md:flex-row md:items-center gap-5 hover:shadow-md transition-shadow group">
-                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${service.bg} ${service.color}`}>{service.icon}</div>
+                  <div key={service.id} className="bg-surface rounded-xl border border-gray-100 shadow-xs p-4 flex flex-col md:flex-row md:items-center gap-5 hover:shadow-md transition-shadow group">
+                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${service.bg} ${service.color}`}>{service.icon}</div>
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-1">
                         <h4 className="font-bold text-gray-900 text-[15px]">{service.name}</h4>
-                        <span className="bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded text-[9px] font-bold tracking-wide">{service.status}</span>
+                        <span className="bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded text-[11px] font-bold tracking-wide">{service.status}</span>
                       </div>
                       <p className="text-[12px] text-gray-500 font-medium">{service.desc}</p>
                     </div>
                     <div className="flex items-center gap-6 md:border-l md:border-gray-100 md:pl-6 w-full md:w-auto">
                       <div className="flex-1 md:flex-none md:w-24">
-                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-0.5 truncate">{service.stat1Label}</p>
+                        <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-0.5 truncate">{service.stat1Label}</p>
                         <p className="font-bold text-gray-900 text-[14px]">{service.stat1Value}</p>
                       </div>
                       <div className="flex-1 md:flex-none md:w-36">
-                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-0.5 truncate">{service.stat2Label}</p>
+                        <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-0.5 truncate">{service.stat2Label}</p>
                         <p className="font-bold text-gray-900 text-[14px]">{service.stat2Value}</p>
                       </div>
                     </div>
-                    <Button variant="secondary" onClick={() => handleManageClick(service)} className="w-full md:w-auto shrink-0 !border-gray-100 hover:!border-[#5301ab]/30 !bg-transparent hover:!bg-[#5301ab]/5 !shadow-none">
+                    <Button variant="secondary" onClick={() => handleManageClick(service)} className="w-full md:w-auto shrink-0 !border-gray-100 hover:!border-primary/30 !bg-transparent hover:!bg-primary/5 !shadow-none">
                       Manage <FiChevronRight className="w-4 h-4" />
                     </Button>
                   </div>
@@ -219,21 +219,21 @@ const SuperAdminServiceHubCom: FC = () => {
 
           <div className="xl:col-span-3 space-y-5">
             <h3 className="font-bold text-gray-900 text-[16px] mb-4">Recently Updated Services</h3>
-            <div className="bg-white rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] p-5 flex flex-col h-full">
+            <div className="bg-surface rounded-xl border border-gray-100 shadow-xs p-5 flex flex-col h-full">
               <div className="space-y-6 flex-1">
                 {recentServices.map((service, index) => (
                   <div key={index} className="flex items-start gap-3 group cursor-pointer">
                     <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${service.bg} ${service.color}`}>{service.icon}</div>
                     <div className="flex-1 min-w-0 pt-0.5">
                       <div className="flex justify-between items-start">
-                        <p className="text-[13px] font-bold text-gray-900 truncate group-hover:text-[#5301ab] transition-colors">{service.name}</p>
+                        <p className="text-[13px] font-bold text-gray-900 truncate group-hover:text-brand transition-colors">{service.name}</p>
                       </div>
-                      <p className="text-[10px] text-gray-400 font-medium mt-0.5">Updated on {service.date}</p>
+                      <p className="text-[11px] text-gray-400 font-medium mt-0.5">Updated on {service.date}</p>
                     </div>
                   </div>
                 ))}
               </div>
-              <Button variant="secondary" className="w-full mt-6 !border-gray-100 !bg-transparent hover:!bg-[#5301ab]/5 !shadow-none">
+              <Button variant="secondary" className="w-full mt-6 !border-gray-100 !bg-transparent hover:!bg-primary/5 !shadow-none">
                 View All Services <FiArrowRight className="w-4 h-4" />
               </Button>
             </div>

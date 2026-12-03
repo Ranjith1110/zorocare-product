@@ -321,7 +321,7 @@ const SuperAdminInsuranceHubCom: FC = () => {
       
       {/* Global Success Alert */}
       {successMsg && (
-        <div className="bg-emerald-50 text-emerald-700 px-5 py-4 rounded-2xl flex items-center justify-between border border-emerald-100 shadow-sm animate-in slide-in-from-top-4 fade-in duration-300">
+        <div className="bg-emerald-50 text-emerald-700 px-5 py-4 rounded-xl flex items-center justify-between border border-emerald-100 shadow-sm animate-in slide-in-from-top-4 fade-in duration-300">
           <div className="flex items-center gap-3">
             <FiCheckCircle className="w-5 h-5 text-emerald-500" />
             <span className="text-[13px] font-bold">{successMsg}</span>
@@ -334,23 +334,23 @@ const SuperAdminInsuranceHubCom: FC = () => {
 
       {/* Share Credentials Modal */}
       {shareData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-gray-100 space-y-6 animate-in zoom-in-95 duration-200 relative">
-            <button onClick={() => setShareData(null)} className="absolute top-5 right-5 p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors">
+        <div role="dialog" aria-modal="true" className="zc-modal-overlay z-50 animate-in fade-in duration-200">
+          <div className="bg-surface rounded-xl p-6 sm:p-8 max-w-lg w-full shadow-lg border border-gray-100 space-y-6 animate-in zoom-in-95 duration-200 relative">
+            <button type="button" aria-label="Close" data-zc-close onClick={() => setShareData(null)} className="absolute top-3 right-3 sm:top-5 sm:right-5 p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors">
               <FiX className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-purple-100 text-[#5301ab] flex items-center justify-center shrink-0"><FiKey className="w-6 h-6" /></div>
+              <div className="w-12 h-12 rounded-xl bg-purple-100 text-brand flex items-center justify-center shrink-0"><FiKey className="w-6 h-6" /></div>
               <div>
                 <h3 className="text-[18px] font-bold text-gray-900 leading-tight">Broker Login Credentials</h3>
                 <p className="text-[12px] text-gray-500 mt-0.5">Share these details with {shareData.name}</p>
               </div>
             </div>
-            <div className="bg-gray-50 p-4 rounded-2xl border border-gray-200 space-y-3 font-mono text-[13px]">
-              <div><span className="text-[10px] uppercase font-bold text-gray-400 block tracking-wider font-sans">Login Portal URL</span><span className="font-bold text-[#5301ab] break-all">{shareData.loginUrl}</span></div>
-              <div><span className="text-[10px] uppercase font-bold text-gray-400 block tracking-wider font-sans">Registered Email</span><span className="font-bold text-gray-900">{shareData.email}</span></div>
+            <div className="bg-gray-50 p-4 rounded-xl border border-gray-200 space-y-3 font-mono text-[13px]">
+              <div><span className="text-[11px] uppercase font-bold text-gray-400 block tracking-wider font-sans">Login Portal URL</span><span className="font-bold text-brand break-all">{shareData.loginUrl}</span></div>
+              <div><span className="text-[11px] uppercase font-bold text-gray-400 block tracking-wider font-sans">Registered Email</span><span className="font-bold text-gray-900">{shareData.email}</span></div>
               {shareData.password ? (
-                <div><span className="text-[10px] uppercase font-bold text-gray-400 block tracking-wider font-sans">Temporary Password</span><span className="font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">{shareData.password}</span></div>
+                <div><span className="text-[11px] uppercase font-bold text-gray-400 block tracking-wider font-sans">Temporary Password</span><span className="font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">{shareData.password}</span></div>
               ) : (
                 <div className="text-[11px] text-gray-400 font-sans italic">Password is encrypted. If forgotten, reset via Edit Broker.</div>
               )}
@@ -389,15 +389,15 @@ const SuperAdminInsuranceHubCom: FC = () => {
         )}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         {kpiData.map((kpi, idx) => (
-          <div key={idx} className="bg-white p-4 xl:p-5 rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] flex flex-col justify-center hover:shadow-md transition-shadow">
-            <div className="flex items-start gap-4">
-              <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>{kpi.icon}</div>
+          <div key={idx} className="bg-surface p-4 xl:p-5 rounded-xl border border-gray-100 shadow-xs flex flex-col justify-center hover:shadow-md transition-shadow">
+            <div className="flex flex-col lg:flex-row items-start gap-2.5 lg:gap-4">
+              <div className={`w-9 h-9 lg:w-11 lg:h-11 rounded-lg lg:rounded-xl flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>{kpi.icon}</div>
               <div>
                 <p className="text-[11px] font-bold text-gray-500 mb-0.5">{kpi.title}</p>
                 <h3 className="font-heading text-2xl font-bold text-gray-900 leading-none">{kpi.value}</h3>
-                <p className="text-[10px] font-medium text-gray-400 mt-1">{kpi.subtitle}</p>
+                <p className="text-[11px] font-medium text-gray-400 mt-1">{kpi.subtitle}</p>
               </div>
             </div>
           </div>
@@ -406,20 +406,20 @@ const SuperAdminInsuranceHubCom: FC = () => {
 
       {viewMode === 'list' && (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start animate-in fade-in slide-in-from-bottom-4 duration-500">
-          <div className="xl:col-span-8 bg-white rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] overflow-hidden flex flex-col h-full">
+          <div className="xl:col-span-8 bg-surface rounded-xl border border-gray-100 shadow-xs overflow-hidden flex flex-col h-full">
             <div className="p-5 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <h3 className="font-bold text-gray-900 text-lg">Insurance Brokers</h3>
-              <div className="flex flex-wrap sm:flex-nowrap items-center gap-3">
-                <div className="w-full sm:w-[280px]">
+              <div className="flex items-center gap-2 sm:gap-3">
+                <div className="flex-1 min-w-0 sm:flex-none sm:w-[280px]">
                   <Input iconLeft={<FiSearch className="w-4 h-4 text-gray-400" />} placeholder="Search brokers..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} theme="purple" />
                 </div>
-                <Button variant="neutral" className="!py-2.5 shrink-0 flex-1 sm:flex-none" icon={<FiFilter className="w-4 h-4" />}>Filter</Button>
-                <Button variant="neutral" className="!p-0 w-10 h-10 shrink-0" icon={<FiDownload className="w-4 h-4" />}>{null}</Button>
+                <Button variant="neutral" className="!py-2.5 shrink-0 max-sm:!w-10 max-sm:!h-10 max-sm:!px-0" aria-label="Filter" icon={<FiFilter className="w-4 h-4" />}><span className="max-sm:sr-only">Filter</span></Button>
+                <Button variant="neutral" className="!p-0 w-10 h-10 shrink-0" aria-label="Export" icon={<FiDownload className="w-4 h-4" />}>{null}</Button>
               </div>
             </div>
 
-            <div className="w-full overflow-x-auto flex-1 scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-              <table className="w-full text-left border-collapse min-w-[800px]">
+            <div className="w-full overflow-x-auto overscroll-x-contain flex-1 scroll-smooth">
+              <table data-zc-stack className="w-full text-left border-collapse min-w-[800px]">
                 <thead>
                   <tr className="bg-gray-50/50">
                     <th className="px-5 py-3.5 text-[11px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100">Broker Name</th>
@@ -443,7 +443,7 @@ const SuperAdminInsuranceHubCom: FC = () => {
                             {broker.logo_url && broker.logo_url !== '' ? (
                               <img src={broker.logo_url} alt={broker.name} className="w-8 h-8 rounded-full object-cover border border-gray-200 shrink-0" />
                             ) : (
-                              <div className="w-8 h-8 rounded-full bg-purple-100 text-[#5301ab] font-bold flex items-center justify-center text-[12px] shrink-0">
+                              <div className="w-8 h-8 rounded-full bg-purple-100 text-brand font-bold flex items-center justify-center text-[12px] shrink-0">
                                 {broker.name.charAt(0).toUpperCase()}
                               </div>
                             )}
@@ -462,7 +462,7 @@ const SuperAdminInsuranceHubCom: FC = () => {
                         <td className="px-5 py-3.5 whitespace-nowrap">
                           <div className="flex items-center justify-center gap-2">
                             <Button variant="neutral" onClick={() => handleShareExisting(broker)} className="!p-0 w-7 h-7 text-gray-400 hover:text-emerald-600" title="Share Credentials" icon={<FiShare2 className="w-3.5 h-3.5" />}>{null}</Button>
-                            <Button variant="neutral" onClick={() => handleEditClick(broker)} className="!p-0 w-7 h-7 text-gray-400 hover:text-[#5301ab]" title="Edit Broker" icon={<FiEdit2 className="w-3.5 h-3.5" />}>{null}</Button>
+                            <Button variant="neutral" onClick={() => handleEditClick(broker)} className="!p-0 w-7 h-7 text-gray-400 hover:text-brand" title="Edit Broker" icon={<FiEdit2 className="w-3.5 h-3.5" />}>{null}</Button>
                             <Button variant="neutral" onClick={() => handleDelete(broker.id)} className="!p-0 w-7 h-7 text-gray-400 hover:text-red-500" title="Delete Broker" icon={<FiTrash2 className="w-3.5 h-3.5" />}>{null}</Button>
                           </div>
                         </td>
@@ -475,7 +475,7 @@ const SuperAdminInsuranceHubCom: FC = () => {
           </div>
 
           {/* Side Details Panel */}
-          <div className="xl:col-span-4 bg-white p-6 rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] h-full flex flex-col">
+          <div className="xl:col-span-4 bg-surface p-6 rounded-xl border border-gray-100 shadow-xs h-full flex flex-col">
             <div className="flex items-center justify-between mb-6">
               <h3 className="font-bold text-gray-900 text-[15px]">Broker Overview</h3>
             </div>
@@ -484,10 +484,10 @@ const SuperAdminInsuranceHubCom: FC = () => {
                 <div className="flex gap-4 mb-6">
                   {/* Rendering the Broker Logo in the Side Panel */}
                   {filteredBrokers[0].logo_url && filteredBrokers[0].logo_url !== '' ? (
-                    <img src={filteredBrokers[0].logo_url} alt="Logo" className="w-16 h-16 rounded-2xl object-cover border border-gray-200 shrink-0" />
+                    <img src={filteredBrokers[0].logo_url} alt="Logo" className="w-16 h-16 rounded-xl object-cover border border-gray-200 shrink-0" />
                   ) : (
-                    <div className="w-16 h-16 rounded-2xl bg-purple-50 flex items-center justify-center border border-purple-100 shrink-0">
-                      <FiShield className="w-8 h-8 text-[#5301ab]" />
+                    <div className="w-16 h-16 rounded-xl bg-purple-50 flex items-center justify-center border border-purple-100 shrink-0">
+                      <FiShield className="w-8 h-8 text-brand" />
                     </div>
                   )}
                   <div>
@@ -499,13 +499,13 @@ const SuperAdminInsuranceHubCom: FC = () => {
                 </div>
 
                 <div className="grid grid-cols-2 gap-y-5 gap-x-4 border-t border-b border-gray-50 py-5 mb-6">
-                  <div><p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-1">Onboarded On</p><p className="text-[13px] font-bold text-gray-900">{new Date(filteredBrokers[0].created_at).toLocaleDateString()}</p></div>
-                  <div><p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-1">Policies Sold</p><p className="text-[13px] font-bold text-gray-900">{filteredBrokers[0].policies_sold}</p></div>
-                  <div><p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-1">Corporates</p><p className="text-[13px] font-bold text-gray-900">{filteredBrokers[0].corporates_count}</p></div>
-                  <div><p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-1">Total Users</p><p className="text-[13px] font-bold text-gray-900">{filteredBrokers[0].total_users}</p></div>
+                  <div><p className="text-[11px] text-gray-400 font-bold uppercase tracking-wider mb-1">Onboarded On</p><p className="text-[13px] font-bold text-gray-900">{new Date(filteredBrokers[0].created_at).toLocaleDateString()}</p></div>
+                  <div><p className="text-[11px] text-gray-400 font-bold uppercase tracking-wider mb-1">Policies Sold</p><p className="text-[13px] font-bold text-gray-900">{filteredBrokers[0].policies_sold}</p></div>
+                  <div><p className="text-[11px] text-gray-400 font-bold uppercase tracking-wider mb-1">Corporates</p><p className="text-[13px] font-bold text-gray-900">{filteredBrokers[0].corporates_count}</p></div>
+                  <div><p className="text-[11px] text-gray-400 font-bold uppercase tracking-wider mb-1">Total Users</p><p className="text-[13px] font-bold text-gray-900">{filteredBrokers[0].total_users}</p></div>
                   <div className="col-span-2 bg-gray-50 rounded-xl p-3 mt-1 flex items-center justify-between border border-gray-100/50">
                     <p className="text-[11px] text-gray-500 font-bold uppercase tracking-wider">Total Premium Generated</p>
-                    <p className="text-[15px] font-bold text-[#5301ab]">{filteredBrokers[0].total_premium}</p>
+                    <p className="text-[15px] font-bold text-brand">{filteredBrokers[0].total_premium}</p>
                   </div>
                 </div>
 
@@ -527,9 +527,9 @@ const SuperAdminInsuranceHubCom: FC = () => {
       {/* FORM VIEW (Create/Edit Broker) */}
       {(viewMode === 'create' || viewMode === 'edit') && (
         <form onSubmit={handleSubmit} className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start animate-in fade-in slide-in-from-right-8 duration-500">
-          <div className="xl:col-span-5 bg-white p-6 rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] h-full flex flex-col">
+          <div className="xl:col-span-5 bg-surface p-6 rounded-xl border border-gray-100 shadow-xs h-full flex flex-col">
             <div className="flex items-center gap-2 border-b border-gray-50 pb-4 mb-6">
-              {viewMode === 'edit' ? <FiEdit2 className="w-5 h-5 text-[#5301ab]" /> : <FiUsers className="w-5 h-5 text-[#5301ab]" />}
+              {viewMode === 'edit' ? <FiEdit2 className="w-5 h-5 text-brand" /> : <FiUsers className="w-5 h-5 text-brand" />}
               <h3 className="font-bold text-gray-900 text-[15px]">
                 {viewMode === 'edit' ? 'Edit Insurance Broker' : 'Onboard New Insurance Broker'}
               </h3>
@@ -549,7 +549,7 @@ const SuperAdminInsuranceHubCom: FC = () => {
                       theme="purple"
                       className={validationErrors.name ? '!border-red-500 bg-red-50 focus:!border-red-500 focus:!ring-red-500/20' : ''}
                     />
-                    {validationErrors.name && <p className="text-red-500 text-[10px] mt-1.5 font-bold pl-1 tracking-wide">{validationErrors.name}</p>}
+                    {validationErrors.name && <p className="text-red-500 text-[11px] mt-1.5 font-bold pl-1 tracking-wide">{validationErrors.name}</p>}
                   </div>
 
                   <div>
@@ -561,7 +561,7 @@ const SuperAdminInsuranceHubCom: FC = () => {
                       theme="purple"
                       className={validationErrors.spoc_name ? '!border-red-500 bg-red-50 focus:!border-red-500 focus:!ring-red-500/20' : ''}
                     />
-                    {validationErrors.spoc_name && <p className="text-red-500 text-[10px] mt-1.5 font-bold pl-1 tracking-wide">{validationErrors.spoc_name}</p>}
+                    {validationErrors.spoc_name && <p className="text-red-500 text-[11px] mt-1.5 font-bold pl-1 tracking-wide">{validationErrors.spoc_name}</p>}
                   </div>
 
                   <div>
@@ -574,7 +574,7 @@ const SuperAdminInsuranceHubCom: FC = () => {
                       theme="purple"
                       className={validationErrors.email ? '!border-red-500 bg-red-50 focus:!border-red-500 focus:!ring-red-500/20' : ''}
                     />
-                    {validationErrors.email && <p className="text-red-500 text-[10px] mt-1.5 font-bold pl-1 tracking-wide">{validationErrors.email}</p>}
+                    {validationErrors.email && <p className="text-red-500 text-[11px] mt-1.5 font-bold pl-1 tracking-wide">{validationErrors.email}</p>}
                   </div>
 
                   <div>
@@ -588,7 +588,7 @@ const SuperAdminInsuranceHubCom: FC = () => {
                       theme="purple"
                       className={validationErrors.contact ? '!border-red-500 bg-red-50 focus:!border-red-500 focus:!ring-red-500/20' : ''}
                     />
-                    {validationErrors.contact && <p className="text-red-500 text-[10px] mt-1.5 font-bold pl-1 tracking-wide">{validationErrors.contact}</p>}
+                    {validationErrors.contact && <p className="text-red-500 text-[11px] mt-1.5 font-bold pl-1 tracking-wide">{validationErrors.contact}</p>}
                   </div>
 
                   <div>
@@ -600,7 +600,7 @@ const SuperAdminInsuranceHubCom: FC = () => {
                       theme="purple"
                       className={validationErrors.location ? '!border-red-500 bg-red-50 focus:!border-red-500 focus:!ring-red-500/20' : ''}
                     />
-                    {validationErrors.location && <p className="text-red-500 text-[10px] mt-1.5 font-bold pl-1 tracking-wide">{validationErrors.location}</p>}
+                    {validationErrors.location && <p className="text-red-500 text-[11px] mt-1.5 font-bold pl-1 tracking-wide">{validationErrors.location}</p>}
                   </div>
 
                   <div>
@@ -612,7 +612,7 @@ const SuperAdminInsuranceHubCom: FC = () => {
                       theme="purple"
                       className={validationErrors.pincode ? '!border-red-500 bg-red-50 focus:!border-red-500 focus:!ring-red-500/20' : ''}
                     />
-                    {validationErrors.pincode && <p className="text-red-500 text-[10px] mt-1.5 font-bold pl-1 tracking-wide">{validationErrors.pincode}</p>}
+                    {validationErrors.pincode && <p className="text-red-500 text-[11px] mt-1.5 font-bold pl-1 tracking-wide">{validationErrors.pincode}</p>}
                   </div>
 
                   <div>
@@ -624,7 +624,7 @@ const SuperAdminInsuranceHubCom: FC = () => {
                       theme="purple"
                       className={validationErrors.irdia_number ? '!border-red-500 bg-red-50 focus:!border-red-500 focus:!ring-red-500/20' : ''}
                     />
-                    {validationErrors.irdia_number && <p className="text-red-500 text-[10px] mt-1.5 font-bold pl-1 tracking-wide">{validationErrors.irdia_number}</p>}
+                    {validationErrors.irdia_number && <p className="text-red-500 text-[11px] mt-1.5 font-bold pl-1 tracking-wide">{validationErrors.irdia_number}</p>}
                   </div>
 
                   <div className="space-y-2">
@@ -632,7 +632,7 @@ const SuperAdminInsuranceHubCom: FC = () => {
                     <div className="flex gap-4">
                       {['Active', 'Blocked'].map((status) => (
                         <label key={status} className="flex items-center gap-2 cursor-pointer mt-2">
-                          <input type="radio" name="status" checked={formData.status === status} onChange={() => setFormData({ ...formData, status })} className="w-4 h-4 text-[#5301ab] focus:ring-[#5301ab] border-gray-300" />
+                          <input type="radio" name="status" checked={formData.status === status} onChange={() => setFormData({ ...formData, status })} className="w-4 h-4 text-brand focus:ring-primary border-gray-300" />
                           <span className="text-[13px] font-medium text-gray-700">{status}</span>
                         </label>
                       ))}
@@ -649,7 +649,7 @@ const SuperAdminInsuranceHubCom: FC = () => {
                       theme="purple"
                       className={validationErrors.password ? '!border-red-500 bg-red-50 focus:!border-red-500 focus:!ring-red-500/20' : ''}
                     />
-                    {validationErrors.password && <p className="text-red-500 text-[10px] mt-1.5 font-bold pl-1 tracking-wide">{validationErrors.password}</p>}
+                    {validationErrors.password && <p className="text-red-500 text-[11px] mt-1.5 font-bold pl-1 tracking-wide">{validationErrors.password}</p>}
                   </div>
 
                   <div>
@@ -662,13 +662,13 @@ const SuperAdminInsuranceHubCom: FC = () => {
                       theme="purple"
                       className={validationErrors.confirmPassword ? '!border-red-500 bg-red-50 focus:!border-red-500 focus:!ring-red-500/20' : ''}
                     />
-                    {validationErrors.confirmPassword && <p className="text-red-500 text-[10px] mt-1.5 font-bold pl-1 tracking-wide">{validationErrors.confirmPassword}</p>}
+                    {validationErrors.confirmPassword && <p className="text-red-500 text-[11px] mt-1.5 font-bold pl-1 tracking-wide">{validationErrors.confirmPassword}</p>}
                   </div>
                 </div>
               </div>
 
-              <div
-                className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-gray-200 rounded-2xl bg-gray-50 mt-2 hover:border-[#5301ab]/30 hover:bg-[#5301ab]/5 transition-colors cursor-pointer relative overflow-hidden group"
+              <div role="button" tabIndex={0}
+                className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-gray-200 rounded-xl bg-gray-50 mt-2 hover:border-primary/30 hover:bg-primary/5 transition-colors cursor-pointer relative overflow-hidden group"
                 onClick={() => document.getElementById('brokerLogoUpload')?.click()}
               >
                 <input
@@ -681,16 +681,16 @@ const SuperAdminInsuranceHubCom: FC = () => {
                 {logoPreview ? (
                   <img src={logoPreview} alt="Preview" className="h-16 w-auto object-contain mb-2 group-hover:scale-105 transition-transform" />
                 ) : (
-                  <FiUploadCloud className="w-6 h-6 text-gray-400 mb-2 group-hover:text-[#5301ab] transition-colors" />
+                  <FiUploadCloud className="w-6 h-6 text-gray-400 mb-2 group-hover:text-brand transition-colors" />
                 )}
-                <p className="text-[12px] text-gray-500 font-medium group-hover:text-[#5301ab] transition-colors">{logoPreview ? 'Change Logo' : 'Upload Broker Logo'}</p>
-                <p className="text-[10px] text-gray-400 mt-1">(Drag & Drop or Click to browse)</p>
+                <p className="text-[12px] text-gray-500 font-medium group-hover:text-brand transition-colors">{logoPreview ? 'Change Logo' : 'Upload Broker Logo'}</p>
+                <p className="text-[11px] text-gray-400 mt-1">(Drag & Drop or Click to browse)</p>
               </div>
 
             </div>
           </div>
 
-          <div className="xl:col-span-7 bg-white p-6 rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] h-full flex flex-col">
+          <div className="xl:col-span-7 bg-surface p-6 rounded-xl border border-gray-100 shadow-xs h-full flex flex-col">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 border-b border-gray-50 pb-4">
               <div>
                 <h3 className="font-bold text-gray-900 text-[15px]">Zorocare Insurance Hub Service Permissions</h3>
@@ -698,25 +698,25 @@ const SuperAdminInsuranceHubCom: FC = () => {
               </div>
               <div className="flex flex-wrap items-center gap-3 text-[12px] font-semibold">
                 <span className="text-gray-500">Quick Select:</span>
-                <Button type="button" variant="secondary" onClick={() => setAllPermissions(true)} className="!px-3 !py-1.5 !text-[12px] !border-none !shadow-none !bg-[#5301ab]/10 hover:!bg-[#5301ab]/20">All</Button>
+                <Button type="button" variant="secondary" onClick={() => setAllPermissions(true)} className="!px-3 !py-1.5 !text-[12px] !border-none !shadow-none !bg-primary/10 hover:!bg-primary/20">All</Button>
                 <Button type="button" variant="neutral" onClick={() => setAllPermissions(false)} className="!px-0 !py-0 !border-none !shadow-none !bg-transparent text-gray-600 hover:text-gray-900">None</Button>
-                <Button type="button" variant="neutral" onClick={() => setPermissions(defaultPermissions)} className="!px-0 !py-0 !border-none !shadow-none !bg-transparent text-[#5301ab] hover:text-[#43008a]">Default</Button>
+                <Button type="button" variant="neutral" onClick={() => setPermissions(defaultPermissions)} className="!px-0 !py-0 !border-none !shadow-none !bg-transparent text-brand hover:text-brand">Default</Button>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 flex-1">
               <div className="space-y-6">
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 font-bold text-gray-900 text-[13px] mb-2"><FiGrid className="w-4 h-4 text-[#5301ab]" /> Dashboard</div>
+                  <div className="flex items-center gap-2 font-bold text-gray-900 text-[13px] mb-2"><FiGrid className="w-4 h-4 text-brand" /> Dashboard</div>
                   <div className="flex items-center justify-between pl-1"><span className="text-[12px] text-gray-600 font-medium">Dashboard Access</span><ToggleSwitch checked={permissions.viewDashboard} onChange={(c) => handleToggle('viewDashboard', c)} theme="purple" /></div>
                 </div>
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 font-bold text-gray-900 text-[13px] mb-2"><FiBriefcase className="w-4 h-4 text-[#5301ab]" /> Corporate Management</div>
+                  <div className="flex items-center gap-2 font-bold text-gray-900 text-[13px] mb-2"><FiBriefcase className="w-4 h-4 text-brand" /> Corporate Management</div>
                   <div className="flex items-center justify-between pl-1"><span className="text-[12px] text-gray-600 font-medium">Create Corporate</span><ToggleSwitch checked={permissions.createCorporate} onChange={(c) => handleToggle('createCorporate', c)} theme="purple" /></div>
                   <div className="flex items-center justify-between pl-1"><span className="text-[12px] text-gray-600 font-medium">List Of Corporates</span><ToggleSwitch checked={permissions.listCorporates} onChange={(c) => handleToggle('listCorporates', c)} theme="purple" /></div>
                 </div>
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 font-bold text-gray-900 text-[13px] mb-2"><FiUsers className="w-4 h-4 text-[#5301ab]" /> User Management</div>
+                  <div className="flex items-center gap-2 font-bold text-gray-900 text-[13px] mb-2"><FiUsers className="w-4 h-4 text-brand" /> User Management</div>
                   <div className="flex items-center justify-between pl-1"><span className="text-[12px] text-gray-600 font-medium">Upload User</span><ToggleSwitch checked={permissions.uploadUser} onChange={(c) => handleToggle('uploadUser', c)} theme="purple" /></div>
                   <div className="flex items-center justify-between pl-1"><span className="text-[12px] text-gray-600 font-medium">All Users</span><ToggleSwitch checked={permissions.allUsers} onChange={(c) => handleToggle('allUsers', c)} theme="purple" /></div>
                 </div>
@@ -724,19 +724,19 @@ const SuperAdminInsuranceHubCom: FC = () => {
 
               <div className="space-y-6">
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 font-bold text-gray-900 text-[13px] mb-2"><FiShield className="w-4 h-4 text-[#5301ab]" /> Sponsored Services</div>
+                  <div className="flex items-center gap-2 font-bold text-gray-900 text-[13px] mb-2"><FiShield className="w-4 h-4 text-brand" /> Sponsored Services</div>
                   <div className="flex items-center justify-between pl-1"><span className="text-[12px] text-gray-600 font-medium">Sponsored Services</span><ToggleSwitch checked={permissions.sponsoredServices} onChange={(c) => handleToggle('sponsoredServices', c)} theme="purple" /></div>
                 </div>
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 font-bold text-gray-900 text-[13px] mb-2"><FiActivity className="w-4 h-4 text-[#5301ab]" /> Healthcheckups</div>
+                  <div className="flex items-center gap-2 font-bold text-gray-900 text-[13px] mb-2"><FiActivity className="w-4 h-4 text-brand" /> Healthcheckups</div>
                   <div className="flex items-center justify-between pl-1"><span className="text-[12px] text-gray-600 font-medium">Healthcheckups</span><ToggleSwitch checked={permissions.healthcheckups} onChange={(c) => handleToggle('healthcheckups', c)} theme="purple" /></div>
                 </div>
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 font-bold text-gray-900 text-[13px] mb-2"><FiHeart className="w-4 h-4 text-[#5301ab]" /> Wellness Services</div>
+                  <div className="flex items-center gap-2 font-bold text-gray-900 text-[13px] mb-2"><FiHeart className="w-4 h-4 text-brand" /> Wellness Services</div>
                   <div className="flex items-center justify-between pl-1"><span className="text-[12px] text-gray-600 font-medium">Wellness Services</span><ToggleSwitch checked={permissions.wellnessServices} onChange={(c) => handleToggle('wellnessServices', c)} theme="purple" /></div>
                 </div>
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 font-bold text-gray-900 text-[13px] mb-2"><FiFolder className="w-4 h-4 text-[#5301ab]" /> Care Programs</div>
+                  <div className="flex items-center gap-2 font-bold text-gray-900 text-[13px] mb-2"><FiFolder className="w-4 h-4 text-brand" /> Care Programs</div>
                   <div className="flex items-center justify-between pl-1"><span className="text-[12px] text-gray-600 font-medium">Care Programs</span><ToggleSwitch checked={permissions.carePrograms} onChange={(c) => handleToggle('carePrograms', c)} theme="purple" /></div>
                 </div>
               </div>

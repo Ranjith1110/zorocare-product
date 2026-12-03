@@ -299,8 +299,8 @@ const SuperAdminAdministrationCom: FC = () => {
 
   const getRoleBadge = (role: string) => {
     switch (role) {
-      case 'Super Admin': return 'bg-purple-100 text-[#5301ab]';
-      case 'Admin': return 'bg-orange-100 text-[#fd5800]';
+      case 'Super Admin': return 'bg-purple-100 text-brand';
+      case 'Admin': return 'bg-orange-100 text-accent';
       case 'Staff': return 'bg-blue-100 text-blue-600';
       case 'Viewer': return 'bg-emerald-100 text-emerald-600';
       default: return 'bg-gray-100 text-gray-600';
@@ -311,17 +311,18 @@ const SuperAdminAdministrationCom: FC = () => {
     <div className="w-full space-y-6 animate-in fade-in duration-500 pb-10">
       {/* Share Credentials Modal */}
       {shareData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-gray-100 space-y-6 animate-in zoom-in-95 duration-200 relative">
+        <div role="dialog" aria-modal="true" className="zc-modal-overlay z-50 animate-in fade-in duration-200">
+          <div className="bg-surface rounded-xl p-6 sm:p-8 max-w-lg w-full shadow-lg border border-gray-100 space-y-6 animate-in zoom-in-95 duration-200 relative">
             <button
+              type="button" aria-label="Close" data-zc-close
               onClick={() => setShareData(null)}
-              className="absolute top-5 right-5 p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+              className="absolute top-3 right-3 sm:top-5 sm:right-5 p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
             >
               <FiX className="w-5 h-5" />
             </button>
 
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-purple-100 text-[#5301ab] flex items-center justify-center shrink-0">
+              <div className="w-12 h-12 rounded-xl bg-purple-100 text-brand flex items-center justify-center shrink-0">
                 <FiKey className="w-6 h-6" />
               </div>
               <div>
@@ -330,18 +331,18 @@ const SuperAdminAdministrationCom: FC = () => {
               </div>
             </div>
 
-            <div className="bg-gray-50 p-4 rounded-2xl border border-gray-200 space-y-3 font-mono text-[13px]">
+            <div className="bg-gray-50 p-4 rounded-xl border border-gray-200 space-y-3 font-mono text-[13px]">
               <div>
-                <span className="text-[10px] uppercase font-bold text-gray-400 block tracking-wider font-sans">Login Portal URL</span>
-                <span className="font-bold text-[#5301ab] break-all">{shareData.loginUrl}</span>
+                <span className="text-[11px] uppercase font-bold text-gray-400 block tracking-wider font-sans">Login Portal URL</span>
+                <span className="font-bold text-brand break-all">{shareData.loginUrl}</span>
               </div>
               <div>
-                <span className="text-[10px] uppercase font-bold text-gray-400 block tracking-wider font-sans">Admin Email</span>
+                <span className="text-[11px] uppercase font-bold text-gray-400 block tracking-wider font-sans">Admin Email</span>
                 <span className="font-bold text-gray-900">{shareData.email}</span>
               </div>
               {shareData.password ? (
                 <div>
-                  <span className="text-[10px] uppercase font-bold text-gray-400 block tracking-wider font-sans">Temporary Password</span>
+                  <span className="text-[11px] uppercase font-bold text-gray-400 block tracking-wider font-sans">Temporary Password</span>
                   <span className="font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">{shareData.password}</span>
                 </div>
               ) : (
@@ -350,7 +351,7 @@ const SuperAdminAdministrationCom: FC = () => {
                 </div>
               )}
               <div>
-                <span className="text-[10px] uppercase font-bold text-gray-400 block tracking-wider font-sans">Assigned Role</span>
+                <span className="text-[11px] uppercase font-bold text-gray-400 block tracking-wider font-sans">Assigned Role</span>
                 <span className="font-bold text-gray-800 font-sans">{shareData.role}</span>
               </div>
             </div>
@@ -397,10 +398,10 @@ const SuperAdminAdministrationCom: FC = () => {
       </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         {kpiData.map((kpi, idx) => (
-          <div key={idx} className="bg-white p-5 rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] flex items-center gap-4 hover:shadow-md transition-shadow">
-            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>
+          <div key={idx} className="bg-surface p-3.5 sm:p-5 rounded-xl border border-gray-100 shadow-xs flex flex-col lg:flex-row items-start lg:items-center gap-2.5 lg:gap-4 hover:shadow-md transition-shadow">
+            <div className={`w-9 h-9 lg:w-12 lg:h-12 rounded-lg lg:rounded-xl flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>
               {kpi.icon}
             </div>
             <div>
@@ -415,14 +416,14 @@ const SuperAdminAdministrationCom: FC = () => {
       {/* List Mode View */}
       {viewMode === 'list' && (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start animate-in fade-in slide-in-from-bottom-4 duration-500">
-          <div className="xl:col-span-9 bg-white rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] overflow-hidden">
+          <div className="xl:col-span-9 bg-surface rounded-xl border border-gray-100 shadow-xs overflow-hidden">
             <div className="p-5 lg:p-6 border-b border-gray-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
                 <h3 className="font-bold text-gray-900 text-lg">Platform Admins</h3>
                 <p className="text-[13px] text-gray-500 font-medium">Manage credentials, share portal access and configure permissions</p>
               </div>
-              <div className="flex items-center gap-3">
-                <div className="w-full sm:w-[260px]">
+              <div className="flex items-center gap-2 sm:gap-3">
+                <div className="flex-1 min-w-0 sm:flex-none sm:w-[260px]">
                   <Input
                     iconLeft={<FiSearch className="w-4 h-4 text-gray-400" />}
                     placeholder="Search by name, email or role..."
@@ -431,13 +432,13 @@ const SuperAdminAdministrationCom: FC = () => {
                     theme="purple"
                   />
                 </div>
-                <Button variant="neutral" className="!py-2.5 shrink-0" icon={<FiFilter className="w-4 h-4" />}>Filter</Button>
-                <Button variant="neutral" className="!p-0 w-10 h-10 shrink-0" icon={<FiDownload className="w-4 h-4" />}>{null}</Button>
+                <Button variant="neutral" className="!py-2.5 shrink-0 max-sm:!w-10 max-sm:!h-10 max-sm:!px-0" aria-label="Filter" icon={<FiFilter className="w-4 h-4" />}><span className="max-sm:sr-only">Filter</span></Button>
+                <Button variant="neutral" className="!p-0 w-10 h-10 shrink-0" aria-label="Export" icon={<FiDownload className="w-4 h-4" />}>{null}</Button>
               </div>
             </div>
 
-            <div className="w-full overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-              <table className="w-full text-left border-collapse min-w-[850px]">
+            <div className="w-full overflow-x-auto overscroll-x-contain">
+              <table data-zc-stack className="w-full text-left border-collapse min-w-[850px]">
                 <thead>
                   <tr className="bg-gray-50/50">
                     <th className="px-5 py-4 text-[11px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100">Name</th>
@@ -466,7 +467,7 @@ const SuperAdminAdministrationCom: FC = () => {
                       <tr key={user.id} className="hover:bg-gray-50/50 transition-colors group">
                         <td className="px-5 py-4 whitespace-nowrap">
                           <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-full bg-purple-100 text-[#5301ab] font-bold flex items-center justify-center text-[12px]">
+                            <div className="w-8 h-8 rounded-full bg-purple-100 text-brand font-bold flex items-center justify-center text-[12px]">
                               {user.name.charAt(0).toUpperCase()}
                             </div>
                             <span className="text-[13px] font-bold text-gray-900">{user.name}</span>
@@ -499,7 +500,7 @@ const SuperAdminAdministrationCom: FC = () => {
                             <Button
                               variant="neutral"
                               onClick={() => handleEditClick(user)}
-                              className="!p-0 w-7 h-7 text-gray-500 hover:text-[#5301ab]"
+                              className="!p-0 w-7 h-7 text-gray-500 hover:text-brand"
                               title="Edit Admin"
                               icon={<FiEdit2 className="w-3.5 h-3.5" />}
                             >
@@ -529,15 +530,15 @@ const SuperAdminAdministrationCom: FC = () => {
           </div>
 
           {/* Live Recent Security Activity Panel */}
-          <div className="xl:col-span-3 bg-white p-6 rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] h-full flex flex-col">
+          <div className="xl:col-span-3 bg-surface p-6 rounded-xl border border-gray-100 shadow-xs h-full flex flex-col">
             <div className="flex items-center justify-between border-b border-gray-50 pb-4 mb-5">
               <div className="flex items-center gap-2">
-                <FiClock className="w-5 h-5 text-[#5301ab]" />
+                <FiClock className="w-5 h-5 text-brand" />
                 <h3 className="font-bold text-gray-900">Recent Security Activity</h3>
               </div>
               <button
                 onClick={fetchActivities}
-                className="text-[11px] font-bold text-[#5301ab] hover:underline"
+                className="text-[11px] font-bold text-brand hover:underline"
               >
                 Refresh
               </button>
@@ -551,14 +552,14 @@ const SuperAdminAdministrationCom: FC = () => {
               ) : (
                 activities.map((act) => (
                   <div key={act.id} className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full bg-purple-100 text-[#5301ab] font-bold text-[11px] flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-purple-100 text-brand font-bold text-[11px] flex items-center justify-center shrink-0">
                       {act.role === 'Super Admin' ? 'SA' : 'AD'}
                     </div>
                     <div>
                       <p className="text-[12px] text-gray-700 leading-tight">
                         <strong className="text-gray-900">{act.admin_name}</strong>: {act.action}
                       </p>
-                      <p className="text-[10px] text-gray-400 font-medium mt-0.5">
+                      <p className="text-[11px] text-gray-400 font-medium mt-0.5">
                         {formatRelativeTime(act.created_at)}
                       </p>
                     </div>
@@ -573,9 +574,9 @@ const SuperAdminAdministrationCom: FC = () => {
       {/* Create / Edit Form */}
       {(viewMode === 'create' || viewMode === 'edit') && (
         <form onSubmit={handleSubmit} className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start animate-in fade-in slide-in-from-right-8 duration-500">
-          <div className="xl:col-span-4 bg-white p-6 rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] space-y-5">
+          <div className="xl:col-span-4 bg-surface p-6 rounded-xl border border-gray-100 shadow-xs space-y-5">
             <div className="flex items-center gap-2 border-b border-gray-50 pb-4">
-              {viewMode === 'edit' ? <FiEdit2 className="w-5 h-5 text-[#5301ab]" /> : <FiUserPlus className="w-5 h-5 text-[#5301ab]" />}
+              {viewMode === 'edit' ? <FiEdit2 className="w-5 h-5 text-brand" /> : <FiUserPlus className="w-5 h-5 text-brand" />}
               <h3 className="font-bold text-gray-900 text-[16px]">
                 {viewMode === 'edit' ? 'Edit Admin Details' : 'Create New Admin'}
               </h3>
@@ -656,7 +657,7 @@ const SuperAdminAdministrationCom: FC = () => {
                         name="status"
                         checked={formData.status === status}
                         onChange={() => setFormData({ ...formData, status })}
-                        className="w-4 h-4 text-[#5301ab] focus:ring-[#5301ab] border-gray-300"
+                        className="w-4 h-4 text-brand focus:ring-primary border-gray-300"
                       />
                       <span className="text-[13px] font-medium text-gray-700">{status}</span>
                     </label>
@@ -666,7 +667,7 @@ const SuperAdminAdministrationCom: FC = () => {
             </div>
           </div>
 
-          <div className="xl:col-span-8 bg-white p-6 rounded-3xl border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] h-full flex flex-col">
+          <div className="xl:col-span-8 bg-surface p-6 rounded-xl border border-gray-100 shadow-xs h-full flex flex-col">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 border-b border-gray-50 pb-4">
               <div>
                 <h3 className="font-bold text-gray-900 text-[16px]">Assign Module Permissions</h3>
@@ -674,7 +675,7 @@ const SuperAdminAdministrationCom: FC = () => {
               </div>
               <div className="flex items-center gap-3 text-[12px] font-semibold">
                 <span className="text-gray-500">Quick Select:</span>
-                <Button type="button" variant="secondary" onClick={() => setAllPermissions(true)} className="!px-3 !py-1.5 !text-[12px] !border-none !shadow-none !bg-[#5301ab]/10 hover:!bg-[#5301ab]/20">All</Button>
+                <Button type="button" variant="secondary" onClick={() => setAllPermissions(true)} className="!px-3 !py-1.5 !text-[12px] !border-none !shadow-none !bg-primary/10 hover:!bg-primary/20">All</Button>
                 <Button type="button" variant="neutral" onClick={() => setAllPermissions(false)} className="!px-0 !py-0 !border-none !shadow-none !bg-transparent text-gray-600 hover:text-gray-900">None</Button>
                 <Button type="button" variant="neutral" onClick={() => setPermissions(defaultPermissions)} className="!px-0 !py-0 !border-none !shadow-none !bg-transparent text-gray-600 hover:text-gray-900">Default</Button>
               </div>
@@ -684,7 +685,7 @@ const SuperAdminAdministrationCom: FC = () => {
               {/* Column 1 */}
               <div className="space-y-8">
                 <div className="space-y-4">
-                  <div className="flex items-center gap-2 font-bold text-gray-800 text-[13px]"><FiGrid className="w-4 h-4 text-[#5301ab]" /> Dashboard</div>
+                  <div className="flex items-center gap-2 font-bold text-gray-800 text-[13px]"><FiGrid className="w-4 h-4 text-brand" /> Dashboard</div>
                   <div className="space-y-3 pl-1">
                     <div className="flex items-center justify-between">
                       <span className="text-[12px] text-gray-600 font-medium">View Dashboard</span>
@@ -694,7 +695,7 @@ const SuperAdminAdministrationCom: FC = () => {
                 </div>
 
                 <div className="space-y-4">
-                  <div className="flex items-center gap-2 font-bold text-gray-800 text-[13px]"><FiUsers className="w-4 h-4 text-[#5301ab]" /> User Management</div>
+                  <div className="flex items-center gap-2 font-bold text-gray-800 text-[13px]"><FiUsers className="w-4 h-4 text-brand" /> User Management</div>
                   <div className="space-y-3 pl-1">
                     <div className="flex items-center justify-between">
                       <span className="text-[12px] text-gray-600 font-medium">Manage Platform Users</span>
@@ -708,7 +709,7 @@ const SuperAdminAdministrationCom: FC = () => {
                 </div>
 
                 <div className="space-y-4">
-                  <div className="flex items-center gap-2 font-bold text-gray-800 text-[13px]"><FiShield className="w-4 h-4 text-[#5301ab]" /> Insurance Management</div>
+                  <div className="flex items-center gap-2 font-bold text-gray-800 text-[13px]"><FiShield className="w-4 h-4 text-brand" /> Insurance Management</div>
                   <div className="space-y-3 pl-1">
                     <div className="flex items-center justify-between">
                       <span className="text-[12px] text-gray-600 font-medium">Manage Insurance Brokers</span>
@@ -721,7 +722,7 @@ const SuperAdminAdministrationCom: FC = () => {
               {/* Column 2 */}
               <div className="space-y-8">
                 <div className="space-y-4">
-                  <div className="flex items-center gap-2 font-bold text-gray-800 text-[13px]"><FiBriefcase className="w-4 h-4 text-[#fd5800]" /> Corporate Management</div>
+                  <div className="flex items-center gap-2 font-bold text-gray-800 text-[13px]"><FiBriefcase className="w-4 h-4 text-accent" /> Corporate Management</div>
                   <div className="space-y-3 pl-1">
                     <div className="flex items-center justify-between">
                       <span className="text-[12px] text-gray-600 font-medium">Manage Corporate Entities</span>
@@ -731,7 +732,7 @@ const SuperAdminAdministrationCom: FC = () => {
                 </div>
 
                 <div className="space-y-4">
-                  <div className="flex items-center gap-2 font-bold text-gray-800 text-[13px]"><FiFileText className="w-4 h-4 text-[#5301ab]" /> Service Hub</div>
+                  <div className="flex items-center gap-2 font-bold text-gray-800 text-[13px]"><FiFileText className="w-4 h-4 text-brand" /> Service Hub</div>
                   <div className="space-y-3 pl-1">
                     <div className="flex items-center justify-between">
                       <span className="text-[12px] text-gray-600 font-medium">Manage Services Catalog</span>
@@ -744,7 +745,7 @@ const SuperAdminAdministrationCom: FC = () => {
               {/* Column 3 */}
               <div className="space-y-8">
                 <div className="space-y-4">
-                  <div className="flex items-center gap-2 font-bold text-gray-800 text-[13px]"><FiActivity className="w-4 h-4 text-[#5301ab]" /> Medical Center</div>
+                  <div className="flex items-center gap-2 font-bold text-gray-800 text-[13px]"><FiActivity className="w-4 h-4 text-brand" /> Medical Center</div>
                   <div className="space-y-3 pl-1">
                     <div className="flex items-center justify-between">
                       <span className="text-[12px] text-gray-600 font-medium">Create a Clinic</span>

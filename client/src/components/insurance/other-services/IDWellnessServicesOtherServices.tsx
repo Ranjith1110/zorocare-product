@@ -62,7 +62,7 @@ const IDWellnessServicesOtherServices: FC<Props> = ({ onBack }) => {
 
     // --- Mock Data ---
     const topKPIs: KPI[] = [
-        { title: 'Total Bookings', value: '426', trend: '18.6%', icon: <FiCalendar className="w-6 h-6" />, color: 'text-[#5301ab]', bg: 'bg-[#5301ab]/10' },
+        { title: 'Total Bookings', value: '426', trend: '18.6%', icon: <FiCalendar className="w-6 h-6" />, color: 'text-brand', bg: 'bg-primary/10' },
         { title: 'Active Programs', value: '128', trend: '16.2%', icon: <FiShield className="w-6 h-6" />, color: 'text-emerald-500', bg: 'bg-emerald-50' },
         { title: 'Happy Members', value: '2,845', trend: '14.8%', icon: <FiUser className="w-6 h-6" />, color: 'text-orange-500', bg: 'bg-orange-50' },
         { title: 'Amount Spent', value: '₹12.6 Lakhs', trend: '15.3%', icon: <FiFileText className="w-6 h-6" />, color: 'text-blue-500', bg: 'bg-blue-50' },
@@ -74,10 +74,10 @@ const IDWellnessServicesOtherServices: FC<Props> = ({ onBack }) => {
             description: 'Personalized yoga and fitness sessions for a stronger, healthier you.',
             image: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400&h=250&fit=crop',
             icon: <FiActivity className="w-5 h-5" />,
-            color: 'text-[#5301ab]', bg: 'bg-[#5301ab]/10',
+            color: 'text-brand', bg: 'bg-primary/10',
             tags: [
-                { label: 'Stress Relief', color: 'text-[#5301ab]', bg: 'bg-[#5301ab]/10' },
-                { label: 'Flexibility', color: 'text-[#5301ab]', bg: 'bg-[#5301ab]/10' }
+                { label: 'Stress Relief', color: 'text-brand', bg: 'bg-primary/10' },
+                { label: 'Flexibility', color: 'text-brand', bg: 'bg-primary/10' }
             ]
         },
         {
@@ -131,7 +131,7 @@ const IDWellnessServicesOtherServices: FC<Props> = ({ onBack }) => {
             title: 'Weight Management Program',
             description: '12-week program to achieve your ideal weight with expert guidance.',
             image: 'https://images.unsplash.com/photo-1571019614242-c5c5adee9f50?w=400&h=250&fit=crop',
-            badge: 'Popular', badgeColor: 'bg-[#5301ab]',
+            badge: 'Popular', badgeColor: 'bg-primary',
             duration: '12 Weeks', mode: 'Online + Offline', price: '₹4,999'
         },
         {
@@ -166,19 +166,19 @@ const IDWellnessServicesOtherServices: FC<Props> = ({ onBack }) => {
     ];
 
     const whyChooseProps: ValueProp[] = [
-        { title: 'Expert Guidance', description: 'Certified wellness experts', icon: <FiAward />, color: 'text-[#5301ab]', bg: 'bg-[#5301ab]/10' },
+        { title: 'Expert Guidance', description: 'Certified wellness experts', icon: <FiAward />, color: 'text-brand', bg: 'bg-primary/10' },
         { title: 'Proven Results', description: 'Trusted by thousands', icon: <FiShield />, color: 'text-red-500', bg: 'bg-red-50' },
-        { title: 'Personalized Plans', description: 'Tailored to your needs', icon: <FiActivity />, color: 'text-[#5301ab]', bg: 'bg-[#5301ab]/10' },
+        { title: 'Personalized Plans', description: 'Tailored to your needs', icon: <FiActivity />, color: 'text-brand', bg: 'bg-primary/10' },
         { title: 'Flexible Options', description: 'Online & offline sessions', icon: <FiCalendar />, color: 'text-orange-500', bg: 'bg-orange-50' },
         { title: 'Holistic Approach', description: 'Mind, body & lifestyle', icon: <FiHeart />, color: 'text-orange-500', bg: 'bg-orange-50' },
         { title: 'Ongoing Support', description: 'Continuous care & support', icon: <FiCheckCircle />, color: 'text-emerald-500', bg: 'bg-emerald-50' },
     ];
 
     const trustMarkers = [
-        { title: 'Certified Experts', desc: 'Experienced & verified wellness professionals', icon: <FiCheckCircle className="text-[#5301ab] w-5 h-5" />, bg: 'bg-[#5301ab]/10' },
+        { title: 'Certified Experts', desc: 'Experienced & verified wellness professionals', icon: <FiCheckCircle className="text-brand w-5 h-5" />, bg: 'bg-primary/10' },
         { title: 'Safe & Secure', desc: 'Your health data is always protected', icon: <FiLock className="text-emerald-500 w-5 h-5" />, bg: 'bg-emerald-50' },
         { title: 'Easy Booking', desc: 'Quick and hassle-free booking process', icon: <FiCalendar className="text-blue-500 w-5 h-5" />, bg: 'bg-blue-50' },
-        { title: '24x7 Support', desc: 'We are here to help you anytime', icon: <FiHeadphones className="text-[#5301ab] w-5 h-5" />, bg: 'bg-[#5301ab]/10' },
+        { title: '24x7 Support', desc: 'We are here to help you anytime', icon: <FiHeadphones className="text-brand w-5 h-5" />, bg: 'bg-primary/10' },
     ];
 
     return (
@@ -187,10 +187,10 @@ const IDWellnessServicesOtherServices: FC<Props> = ({ onBack }) => {
             {/* ================= HEADER SECTION ================= */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
                 <div className="flex items-center gap-4">
-                    <button onClick={onBack} className="w-10 h-10 flex items-center justify-center rounded-md bg-white border border-gray-200 text-gray-600 hover:text-[#5301ab] hover:border-[#5301ab]/30 transition-colors shadow-sm shrink-0">
+                    <button onClick={onBack} className="w-10 h-10 flex items-center justify-center rounded-md bg-surface border border-gray-200 text-gray-600 hover:text-brand hover:border-primary/30 transition-colors shadow-sm shrink-0">
                         <FiArrowLeft className="w-5 h-5" />
                     </button>
-                    <div className="w-12 h-12 rounded-md bg-[#5301ab]/10 text-[#5301ab] flex items-center justify-center shrink-0 hidden md:flex">
+                    <div className="w-12 h-12 rounded-md bg-primary/10 text-brand flex items-center justify-center shrink-0 hidden md:flex">
                         <FiHeart className="w-6 h-6" />
                     </div>
                     <div>
@@ -201,16 +201,16 @@ const IDWellnessServicesOtherServices: FC<Props> = ({ onBack }) => {
             </div>
 
             {/* ================= TOP KPIs ================= */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-4">
                 {topKPIs.map((kpi, idx) => (
-                    <div key={idx} className="bg-white p-5 rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] flex items-center gap-4 hover:shadow-md transition-shadow">
+                    <div key={idx} className="bg-surface p-4 sm:p-5 rounded-md border border-gray-100 shadow-xs flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 hover:shadow-md transition-shadow min-w-0">
                         <div className={`w-12 h-12 rounded-md flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>
                             {kpi.icon}
                         </div>
                         <div>
-                            <p className="text-[10px] font-bold text-gray-500 mb-1 uppercase tracking-wider">{kpi.title}</p>
+                            <p className="text-[11px] font-bold text-gray-500 mb-1 uppercase tracking-wider">{kpi.title}</p>
                             <h3 className="font-heading text-xl font-bold text-gray-900 leading-none">{kpi.value}</h3>
-                            <p className={`text-[9px] font-bold flex items-center gap-0.5 mt-1.5 ${kpi.trend.includes('-') ? 'text-red-500' : 'text-emerald-500'}`}>
+                            <p className={`text-[11px] font-bold flex items-center gap-0.5 mt-1.5 ${kpi.trend.includes('-') ? 'text-red-500' : 'text-emerald-500'}`}>
                                 <FiArrowUpRight className="w-3 h-3" /> {kpi.trend} <span className="text-gray-400 font-medium font-sans ml-0.5">vs last month</span>
                             </p>
                         </div>
@@ -225,18 +225,18 @@ const IDWellnessServicesOtherServices: FC<Props> = ({ onBack }) => {
                 <div className="xl:col-span-8 space-y-6">
 
                     {/* Wellness Services Row */}
-                    <div className="bg-white p-6 md:p-8 rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)]">
+                    <div className="bg-surface p-6 md:p-8 rounded-md border border-gray-100 shadow-xs">
                         <div className="flex items-center justify-between mb-6">
                             <h3 className="font-bold text-gray-900 text-[18px]">Wellness Services</h3>
-                            <a href="#" className="text-[12px] font-bold text-[#5301ab] hover:underline flex items-center gap-1">View All Services <FiArrowUpRight className="w-3.5 h-3.5" /></a>
+                            <a href="#" className="text-[12px] font-bold text-brand hover:underline flex items-center gap-1">View All Services <FiArrowUpRight className="w-3.5 h-3.5" /></a>
                         </div>
 
                         <div className="flex gap-5 overflow-x-auto pb-4 scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                             {wellnessServices.map((service, idx) => (
-                                <div key={idx} className="bg-white rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.02)] flex flex-col min-w-[260px] max-w-[280px] shrink-0 hover:shadow-md transition-shadow relative overflow-hidden group">
+                                <div key={idx} className="bg-surface rounded-md border border-gray-100 shadow-xs flex flex-col min-w-[260px] max-w-[280px] shrink-0 hover:shadow-md transition-shadow relative overflow-hidden group">
                                     <div className="relative h-[140px] w-full overflow-hidden bg-gray-50">
                                         <img src={service.image} alt={service.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                                        <div className={`absolute -bottom-5 left-5 w-12 h-12 rounded-md flex items-center justify-center shadow-md bg-white border border-gray-50 z-10 ${service.color}`}>
+                                        <div className={`absolute -bottom-5 left-5 w-12 h-12 rounded-md flex items-center justify-center shadow-md bg-surface border border-gray-50 z-10 ${service.color}`}>
                                             <div className={`w-10 h-10 rounded-md flex items-center justify-center ${service.bg}`}>
                                                 {service.icon}
                                             </div>
@@ -250,13 +250,13 @@ const IDWellnessServicesOtherServices: FC<Props> = ({ onBack }) => {
                                         {/* Tags */}
                                         <div className="flex flex-wrap gap-2 mb-5 min-h-[24px]">
                                             {service.tags.map((tag, tIdx) => (
-                                                <span key={tIdx} className={`px-2 py-1 rounded-md text-[9px] font-bold tracking-wide ${tag.bg} ${tag.color}`}>
+                                                <span key={tIdx} className={`px-2 py-1 rounded-md text-[11px] font-bold tracking-wide ${tag.bg} ${tag.color}`}>
                                                     {tag.label}
                                                 </span>
                                             ))}
                                         </div>
 
-                                        <Button variant="primary" className="w-full mt-auto !bg-[#5301ab] hover:!bg-[#43008a] !py-2 !text-[12px] transition-colors">
+                                        <Button variant="primary" className="w-full mt-auto !bg-primary hover:!bg-primary-hover !py-2 !text-[12px] transition-colors">
                                             Book Now
                                         </Button>
                                     </div>
@@ -266,18 +266,18 @@ const IDWellnessServicesOtherServices: FC<Props> = ({ onBack }) => {
                     </div>
 
                     {/* Featured Wellness Programs */}
-                    <div className="bg-white p-6 md:p-8 rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)]">
+                    <div className="bg-surface p-6 md:p-8 rounded-md border border-gray-100 shadow-xs">
                         <div className="flex items-center justify-between mb-6">
                             <h3 className="font-bold text-gray-900 text-[18px]">Featured Wellness Programs</h3>
-                            <a href="#" className="text-[12px] font-bold text-[#5301ab] hover:underline flex items-center gap-1">View All Programs</a>
+                            <a href="#" className="text-[12px] font-bold text-brand hover:underline flex items-center gap-1">View All Programs</a>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-5">
                             {featuredPrograms.map((program, idx) => (
-                                <div key={idx} className="bg-white rounded-md border border-gray-100 shadow-sm flex flex-col overflow-hidden group hover:shadow-md transition-shadow">
+                                <div key={idx} className="bg-surface rounded-md border border-gray-100 shadow-sm flex flex-col overflow-hidden group hover:shadow-md transition-shadow">
                                     <div className="relative h-[130px] w-full overflow-hidden bg-gray-100">
                                         <img src={program.image} alt={program.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                                        <span className={`absolute top-3 left-3 text-white text-[9px] font-bold px-2.5 py-1 rounded-md shadow-sm ${program.badgeColor}`}>
+                                        <span className={`absolute top-3 left-3 text-white text-[11px] font-bold px-2.5 py-1 rounded-md shadow-sm ${program.badgeColor}`}>
                                             {program.badge}
                                         </span>
                                     </div>
@@ -286,16 +286,16 @@ const IDWellnessServicesOtherServices: FC<Props> = ({ onBack }) => {
                                         <h4 className="font-bold text-[14px] text-gray-900 leading-tight mb-1 truncate" title={program.title}>{program.title}</h4>
                                         <p className="text-[11px] text-gray-500 font-medium mb-3 min-h-[32px]">{program.description}</p>
 
-                                        <div className="flex items-center gap-3 mb-4 text-[10px] font-bold text-gray-600">
+                                        <div className="flex items-center gap-3 mb-4 text-[11px] font-bold text-gray-600">
                                             <span className="flex items-center gap-1"><FiCalendar className="w-3.5 h-3.5 text-gray-400" /> {program.duration}</span>
                                             <span className="flex items-center gap-1"><FiActivity className="w-3.5 h-3.5 text-gray-400" /> {program.mode}</span>
                                         </div>
 
                                         <div className="mt-auto flex items-center justify-between border-t border-gray-50 pt-3 mb-3">
-                                            <span className="font-heading font-bold text-[18px] text-[#5301ab] leading-none">{program.price}</span>
+                                            <span className="font-heading font-bold text-[18px] text-brand leading-none">{program.price}</span>
                                         </div>
 
-                                        <Button variant="primary" className="w-full !bg-[#5301ab] hover:!bg-[#43008a] !py-2 !text-[12px] transition-colors">
+                                        <Button variant="primary" className="w-full !bg-primary hover:!bg-primary-hover !py-2 !text-[12px] transition-colors">
                                             Book Now
                                         </Button>
                                     </div>
@@ -305,7 +305,7 @@ const IDWellnessServicesOtherServices: FC<Props> = ({ onBack }) => {
                     </div>
 
                     {/* Trust Markers */}
-                    <div className="bg-white p-5 rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div className="bg-surface p-5 rounded-md border border-gray-100 shadow-xs grid grid-cols-2 md:grid-cols-4 gap-4">
                         {trustMarkers.map((marker, idx) => (
                             <div key={idx} className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-3 p-3">
                                 <div className={`w-10 h-10 rounded-md flex items-center justify-center shrink-0 ${marker.bg}`}>
@@ -313,7 +313,7 @@ const IDWellnessServicesOtherServices: FC<Props> = ({ onBack }) => {
                                 </div>
                                 <div>
                                     <h4 className="font-bold text-[12px] text-gray-900 leading-tight mb-0.5">{marker.title}</h4>
-                                    <p className="text-[10px] font-medium text-gray-500 leading-snug">{marker.desc}</p>
+                                    <p className="text-[11px] font-medium text-gray-500 leading-snug">{marker.desc}</p>
                                 </div>
                             </div>
                         ))}
@@ -325,7 +325,7 @@ const IDWellnessServicesOtherServices: FC<Props> = ({ onBack }) => {
                 <div className="xl:col-span-4 space-y-6">
 
                     {/* How to Book Sidebar */}
-                    <div className="bg-white p-6 md:p-8 rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] relative">
+                    <div className="bg-surface p-6 md:p-8 rounded-md border border-gray-100 shadow-xs relative">
                         <h3 className="font-bold text-gray-900 text-[16px] mb-6">How to Book Wellness Services</h3>
 
                         <div className="relative">
@@ -335,21 +335,21 @@ const IDWellnessServicesOtherServices: FC<Props> = ({ onBack }) => {
                                 {bookingSteps.map((step, idx) => {
                                     // Assign specific colors to steps matching reference
                                     const stepColors = [
-                                        { bg: 'bg-[#5301ab]/10', color: 'text-[#5301ab]' },
+                                        { bg: 'bg-primary/10', color: 'text-brand' },
                                         { bg: 'bg-emerald-50', color: 'text-emerald-500' },
                                         { bg: 'bg-orange-50', color: 'text-orange-500' },
                                         { bg: 'bg-blue-50', color: 'text-blue-500' },
-                                        { bg: 'bg-[#5301ab]/10', color: 'text-[#5301ab]' }
+                                        { bg: 'bg-primary/10', color: 'text-brand' }
                                     ];
                                     const stepStyle = stepColors[idx] || stepColors[0];
 
                                     return (
                                         <div key={idx} className="flex gap-4 group cursor-default">
                                             <div className="relative shrink-0">
-                                                <div className={`w-12 h-12 rounded-md flex items-center justify-center shadow-sm border border-white transition-transform group-hover:scale-105 ${stepStyle.bg} ${stepStyle.color}`}>
+                                                <div className={`w-12 h-12 rounded-md flex items-center justify-center shadow-sm border border-surface transition-transform group-hover:scale-105 ${stepStyle.bg} ${stepStyle.color}`}>
                                                     {step.icon}
                                                 </div>
-                                                <div className="absolute -right-2 top-1/2 transform -translate-y-1/2 w-5 h-5 rounded-full bg-white border border-gray-100 shadow-sm flex items-center justify-center text-[10px] font-bold text-gray-700">
+                                                <div className="absolute -right-2 top-1/2 transform -translate-y-1/2 w-5 h-5 rounded-full bg-surface border border-gray-100 shadow-sm flex items-center justify-center text-[11px] font-bold text-gray-700">
                                                     {step.id}
                                                 </div>
                                             </div>
@@ -365,7 +365,7 @@ const IDWellnessServicesOtherServices: FC<Props> = ({ onBack }) => {
                     </div>
 
                     {/* Why Choose Our Wellness Services? */}
-                    <div className="bg-white p-6 md:p-8 rounded-md border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)]">
+                    <div className="bg-surface p-6 md:p-8 rounded-md border border-gray-100 shadow-xs">
                         <h3 className="font-bold text-gray-900 text-[16px] mb-6">Why Choose Our Wellness Services?</h3>
 
                         <div className="grid grid-cols-2 gap-y-6 gap-x-4">
@@ -376,7 +376,7 @@ const IDWellnessServicesOtherServices: FC<Props> = ({ onBack }) => {
                                     </div>
                                     <div>
                                         <h4 className="font-bold text-[11px] text-gray-900 leading-tight mb-0.5">{prop.title}</h4>
-                                        <p className="text-[9px] text-gray-500 font-medium">{prop.description}</p>
+                                        <p className="text-[11px] text-gray-500 font-medium">{prop.description}</p>
                                     </div>
                                 </div>
                             ))}
@@ -384,11 +384,11 @@ const IDWellnessServicesOtherServices: FC<Props> = ({ onBack }) => {
                     </div>
 
                     {/* Need Help Banner */}
-                    <div className="bg-gradient-to-br from-[#f8f9ff] to-purple-50 p-6 rounded-md border border-purple-100/50 shadow-sm relative overflow-hidden flex flex-col justify-center min-h-[180px]">
+                    <div className="bg-brand-soft p-6 rounded-md border border-purple-100/50 shadow-sm relative overflow-hidden flex flex-col justify-center min-h-[180px]">
                         <div className="relative z-10 w-[65%] text-left">
                             <h3 className="font-bold text-gray-900 text-[16px] mb-2 leading-tight">Need Help?</h3>
                             <p className="text-[11px] text-gray-600 font-medium mb-5 leading-relaxed">Our wellness team is available 24x7 to assist you with bookings and program related queries.</p>
-                            <Button variant="primary" className="!bg-[#5301ab] hover:!bg-[#43008a] !py-2.5 !text-[12px] shadow-sm w-fit" icon={<FiPhoneCall className="w-3.5 h-3.5" />}>
+                            <Button variant="primary" className="!bg-primary hover:!bg-primary-hover !py-2.5 !text-[12px] shadow-sm w-fit" icon={<FiPhoneCall className="w-3.5 h-3.5" />}>
                                 Contact Support
                             </Button>
                         </div>
