@@ -2,29 +2,40 @@ import { useState, useEffect, useRef } from 'react';
 import type { FC } from 'react';
 import {
   FiCheckCircle, FiSettings, FiRefreshCw, FiHeart, FiDroplet,
-  FiMoon, FiZap, FiActivity, FiArrowRight, FiMapPin, FiChevronRight,
-  FiPackage, FiCheck, FiCreditCard, FiSmartphone, FiGlobe, FiCopy,
+  FiMoon, FiZap, FiActivity, FiArrowRight,
+  FiCheck, FiCopy,
   FiX, FiLink, FiShield, FiBatteryCharging
 } from 'react-icons/fi';
 import SampleDataBadge from '../common/SampleDataBadge';
+import SmartRingBookingModal from './SmartRingBookingModal';
+import type { SmartRingUserProfile } from './SmartRingBookingModal';
+import SmartRingOrderSection from './SmartRingOrderSection';
+import {
+  SMART_RING_IMAGE_SRC, SMART_RING_PRICE, SMART_RING_SIZES, formatINR, loadSmartRingBookings
+} from './smartRingBooking';
+import type { SmartRingBooking } from './smartRingBooking';
 
 type TimeRange = 'Today' | '7 Days' | '30 Days';
-type BookingFor = 'Myself' | 'Dependent';
-type PaymentMethod = 'UPI' | 'Card' | 'NetBanking';
 
-interface PlacedRingOrder {
-  orderId: string;
-  bookingFor: BookingFor;
-  ringSize: number;
-  address: string;
-  paymentMethod: PaymentMethod;
-  orderedAt: string;
-}
+const RING_IMG_SRC = SMART_RING_IMAGE_SRC;
 
-const RING_IMG_SRC = '/home/ecosystem-features/smart-ring.png';
+/** Signed-in user's basic profile, as saved at login (`user_data`). */
+const readUserProfile = (): SmartRingUserProfile => {
+  try {
+    const raw = sessionStorage.getItem('user_data') || localStorage.getItem('user_data');
+    const u = raw ? JSON.parse(raw) : null;
+    return {
+      id: u && (typeof u.id === 'number' || typeof u.id === 'string') ? String(u.id) : null,
+      name: typeof u?.name === 'string' ? u.name : '',
+      phone: typeof u?.phone === 'string' ? u.phone : '',
+      email: typeof u?.email === 'string' ? u.email : ''
+    };
+  } catch {
+    return { id: null, name: '', phone: '', email: '' };
+  }
+};
 
 const UserSmartRingCom: FC = () => {
-  const bookingSectionRef = useRef<HTMLDivElement | null>(null);
   const orderSectionRef = useRef<HTMLDivElement | null>(null);
 
   // Ownership State: false = Promo View (default); true = Connected Analytics View
@@ -40,17 +51,13 @@ const UserSmartRingCom: FC = () => {
   const [syncing, setSyncing] = useState<boolean>(false);
   const [copiedId, setCopiedId] = useState<boolean>(false);
 
-  // Progressive Booking & Order State
-  const [showBookingFlow, setShowBookingFlow] = useState<boolean>(false);
-  const [placedOrder, setPlacedOrder] = useState<PlacedRingOrder | null>(null);
-
-  // Booking Form State
-  const [bookingFor, setBookingFor] = useState<BookingFor>('Myself');
-  const [ringSize, setRingSize] = useState<number>(9);
-  const [address, setAddress] = useState<string>('No. 12, 4th Street, Anna Nagar, Chennai – 600040');
-  const [isEditingAddress, setIsEditingAddress] = useState<boolean>(false);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('UPI');
-  const [orderSuccess, setOrderSuccess] = useState<boolean>(false);
+  // Booking (four-step modal) & saved booking requests
+  const [profile] = useState<SmartRingUserProfile>(readUserProfile);
+  const [bookingOpen, setBookingOpen] = useState<boolean>(false);
+  const [bookingKey, setBookingKey] = useState<number>(0);
+  const [bookings, setBookings] = useState<SmartRingBooking[]>(() => loadSmartRingBookings(profile.id, profile.name));
+  const [activeBookingId, setActiveBookingId] = useState<string | null>(null);
+  const [ringSize, setRingSize] = useState<number | null>(null);
   const [showSizeGuide, setShowSizeGuide] = useState<boolean>(false);
 
   useEffect(() => {
@@ -59,15 +66,6 @@ const UserSmartRingCom: FC = () => {
       setDeviceId(storedRingId);
       setHasSmartRing(true);
       return;
-    }
-
-    const storedOrder = sessionStorage.getItem('user_smart_ring_order');
-    if (storedOrder) {
-      try {
-        setPlacedOrder(JSON.parse(storedOrder));
-      } catch (err) {
-        console.error('Failed to parse stored smart ring order:', err);
-      }
     }
 
     const storedUser = sessionStorage.getItem('user_data') || localStorage.getItem('user_data');
@@ -148,34 +146,27 @@ const UserSmartRingCom: FC = () => {
   };
 
   const handleOpenBookingFlow = () => {
-    setShowBookingFlow(true);
-    setTimeout(() => {
-      bookingSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 60);
+    setRingSize(null);
+    setShowSizeGuide(false);
+    setBookingKey((k) => k + 1);
+    setBookingOpen(true);
   };
 
-  const handleBookNow = () => {
-    const newId = `ZR-ORD-${Math.floor(100000 + Math.random() * 900000)}`;
-    const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const newOrder: PlacedRingOrder = {
-      orderId: newId,
-      bookingFor,
-      ringSize,
-      address,
-      paymentMethod,
-      orderedAt: `Today, ${nowTime}`
-    };
+  const handleCloseBooking = () => {
+    setBookingOpen(false);
+    setShowSizeGuide(false);
+  };
 
-    setPlacedOrder(newOrder);
-    sessionStorage.setItem('user_smart_ring_order', JSON.stringify(newOrder));
-    setShowBookingFlow(false);
-    setOrderSuccess(true);
-
-    setTimeout(() => {
-      orderSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 60);
-
-    setTimeout(() => setOrderSuccess(false), 5000);
+  /* "View My Order": close the modal, then bring the order section into view on this page. */
+  const handleViewOrder = (booking: SmartRingBooking) => {
+    setBookings((list) => (list.some((b) => b.id === booking.id) ? list : [booking, ...list]));
+    setActiveBookingId(booking.id);
+    handleCloseBooking();
+    window.setTimeout(() => {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      orderSectionRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      document.getElementById('smart-ring-order-heading')?.focus({ preventScroll: true });
+    }, 80);
   };
 
   const highlightSpecs = [
@@ -287,7 +278,20 @@ const UserSmartRingCom: FC = () => {
         </div>
       )}
 
-      {/* Ring Size Guide Modal */}
+      {bookingOpen && (
+        <SmartRingBookingModal
+          key={bookingKey}
+          profile={profile}
+          ringSize={ringSize}
+          onRingSizeChange={setRingSize}
+          onOpenSizeGuide={() => setShowSizeGuide(true)}
+          sizeGuideOpen={showSizeGuide}
+          onClose={handleCloseBooking}
+          onViewOrder={handleViewOrder}
+        />
+      )}
+
+      {/* Ring Size Guide Modal (also opened from booking step 2; stacks above the booking modal) */}
       {showSizeGuide && (
         <div role="dialog" aria-modal="true" className="zc-modal-overlay z-50 animate-in fade-in duration-200">
           <div className="bg-surface rounded-xl p-6 sm:p-7 max-w-md w-full shadow-lg border border-gray-100 relative space-y-4">
@@ -303,15 +307,10 @@ const UserSmartRingCom: FC = () => {
               Wrap a strip of paper snugly around the base of your index or middle finger, mark where it overlaps, and match the length below:
             </p>
             <div className="grid grid-cols-3 gap-2.5 text-center text-[12px]">
-              {[
-                { size: 6, mm: '51.9 mm' },
-                { size: 7, mm: '54.4 mm' },
-                { size: 8, mm: '57.0 mm' },
-                { size: 9, mm: '59.5 mm' },
-                { size: 10, mm: '62.1 mm' },
-                { size: 11, mm: '64.6 mm' }
-              ].map((item) => (
+              {SMART_RING_SIZES.map((item) => (
                 <button
+                  type="button"
+                  aria-pressed={ringSize === item.size}
                   key={item.size}
                   onClick={() => { setRingSize(item.size); setShowSizeGuide(false); }}
                   className={`p-3 rounded-xl border font-bold transition-all ${
@@ -328,21 +327,6 @@ const UserSmartRingCom: FC = () => {
               ))}
             </div>
           </div>
-        </div>
-      )}
-
-      {/* Order Confirmation Banner */}
-      {orderSuccess && placedOrder && (
-        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-3.5 rounded-xl flex items-center justify-between shadow-sm animate-in slide-in-from-top-4 duration-300">
-          <div className="flex items-center gap-3">
-            <FiCheckCircle className="w-5 h-5 text-emerald-600 shrink-0" />
-            <p className="text-[13px] font-bold">
-              Smart Ring booked successfully! Order ID: <span className="font-mono">{placedOrder.orderId}</span> (Size {placedOrder.ringSize}, {placedOrder.bookingFor})
-            </p>
-          </div>
-          <button onClick={() => setOrderSuccess(false)} className="text-emerald-600 hover:text-emerald-800">
-            <FiX className="w-4 h-4" />
-          </button>
         </div>
       )}
 
@@ -399,10 +383,7 @@ const UserSmartRingCom: FC = () => {
               </button>
 
               <button
-                onClick={() => {
-                  setHasSmartRing(false);
-                  setShowBookingFlow(false);
-                }}
+                onClick={() => setHasSmartRing(false)}
                 className="w-full py-1.5 text-[11px] font-semibold text-purple-200 hover:text-white transition-colors"
               >
                 Book Another Ring
@@ -703,8 +684,8 @@ const UserSmartRingCom: FC = () => {
            VIEW B: PREMIUM NON-OWNER VIEW (MATCHING USER DASHBOARD)
            1. Premium Hero Banner (always visible)
            2. 4 Benefit Cards (always visible)
-           3. Book a Smart Ring – Step by Step (only after clicking CTA)
-           4. Your Smart Ring Order (only after booking is completed)
+           3. Your Smart Ring Order (only after a booking request exists)
+           The four-step booking opens in SmartRingBookingModal.
            ========================================================= */
         <div className="space-y-7 animate-in fade-in duration-300">
           {/* 1. PREMIUM HERO BANNER (Matches UserDashboardCom.tsx) */}
@@ -745,9 +726,9 @@ const UserSmartRingCom: FC = () => {
                   <button
                     type="button"
                     onClick={handleOpenBookingFlow}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-accent hover:bg-accent-hover text-white text-[13px] font-bold shadow-xs transition-all"
+                    className="inline-flex items-center gap-2 min-h-11 px-6 py-3 rounded-full bg-accent hover:bg-accent-hover text-ink text-[13px] font-bold shadow-xs transition-all"
                   >
-                    {placedOrder ? 'Book Another Ring' : 'Book a Smart Ring — ₹7,999'}
+                    {bookings.length > 0 ? 'Book Another Ring' : `Book a Smart Ring — ${formatINR(SMART_RING_PRICE)}`}
                     <FiArrowRight className="w-4 h-4" />
                   </button>
 
@@ -783,7 +764,7 @@ const UserSmartRingCom: FC = () => {
                   <div className="w-full grid grid-cols-3 divide-x divide-line pt-4 mt-2 border-t border-line text-center">
                     <div>
                       <p className="text-[11px] font-medium text-fg-muted">Starting At</p>
-                      <p className="font-heading text-[16px] font-bold text-fg mt-0.5">₹7,999</p>
+                      <p className="font-heading text-[16px] font-bold text-fg mt-0.5">{formatINR(SMART_RING_PRICE)}</p>
                     </div>
                     <div>
                       <p className="text-[11px] font-medium text-fg-muted">Battery</p>
@@ -791,7 +772,9 @@ const UserSmartRingCom: FC = () => {
                     </div>
                     <div>
                       <p className="text-[11px] font-medium text-fg-muted">Sizes</p>
-                      <p className="font-heading text-[16px] font-bold text-fg mt-0.5">6 – 11</p>
+                      <p className="font-heading text-[16px] font-bold text-fg mt-0.5">
+                        {SMART_RING_SIZES[0].size} – {SMART_RING_SIZES[SMART_RING_SIZES.length - 1].size}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -833,254 +816,14 @@ const UserSmartRingCom: FC = () => {
             </div>
           </div>
 
-          {/* 3. BOOK A SMART RING – STEP BY STEP (ONLY SHOWN WHEN CLICKED) */}
-          {showBookingFlow && (
-            <div
-              ref={bookingSectionRef}
-              className="bg-surface rounded-xl border border-gray-100 shadow-md p-6 sm:p-7 flex flex-col justify-between animate-in fade-in slide-in-from-bottom-4 duration-300"
-            >
-              <div className="flex items-center justify-between gap-3 mb-6">
-                <div>
-                  <h3 className="font-heading text-lg sm:text-xl font-bold text-gray-900">
-                    Book a Smart Ring – Step by Step
-                  </h3>
-                  <p className="text-[12px] text-gray-500 font-medium mt-0.5">
-                    Select recipient, ring size, delivery address, and payment method.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowBookingFlow(false)}
-                  className="p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
-                  title="Close booking form"
-                >
-                  <FiX className="w-5 h-5" />
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
-                {/* Step 1: For Whom */}
-                <div className="rounded-xl border border-gray-100 bg-gray-50/70 p-4 flex flex-col justify-between">
-                  <div className="flex items-center gap-2 mb-3.5">
-                    <span className="w-6 h-6 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center">1</span>
-                    <span className="text-[13px] font-bold text-gray-900">For Whom?</span>
-                  </div>
-                  <div className="space-y-2 my-auto">
-                    {(['Myself', 'Dependent'] as BookingFor[]).map((opt) => (
-                      <label
-                        key={opt}
-                        className={`flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer text-[12px] font-bold transition-all ${
-                          bookingFor === opt
-                            ? 'bg-surface border-primary text-brand shadow-sm'
-                            : 'bg-surface/60 border-gray-200/70 text-gray-600 hover:border-gray-300'
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="bookingFor"
-                          checked={bookingFor === opt}
-                          onChange={() => setBookingFor(opt)}
-                          className="w-3.5 h-3.5 text-brand focus:ring-primary"
-                        />
-                        <span>{opt}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Step 2: Ring Size */}
-                <div className="rounded-xl border border-gray-100 bg-gray-50/70 p-4 flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="w-6 h-6 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center">2</span>
-                      <span className="text-[13px] font-bold text-gray-900">Ring Size</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setShowSizeGuide(true)}
-                      className="text-[11px] font-bold text-brand hover:underline mb-3 block"
-                    >
-                      How to find my ring size?
-                    </button>
-                  </div>
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {[6, 7, 8, 9, 10, 11].map((size) => (
-                      <button
-                        key={size}
-                        type="button"
-                        onClick={() => setRingSize(size)}
-                        className={`py-2 rounded-xl text-[12px] font-bold border transition-all ${
-                          ringSize === size
-                            ? 'bg-primary text-white border-primary shadow-sm'
-                            : 'bg-surface text-gray-700 border-gray-200 hover:border-primary/40'
-                        }`}
-                      >
-                        {size}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Step 3: Delivery Location */}
-                <div className="rounded-xl border border-gray-100 bg-gray-50/70 p-4 flex flex-col justify-between">
-                  <div className="flex items-center gap-2 mb-3.5">
-                    <span className="w-6 h-6 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center">3</span>
-                    <span className="text-[13px] font-bold text-gray-900">Delivery Location</span>
-                  </div>
-                  {isEditingAddress ? (
-                    <div className="space-y-2">
-                      <textarea
-                        rows={3}
-                        value={address}
-                        onChange={(e) => setAddress(e.target.value)}
-                        className="w-full p-2.5 rounded-xl border border-primary/40 text-[11px] font-medium text-gray-800 bg-surface outline-none"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setIsEditingAddress(false)}
-                        className="text-[11px] font-bold text-brand hover:underline"
-                      >
-                        Save Address
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setIsEditingAddress(true)}
-                      className="flex items-start justify-between gap-2 text-left bg-surface p-3 rounded-xl border border-gray-200/80 hover:border-primary/40 transition-colors"
-                    >
-                      <div className="flex items-start gap-2">
-                        <FiMapPin className="w-3.5 h-3.5 text-brand shrink-0 mt-0.5" />
-                        <span className="text-[11px] font-medium text-gray-700 leading-snug">{address}</span>
-                      </div>
-                      <FiChevronRight className="w-3.5 h-3.5 text-gray-400 shrink-0 mt-0.5" />
-                    </button>
-                  )}
-                </div>
-
-                {/* Step 4: Payment */}
-                <div className="rounded-xl border border-gray-100 bg-gray-50/70 p-4 flex flex-col justify-between">
-                  <div className="flex items-center gap-2 mb-3.5">
-                    <span className="w-6 h-6 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center">4</span>
-                    <span className="text-[13px] font-bold text-gray-900">Payment</span>
-                  </div>
-                  <div className="space-y-2">
-                    {[
-                      { id: 'UPI' as PaymentMethod, label: 'UPI (GPay / PhonePe)', icon: <FiSmartphone className="w-3.5 h-3.5 text-emerald-600" /> },
-                      { id: 'Card' as PaymentMethod, label: 'Debit / Credit Card', icon: <FiCreditCard className="w-3.5 h-3.5 text-blue-600" /> },
-                      { id: 'NetBanking' as PaymentMethod, label: 'Net Banking', icon: <FiGlobe className="w-3.5 h-3.5 text-brand" /> }
-                    ].map((method) => (
-                      <label
-                        key={method.id}
-                        className={`flex items-center gap-2 p-2 rounded-xl border cursor-pointer text-[11px] font-bold transition-all ${
-                          paymentMethod === method.id
-                            ? 'bg-surface border-primary text-gray-900 shadow-sm'
-                            : 'bg-surface/60 border-gray-200/70 text-gray-600'
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="paymentMethod"
-                          checked={paymentMethod === method.id}
-                          onChange={() => setPaymentMethod(method.id)}
-                          className="w-3.5 h-3.5 text-brand focus:ring-primary"
-                        />
-                        {method.icon}
-                        <span className="truncate">{method.label}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-5 mt-5 border-t border-gray-100">
-                <p className="text-[12px] text-gray-500 font-medium">
-                  Selected: <strong className="text-gray-900">{bookingFor}</strong> • Size <strong className="text-gray-900">{ringSize}</strong> • <strong className="text-gray-900">{paymentMethod}</strong>
-                </p>
-                <button
-                  type="button"
-                  onClick={handleBookNow}
-                  className="px-6 py-3 rounded-full bg-primary hover:bg-primary-hover text-white text-[13px] font-bold shadow-md shadow-primary/20 transition-all"
-                >
-                  Pay & Book Now (₹7,999)
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* 4. YOUR SMART RING ORDER TRACKER (ONLY SHOWN AFTER BOOKING) */}
-          {placedOrder && (
-            <div
+          {/* 3. YOUR SMART RING ORDER (shown once a booking request exists; the booking itself happens in the modal) */}
+          {bookings.length > 0 && (
+            <SmartRingOrderSection
               ref={orderSectionRef}
-              className="bg-surface rounded-xl border border-gray-100 shadow-xs p-6 sm:p-7 animate-in fade-in slide-in-from-bottom-4 duration-300"
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-purple-50 text-brand flex items-center justify-center">
-                    <FiPackage className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="font-heading text-[17px] font-bold text-gray-900">Your Smart Ring Order</h3>
-                    <p className="text-[12px] text-gray-500 font-medium">
-                      For {placedOrder.bookingFor} • Size {placedOrder.ringSize} • Paid via {placedOrder.paymentMethod}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="bg-brand-soft border border-purple-100 rounded-xl px-4 py-2 text-center self-start sm:self-auto">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Order ID</p>
-                  <p className="font-mono text-[12px] font-bold text-brand">{placedOrder.orderId}</p>
-                </div>
-              </div>
-
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 flex-1">
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
-                      <FiCheck className="w-3.5 h-3.5 stroke-[3]" />
-                    </div>
-                    <div>
-                      <p className="text-[12px] font-bold text-emerald-700 leading-none">Order Confirmed</p>
-                      <p className="text-[11px] text-gray-500 font-medium mt-1">{placedOrder.orderedAt}</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-surface border-[4px] border-primary shrink-0" />
-                    <div>
-                      <p className="text-[12px] font-bold text-brand leading-none">To Arrive</p>
-                      <p className="text-[11px] text-gray-500 font-medium mt-1">Expected in 3–5 business days</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-gray-200 border-4 border-surface shrink-0" />
-                    <div>
-                      <p className="text-[12px] font-bold text-gray-400 leading-none">Out for Delivery</p>
-                      <p className="text-[11px] text-gray-400 font-medium mt-1">Pending dispatch</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-gray-200 border-4 border-surface shrink-0" />
-                    <div>
-                      <p className="text-[12px] font-bold text-gray-400 leading-none">Delivered</p>
-                      <p className="text-[11px] text-gray-400 font-medium mt-1 truncate max-w-[140px]" title={placedOrder.address}>
-                        {placedOrder.address}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="w-20 h-20 rounded-xl bg-brand-soft border border-purple-100 p-2.5 flex items-center justify-center shrink-0 self-center md:self-auto">
-                  <img
-                    src={RING_IMG_SRC}
-                    alt="Zoro Care Smart Ring"
-                    className="w-full h-full object-contain drop-shadow-sm"
-                  />
-                </div>
-              </div>
-            </div>
+              bookings={bookings}
+              activeId={activeBookingId}
+              onSelect={setActiveBookingId}
+            />
           )}
         </div>
       )}
