@@ -5,6 +5,8 @@ import { FiBell, FiLogOut } from 'react-icons/fi';
 import ThemeSelector from '../common/ThemeSelector';
 import MobileAppNav from '../common/MobileAppNav';
 import { MdSubscriptions } from "react-icons/md";
+import GuidedTourLauncher from '../common/guided-tour/GuidedTourLauncher';
+import { useRegisterTourNav } from '../common/guided-tour/useRegisterTourNav';
 
 interface NavLink {
     name: string;
@@ -20,6 +22,7 @@ const InsuranceNavbar: FC = () => {
     const [insuranceEmail, setInsuranceEmail] = useState('admin@zorocare.com');
     const [insuranceLogo, setInsuranceLogo] = useState<string | null>(null);
     const [visibleLinks, setVisibleLinks] = useState<NavLink[]>([]);
+    useRegisterTourNav(visibleLinks.map((link) => link.path));
 
     const location = useLocation();
     const navigate = useNavigate();
@@ -137,7 +140,7 @@ const InsuranceNavbar: FC = () => {
 
                 <div className="flex items-center justify-end gap-3 lg:gap-6 flex-1 min-w-0">
                     <div className="hidden xl:flex items-center flex-1 justify-end overflow-hidden">
-                        <nav className="flex items-center gap-1 bg-surface/90 p-1.5 rounded-full border border-gray-100 shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)] overflow-x-auto scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] max-w-full">
+                        <nav data-tour="nav-desktop" className="flex items-center gap-1 bg-surface/90 p-1.5 rounded-full border border-gray-100 shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)] overflow-x-auto scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] max-w-full">
                             {visibleLinks.map((link) => {
                                 const isActive = location.pathname.startsWith(link.path);
                                 return (
@@ -164,13 +167,13 @@ const InsuranceNavbar: FC = () => {
                             </button>
                         </div>
 
-                        <button type="button" aria-label="Notifications" className="relative flex h-10 w-10 items-center justify-center rounded-full bg-surface text-gray-500 shadow-sm border border-gray-100 transition-all hover:border-accent/30 hover:text-accent">
+                        <button data-tour="notifications" type="button" aria-label="Notifications" className="relative flex h-10 w-10 items-center justify-center rounded-full bg-surface text-gray-500 shadow-sm border border-gray-100 transition-all hover:border-accent/30 hover:text-accent">
                             <span className="absolute top-2.5 right-2.5 h-1.5 w-1.5 rounded-full bg-accent ring-2 ring-surface"></span>
                             <FiBell className="w-5 h-5" />
                         </button>
 
                         <div className="relative hidden lg:block">
-                            <button
+                            <button data-tour="account-menu"
                                 type="button"
                                 aria-label="Account menu"
                                 aria-haspopup="menu"
@@ -194,6 +197,7 @@ const InsuranceNavbar: FC = () => {
                                             <p className="text-[12px] font-medium text-gray-500 truncate">{insuranceEmail}</p>
                                         </div>
                                         <ThemeSelector variant="menu" className="border-b border-gray-100 mb-1" />
+                                        <GuidedTourLauncher variant="menu" onActivate={() => setIsProfileMenuOpen(false)} />
                                         <button
                                             onClick={handleLogout}
                                             className="w-full text-left px-4 py-2.5 text-[13px] font-bold text-red-600 hover:bg-red-50 flex items-center gap-2 transition-colors"
@@ -216,7 +220,7 @@ const InsuranceNavbar: FC = () => {
                             <FiLogOut className="w-5 h-5" />
                         </button>
 
-                        <button type="button" aria-label="Open account and menu" aria-haspopup="dialog" aria-expanded={isMobileMenuOpen}
+                        <button data-tour="account-mobile" type="button" aria-label="Open account and menu" aria-haspopup="dialog" aria-expanded={isMobileMenuOpen}
 
                             className="lg:hidden zc-press flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white font-bold shrink-0"
 

@@ -795,7 +795,7 @@ const UserSubscriptionCom: FC = () => {
       {/* =========================================================
           1. PREMIUM HERO BANNER (ACTIVE MEMBERSHIP)
          ========================================================= */}
-      <div className="relative overflow-hidden rounded-xl bg-surface border border-line text-fg p-4 sm:p-5 lg:p-6 shadow-xs">
+      <div data-tour="sub-hero" className="relative overflow-hidden rounded-xl bg-surface border border-line text-fg p-4 sm:p-5 lg:p-6 shadow-xs">
 
         <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
           <div className="space-y-3 max-w-xl">
@@ -813,7 +813,7 @@ const UserSubscriptionCom: FC = () => {
           </div>
 
           {/* Right Glassmorphic Active Plan Card */}
-          <div className="bg-surface-2 rounded-xl p-5 border border-line w-full xl:w-auto xl:min-w-[390px] space-y-4">
+          <div data-tour="sub-active-plan" className="bg-surface-2 rounded-xl p-5 border border-line w-full xl:w-auto xl:min-w-[390px] space-y-4">
             {loading ? (
               <div className="flex items-center justify-center py-6 gap-2 text-fg-muted text-[13px] font-semibold">
                 <FiLoader className="w-4 h-4 animate-spin" /> Loading membership...
@@ -909,7 +909,7 @@ const UserSubscriptionCom: FC = () => {
       {/* =========================================================
           2. COMPLETE 4-PLAN COMPARISON MATRIX
          ========================================================= */}
-      <div className="bg-surface rounded-xl border border-gray-100 shadow-md overflow-hidden">
+      <div data-tour="sub-plans" className="bg-surface rounded-xl border border-gray-100 shadow-md overflow-hidden">
         <div className="w-full overflow-x-auto overscroll-x-contain">
           <table className="w-full border-collapse min-w-[920px]">
             <thead>
@@ -1098,7 +1098,7 @@ const UserSubscriptionCom: FC = () => {
       {/* =========================================================
           4. BILLING & INVOICE HISTORY (LIVE FROM DB + WORKING PDF)
          ========================================================= */}
-      <div className="bg-surface rounded-xl border border-gray-100 shadow-xs p-6 sm:p-7">
+      <div data-tour="sub-billing" className="bg-surface rounded-xl border border-gray-100 shadow-xs p-6 sm:p-7">
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-purple-50 text-brand flex items-center justify-center">
@@ -1160,7 +1160,7 @@ const UserSubscriptionCom: FC = () => {
                       </span>
                     </td>
                     <td className="py-3.5 px-3 text-right">
-                      <button
+                      <button data-tour="sub-invoice"
                         type="button"
                         onClick={() => handleDownloadInvoicePdf(inv)}
                         className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-purple-50 hover:bg-primary text-brand hover:text-white text-[11px] font-bold transition-all"

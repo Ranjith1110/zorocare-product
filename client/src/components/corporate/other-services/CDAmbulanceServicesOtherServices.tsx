@@ -11,7 +11,7 @@ const CDAmbulanceServicesOtherServices: FC<Props> = ({ onBack }) => {
         <div className="w-full space-y-6 animate-in fade-in duration-500 pb-10">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
                 <div className="flex items-center gap-4">
-                    <button onClick={onBack} className="w-10 h-10 flex items-center justify-center rounded-md bg-surface border border-gray-200 text-gray-600 hover:text-brand hover:border-primary/30 transition-colors shadow-sm shrink-0">
+                    <button data-tour="other-service-back" onClick={onBack} className="w-10 h-10 flex items-center justify-center rounded-md bg-surface border border-gray-200 text-gray-600 hover:text-brand hover:border-primary/30 transition-colors shadow-sm shrink-0">
                         <FiArrowLeft className="w-5 h-5" />
                     </button>
                     <div>

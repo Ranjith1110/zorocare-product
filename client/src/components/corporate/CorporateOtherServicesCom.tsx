@@ -121,7 +121,7 @@ const CorporateOtherServicesCom: FC = () => {
 
     return (
         <div className="w-full space-y-6 animate-in fade-in duration-500 pb-10">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
+            <div data-tour="other-header" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
                 <div>
                     <h1 className="text-[11px] font-bold text-brand uppercase tracking-wider mb-1">Corporate Dashboard</h1>
                     <h2 className="font-heading text-2xl lg:text-[28px] font-bold text-gray-900 leading-tight">Other Services</h2>
@@ -129,7 +129,7 @@ const CorporateOtherServicesCom: FC = () => {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div data-tour="other-kpis" className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-4">
                 {topKPIs.map((kpi, idx) => (
                     <div key={idx} className="bg-surface p-4 sm:p-5 rounded-md border border-gray-100 shadow-xs flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-3 sm:gap-4 hover:shadow-md transition-shadow">
                         <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-md flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>
@@ -146,7 +146,7 @@ const CorporateOtherServicesCom: FC = () => {
                 ))}
             </div>
 
-            <div className="flex gap-4 sm:gap-5 overflow-x-auto pb-4 scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] snap-x snap-mandatory">
+            <div data-tour="other-grid" className="flex gap-4 sm:gap-5 overflow-x-auto pb-4 scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] snap-x snap-mandatory">
                 {availableServices.map((service, idx) => (
                     <div key={idx} className="bg-surface rounded-md border border-gray-100 shadow-xs flex flex-col w-[85vw] sm:min-w-[260px] sm:max-w-[280px] shrink-0 hover:shadow-md transition-shadow relative overflow-hidden group snap-center">
                         <div className="relative w-full">
@@ -163,7 +163,7 @@ const CorporateOtherServicesCom: FC = () => {
                         <div className="pt-9 p-5 flex flex-col flex-1">
                             <h4 className="font-bold text-[15px] text-gray-900 leading-tight mb-2">{service.title}</h4>
                             <p className="text-[11px] text-gray-500 font-medium leading-relaxed mb-6 flex-1 min-h-[40px]">{service.description}</p>
-                            <Button
+                            <Button data-tour="other-open"
                                 variant="primary"
                                 className={`w-full mt-auto !py-2.5 !text-[13px] ${service.buttonColor}`}
                                 onClick={() => setSelectedService(service)}
@@ -193,7 +193,7 @@ const CorporateOtherServicesCom: FC = () => {
 
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
                 <div className="xl:col-span-8 flex flex-col gap-6">
-                    <div className="bg-surface p-5 sm:p-6 md:p-8 rounded-md border border-gray-100 shadow-xs overflow-hidden">
+                    <div data-tour="other-how" className="bg-surface p-5 sm:p-6 md:p-8 rounded-md border border-gray-100 shadow-xs overflow-hidden">
                         <h3 className="font-bold text-gray-900 text-[16px] mb-6 sm:mb-8">How It Works</h3>
 
                         <div className="hidden md:block w-full relative mt-4">

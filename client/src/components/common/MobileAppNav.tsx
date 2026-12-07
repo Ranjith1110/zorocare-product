@@ -23,6 +23,7 @@ import {
 import { HiOutlineBuildingOffice2 } from 'react-icons/hi2';
 import { MdOutlineLocalHospital, MdOutlineWatch } from 'react-icons/md';
 import ThemeSelector from './ThemeSelector';
+import GuidedTourLauncher from './guided-tour/GuidedTourLauncher';
 
 /**
  * Phone / tablet application shell for the authenticated portals (below the `lg` breakpoint):
@@ -115,7 +116,7 @@ const MobileAppNav: FC<MobileAppNavProps> = ({
 
     return (
         <>
-            <nav
+            <nav data-tour="nav-bottom"
                 aria-label="Primary"
                 className="zc-bottom-nav fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface lg:hidden"
             >
@@ -146,7 +147,7 @@ const MobileAppNav: FC<MobileAppNavProps> = ({
                         );
                     })}
                     <li className="min-w-0">
-                        <button
+                        <button data-tour="nav-more"
                             type="button"
                             aria-haspopup="dialog"
                             aria-expanded={open}
@@ -184,7 +185,7 @@ const MobileAppNav: FC<MobileAppNavProps> = ({
                             <h2 id="zc-more-title" className="text-[16px] font-bold">
                                 Menu
                             </h2>
-                            <button
+                            <button data-tour="more-close"
                                 type="button"
                                 data-zc-close
                                 aria-label="Close menu"
@@ -236,6 +237,8 @@ const MobileAppNav: FC<MobileAppNavProps> = ({
                             )}
 
                             {extraActions}
+
+                            <GuidedTourLauncher variant="sheet" onActivate={close} />
 
                             <ThemeSelector variant="panel" />
 

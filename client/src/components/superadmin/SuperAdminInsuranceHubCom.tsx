@@ -379,17 +379,17 @@ const SuperAdminInsuranceHubCom: FC = () => {
           <p className="text-[13px] text-gray-500 font-medium mt-1">Onboard and manage insurance brokers and control their access</p>
         </div>
         {viewMode === 'list' ? (
-          <Button variant="primary" onClick={handleOnboardClick} icon={<FiPlus className="w-4 h-4" />} className="w-full sm:w-auto">
+          <Button data-tour="ins-hub-onboard" variant="primary" onClick={handleOnboardClick} icon={<FiPlus className="w-4 h-4" />} className="w-full sm:w-auto">
             Onboard New Broker
           </Button>
         ) : (
-          <Button variant="neutral" onClick={handleCancel} icon={<FiArrowLeft className="w-4 h-4" />} className="w-full sm:w-auto">
+          <Button data-tour="ins-hub-back" variant="neutral" onClick={handleCancel} icon={<FiArrowLeft className="w-4 h-4" />} className="w-full sm:w-auto">
             Back to List
           </Button>
         )}
       </div>
 
-      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+      <div data-tour="ins-hub-kpis" className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         {kpiData.map((kpi, idx) => (
           <div key={idx} className="bg-surface p-4 xl:p-5 rounded-xl border border-gray-100 shadow-xs flex flex-col justify-center hover:shadow-md transition-shadow">
             <div className="flex flex-col lg:flex-row items-start gap-2.5 lg:gap-4">
@@ -406,10 +406,10 @@ const SuperAdminInsuranceHubCom: FC = () => {
 
       {viewMode === 'list' && (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start animate-in fade-in slide-in-from-bottom-4 duration-500">
-          <div className="xl:col-span-8 bg-surface rounded-xl border border-gray-100 shadow-xs overflow-hidden flex flex-col h-full">
+          <div data-tour="ins-hub-list" className="xl:col-span-8 bg-surface rounded-xl border border-gray-100 shadow-xs overflow-hidden flex flex-col h-full">
             <div className="p-5 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <h3 className="font-bold text-gray-900 text-lg">Insurance Brokers</h3>
-              <div className="flex items-center gap-2 sm:gap-3">
+              <div data-tour="ins-hub-toolbar" className="flex items-center gap-2 sm:gap-3">
                 <div className="flex-1 min-w-0 sm:flex-none sm:w-[280px]">
                   <Input iconLeft={<FiSearch className="w-4 h-4 text-gray-400" />} placeholder="Search brokers..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} theme="purple" />
                 </div>
@@ -418,7 +418,7 @@ const SuperAdminInsuranceHubCom: FC = () => {
               </div>
             </div>
 
-            <div className="w-full overflow-x-auto overscroll-x-contain flex-1 scroll-smooth">
+            <div data-tour="ins-hub-table" className="w-full overflow-x-auto overscroll-x-contain flex-1 scroll-smooth">
               <table data-zc-stack className="w-full text-left border-collapse min-w-[800px]">
                 <thead>
                   <tr className="bg-gray-50/50">
@@ -460,9 +460,9 @@ const SuperAdminInsuranceHubCom: FC = () => {
                         </td>
                         <td className="px-5 py-3.5 whitespace-nowrap text-[12px] font-medium text-gray-600">{broker.policies_sold}</td>
                         <td className="px-5 py-3.5 whitespace-nowrap">
-                          <div className="flex items-center justify-center gap-2">
+                          <div data-tour="ins-hub-row-actions" className="flex items-center justify-center gap-2">
                             <Button variant="neutral" onClick={() => handleShareExisting(broker)} className="!p-0 w-7 h-7 text-gray-400 hover:text-emerald-600" title="Share Credentials" icon={<FiShare2 className="w-3.5 h-3.5" />}>{null}</Button>
-                            <Button variant="neutral" onClick={() => handleEditClick(broker)} className="!p-0 w-7 h-7 text-gray-400 hover:text-brand" title="Edit Broker" icon={<FiEdit2 className="w-3.5 h-3.5" />}>{null}</Button>
+                            <Button data-tour="ins-hub-row-edit" variant="neutral" onClick={() => handleEditClick(broker)} className="!p-0 w-7 h-7 text-gray-400 hover:text-brand" title="Edit Broker" icon={<FiEdit2 className="w-3.5 h-3.5" />}>{null}</Button>
                             <Button variant="neutral" onClick={() => handleDelete(broker.id)} className="!p-0 w-7 h-7 text-gray-400 hover:text-red-500" title="Delete Broker" icon={<FiTrash2 className="w-3.5 h-3.5" />}>{null}</Button>
                           </div>
                         </td>
@@ -527,7 +527,7 @@ const SuperAdminInsuranceHubCom: FC = () => {
       {/* FORM VIEW (Create/Edit Broker) */}
       {(viewMode === 'create' || viewMode === 'edit') && (
         <form onSubmit={handleSubmit} className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start animate-in fade-in slide-in-from-right-8 duration-500">
-          <div className="xl:col-span-5 bg-surface p-6 rounded-xl border border-gray-100 shadow-xs h-full flex flex-col">
+          <div data-tour="ins-hub-form-details" className="xl:col-span-5 bg-surface p-6 rounded-xl border border-gray-100 shadow-xs h-full flex flex-col">
             <div className="flex items-center gap-2 border-b border-gray-50 pb-4 mb-6">
               {viewMode === 'edit' ? <FiEdit2 className="w-5 h-5 text-brand" /> : <FiUsers className="w-5 h-5 text-brand" />}
               <h3 className="font-bold text-gray-900 text-[15px]">
@@ -690,7 +690,7 @@ const SuperAdminInsuranceHubCom: FC = () => {
             </div>
           </div>
 
-          <div className="xl:col-span-7 bg-surface p-6 rounded-xl border border-gray-100 shadow-xs h-full flex flex-col">
+          <div data-tour="ins-hub-form-permissions" className="xl:col-span-7 bg-surface p-6 rounded-xl border border-gray-100 shadow-xs h-full flex flex-col">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 border-b border-gray-50 pb-4">
               <div>
                 <h3 className="font-bold text-gray-900 text-[15px]">Zorocare Insurance Hub Service Permissions</h3>

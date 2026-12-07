@@ -114,7 +114,7 @@ const SponsoredServicesView: FC<SponsoredServicesViewProps> = ({ copy }) => {
         <div className="w-full space-y-6 animate-in fade-in duration-500 pb-10">
 
             {/* ================= HEADER SECTION ================= */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
+            <div data-tour="sponsored-header" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
                 <div>
                     <h2 className="font-heading text-2xl lg:text-[28px] font-bold text-gray-900 leading-tight">Sponsored Services</h2>
                     <p className="text-[13px] text-gray-500 font-medium mt-1">{copy.intro}</p>
@@ -122,7 +122,7 @@ const SponsoredServicesView: FC<SponsoredServicesViewProps> = ({ copy }) => {
             </div>
 
             {/* ================= TOP KPIs ================= */}
-            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div data-tour="sponsored-kpis" className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-4">
                 {topKPIs.map((kpi, idx) => (
                     <div key={idx} className="bg-surface p-4 sm:p-5 rounded-md border border-gray-100 shadow-xs flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 hover:shadow-md transition-shadow min-w-0">
                         <div className={`w-12 h-12 rounded-md flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>
@@ -146,7 +146,7 @@ const SponsoredServicesView: FC<SponsoredServicesViewProps> = ({ copy }) => {
                 <div className="xl:col-span-8 space-y-6">
 
                     {/* Available Sponsored Services */}
-                    <div className="bg-surface p-6 md:p-8 rounded-md border border-gray-100 shadow-xs">
+                    <div data-tour="sponsored-list" className="bg-surface p-6 md:p-8 rounded-md border border-gray-100 shadow-xs">
                         <div className="flex items-center justify-between mb-6">
                             <h3 className="font-bold text-gray-900 text-[18px]">Available Sponsored Services</h3>
                             <a href="#" className="text-[12px] font-bold text-brand hover:underline">View All Services</a>
@@ -221,7 +221,7 @@ const SponsoredServicesView: FC<SponsoredServicesViewProps> = ({ copy }) => {
                 <div className="xl:col-span-4 space-y-6">
 
                     {/* How to Book Sidebar */}
-                    <div className="bg-surface p-6 md:p-8 rounded-md border border-gray-100 shadow-xs relative">
+                    <div data-tour="sponsored-how" className="bg-surface p-6 md:p-8 rounded-md border border-gray-100 shadow-xs relative">
                         <h3 className="font-bold text-gray-900 text-[16px] mb-6">How to Book</h3>
 
                         <div className="relative">

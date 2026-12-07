@@ -72,14 +72,14 @@ const CorporateUserManagementCom: FC = () => {
 
     return (
         <div className="w-full space-y-6 animate-in fade-in duration-500 pb-10">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+            <div data-tour="mgmt-header" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
                 <div>
                     <h2 className="font-heading text-2xl lg:text-[28px] font-bold text-gray-900 leading-tight">Employee & User Management</h2>
                     <p className="text-[13px] text-gray-500 font-medium mt-1">Manage employee profiles, dependents, roles, and platform activity.</p>
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div data-tour="mgmt-kpis" className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-4">
                 {topKPIs.map((kpi, idx) => (
                     <div key={idx} className="bg-surface p-4 sm:p-5 rounded-md border border-gray-100 shadow-xs flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 hover:shadow-md transition-shadow min-w-0">
                         <div className={`w-12 h-12 rounded-md flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>
@@ -99,7 +99,7 @@ const CorporateUserManagementCom: FC = () => {
                 ))}
             </div>
 
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+            <div data-tour="mgmt-overview" className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
                 <div className="xl:col-span-6 bg-surface p-6 rounded-md border border-gray-100 shadow-xs flex flex-col h-full">
                     <div className="flex items-center justify-between mb-6">
                         <h3 className="font-bold text-gray-900 text-[16px]">Users Overview</h3>
@@ -213,16 +213,16 @@ const CorporateUserManagementCom: FC = () => {
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
 
                 {/* Users Directory (Table) */}
-                <div className="xl:col-span-8 bg-surface rounded-md border border-gray-100 shadow-xs p-6 md:p-8">
+                <div data-tour="mgmt-directory" className="xl:col-span-8 bg-surface rounded-md border border-gray-100 shadow-xs p-6 md:p-8">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                         <h3 className="font-bold text-gray-900 text-[18px]">Employee Directory</h3>
-                        <Button variant="primary" className="!bg-primary hover:!bg-primary-hover !py-2 !text-[12px]" icon={<FiPlus />}>
+                        <Button data-tour="mgmt-add" variant="primary" className="!bg-primary hover:!bg-primary-hover !py-2 !text-[12px]" icon={<FiPlus />}>
                             Add User
                         </Button>
                     </div>
 
                     {/* Filters Row */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
+                    <div data-tour="mgmt-filters" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
                         <div className="lg:col-span-2 flex items-center gap-2 bg-gray-50 border border-gray-200 px-3 py-2 rounded-md focus-within:border-primary/50 transition-colors">
                             <FiSearch className="text-gray-400 w-4 h-4" />
                             <input
@@ -260,7 +260,7 @@ const CorporateUserManagementCom: FC = () => {
                     </div>
 
                     {/* Table utilizing filteredUsers state */}
-                    <div className="w-full overflow-x-auto overscroll-x-contain">
+                    <div data-tour="mgmt-table" className="w-full overflow-x-auto overscroll-x-contain">
                         <table data-zc-stack className="w-full text-left border-collapse min-w-[900px]">
                             <thead>
                                 <tr className="border-b border-gray-100">

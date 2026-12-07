@@ -46,7 +46,7 @@ const ProfileImageField: FC<ProfileImageFieldProps> = ({ name, value, onChange, 
   };
 
   return (
-    <div className="flex items-center gap-4 rounded-xl border border-line bg-surface-2 p-3.5">
+    <div data-tour="profile-image-field" className="flex items-center gap-4 rounded-xl border border-line bg-surface-2 p-3.5">
       {value ? (
         <img src={value} alt={`${name || 'Admin'} profile preview`} className="h-16 w-16 shrink-0 rounded-full border-2 border-primary/30 object-cover" />
       ) : (

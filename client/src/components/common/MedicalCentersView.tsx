@@ -172,11 +172,11 @@ const MedicalCentersView: FC<MedicalCentersViewProps> = ({ workspaceTitle, works
           </p>
         </div>
         {viewMode === 'list' ? (
-          <Button variant="primary" onClick={handleOnboardClick} className="w-full sm:w-auto" icon={<FiPlus className="w-4 h-4" />}>
+          <Button data-tour="mc-onboard" variant="primary" onClick={handleOnboardClick} className="w-full sm:w-auto" icon={<FiPlus className="w-4 h-4" />}>
             Onboard New Clinic
           </Button>
         ) : (
-          <Button variant="neutral" onClick={handleCancel} className="w-full sm:w-auto" icon={<FiArrowLeft className="w-4 h-4" />}>
+          <Button data-tour="mc-back" variant="neutral" onClick={handleCancel} className="w-full sm:w-auto" icon={<FiArrowLeft className="w-4 h-4" />}>
             Back to List
           </Button>
         )}
@@ -184,7 +184,7 @@ const MedicalCentersView: FC<MedicalCentersViewProps> = ({ workspaceTitle, works
 
       {/* KPI Cards (Only on List View) */}
       {viewMode === 'list' && (
-        <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
+        <div data-tour="mc-kpis" className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
           {kpiData.map((kpi, idx) => (
             <div key={idx} className="bg-surface p-4 xl:p-5 rounded-xl border border-gray-100 shadow-xs flex flex-col justify-center hover:shadow-md transition-shadow">
               <div className="flex flex-col lg:flex-row items-start gap-2.5 lg:gap-4">
@@ -213,10 +213,10 @@ const MedicalCentersView: FC<MedicalCentersViewProps> = ({ workspaceTitle, works
       {viewMode === 'list' && (
         <div className="space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-500">
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-            <div className="xl:col-span-8 bg-surface rounded-xl border border-gray-100 shadow-xs overflow-hidden flex flex-col h-full">
+            <div data-tour="mc-list" className="xl:col-span-8 bg-surface rounded-xl border border-gray-100 shadow-xs overflow-hidden flex flex-col h-full">
               <div className="p-5 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <h3 className="font-bold text-gray-900 text-[16px]">Clinics List</h3>
-                <div className="flex items-center gap-2 sm:gap-3">
+                <div data-tour="mc-toolbar" className="flex items-center gap-2 sm:gap-3">
                   <div className="flex-1 min-w-0 sm:flex-none sm:w-[320px]">
                     <Input
                       iconLeft={<FiSearch className="w-4 h-4 text-gray-400" />}
@@ -229,7 +229,7 @@ const MedicalCentersView: FC<MedicalCentersViewProps> = ({ workspaceTitle, works
                 </div>
               </div>
 
-              <div className="w-full overflow-x-auto overscroll-x-contain flex-1 scroll-smooth">
+              <div data-tour="mc-table" className="w-full overflow-x-auto overscroll-x-contain flex-1 scroll-smooth">
                 <table data-zc-stack className="w-full text-left border-collapse min-w-[950px]">
                   <thead>
                     <tr className="bg-gray-50/50">
@@ -265,9 +265,9 @@ const MedicalCentersView: FC<MedicalCentersViewProps> = ({ workspaceTitle, works
                           </div>
                         </td>
                         <td className="px-5 py-3.5 whitespace-nowrap">
-                          <div className="flex items-center justify-center gap-2.5">
-                            <Button variant="neutral" onClick={() => handleWorkspaceClick(clinic, 'dashboard')} className="!p-0 w-7 h-7 text-gray-400 hover:text-brand hover:border-primary/30" title="Clinic Workspace" icon={<FiGrid className="w-4 h-4" />}>{null}</Button>
-                            <Button variant="neutral" onClick={() => handleEditClick(clinic)} className="!p-0 w-7 h-7 text-gray-400 hover:text-brand hover:border-primary/30" title="Edit" icon={<FiEdit2 className="w-4 h-4" />}>{null}</Button>
+                          <div data-tour="mc-row-actions" className="flex items-center justify-center gap-2.5">
+                            <Button data-tour="mc-row-workspace" variant="neutral" onClick={() => handleWorkspaceClick(clinic, 'dashboard')} className="!p-0 w-7 h-7 text-gray-400 hover:text-brand hover:border-primary/30" title="Clinic Workspace" icon={<FiGrid className="w-4 h-4" />}>{null}</Button>
+                            <Button data-tour="mc-row-edit" variant="neutral" onClick={() => handleEditClick(clinic)} className="!p-0 w-7 h-7 text-gray-400 hover:text-brand hover:border-primary/30" title="Edit" icon={<FiEdit2 className="w-4 h-4" />}>{null}</Button>
                             <Button variant="neutral" className="!p-0 w-7 h-7 !border-transparent !shadow-none !bg-transparent text-gray-400 hover:text-gray-900" icon={<FiMoreVertical className="w-4 h-4" />}>{null}</Button>
                           </div>
                         </td>
@@ -278,7 +278,7 @@ const MedicalCentersView: FC<MedicalCentersViewProps> = ({ workspaceTitle, works
               </div>
             </div>
 
-            <div className="xl:col-span-4 bg-surface p-6 rounded-xl border border-gray-100 shadow-xs h-full flex flex-col">
+            <div data-tour="mc-quick" className="xl:col-span-4 bg-surface p-6 rounded-xl border border-gray-100 shadow-xs h-full flex flex-col">
               <div className="flex items-center justify-between mb-6">
                 <h3 className="font-bold text-gray-900 text-[15px]">Clinic Quick View</h3>
                 <div className="flex items-center gap-3">
@@ -334,7 +334,7 @@ const MedicalCentersView: FC<MedicalCentersViewProps> = ({ workspaceTitle, works
                 ))}
               </div>
 
-              <form className="flex-1 space-y-8 flex flex-col">
+              <form data-tour="mc-form" className="flex-1 space-y-8 flex flex-col">
                 <div>
                   <h4 className="text-[14px] font-bold text-gray-900 border-b border-gray-100 pb-2 mb-5">Basic Information</h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -415,14 +415,14 @@ const MedicalCentersView: FC<MedicalCentersViewProps> = ({ workspaceTitle, works
 
             {/* Navigation Menu Card */}
             <div className="bg-surface rounded-xl border border-gray-100 shadow-xs p-3">
-              <nav className="flex flex-col gap-1">
+              <nav data-tour="mc-ws-nav" className="flex flex-col gap-1">
                 <button
                   onClick={() => setActiveTab('dashboard')}
                   className={`w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-[13px] font-bold transition-all duration-300 ${activeTab === 'dashboard' ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-gray-600 hover:bg-gray-50 hover:text-brand'}`}
                 >
                   <FiGrid className="w-4 h-4" /> Dashboard Overview
                 </button>
-                <button
+                <button data-tour="mc-ws-bookings"
                   onClick={() => setActiveTab('bookings')}
                   className={`w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-[13px] font-bold transition-all duration-300 ${activeTab === 'bookings' ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-gray-600 hover:bg-gray-50 hover:text-brand'}`}
                 >
@@ -441,7 +441,7 @@ const MedicalCentersView: FC<MedicalCentersViewProps> = ({ workspaceTitle, works
                   <FiFileText className="w-4 h-4" /> Reports Access
                 </button>
                 <div className="h-px bg-gray-100 my-2 mx-2"></div>
-                <button
+                <button data-tour="mc-ws-settings"
                   onClick={() => setActiveTab('settings')}
                   className={`w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-[13px] font-bold transition-all duration-300 ${activeTab === 'settings' ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-gray-600 hover:bg-gray-50 hover:text-brand'}`}
                 >
@@ -453,7 +453,7 @@ const MedicalCentersView: FC<MedicalCentersViewProps> = ({ workspaceTitle, works
           </div>
 
           {/* Right Main Content Area */}
-          <div className="xl:col-span-9 bg-surface rounded-xl border border-gray-100 shadow-xs min-h-[600px] flex flex-col relative overflow-hidden">
+          <div data-tour="mc-ws-content" className="xl:col-span-9 bg-surface rounded-xl border border-gray-100 shadow-xs min-h-[600px] flex flex-col relative overflow-hidden">
 
             {/* Dynamic Header Based on Tab */}
             <div className="px-6 py-5 border-b border-gray-100 flex items-center justify-between bg-surface sticky top-0 z-10">

@@ -107,7 +107,7 @@ const PlatformDashboard: FC<PlatformDashboardProps> = ({ greeting }) => {
     return (
         <div className="w-full space-y-6">
 
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div data-tour="dash-greeting" className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
                     <h2 className="font-heading text-2xl lg:text-[28px] font-semibold tracking-tight text-gray-900 leading-none">
                         {greeting}
@@ -133,7 +133,7 @@ const PlatformDashboard: FC<PlatformDashboardProps> = ({ greeting }) => {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6 items-center bg-surface p-4 rounded-xl border border-gray-100 shadow-xs">
+            <div data-tour="dash-metrics" className="grid grid-cols-1 min-[360px]:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6 items-center bg-surface p-4 rounded-xl border border-gray-100 shadow-xs">
                 {topMetrics.map((metric, idx) => (
                     <div key={idx} className="flex items-center justify-between w-full px-2">
                         <span className="text-[13px] font-semibold text-gray-500 w-28">{metric.label}</span>
@@ -145,7 +145,7 @@ const PlatformDashboard: FC<PlatformDashboardProps> = ({ greeting }) => {
                 ))}
             </div>
 
-            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+            <div data-tour="dash-kpis" className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
                 {kpiData.map((kpi, index) => (
                     <div key={index} className="bg-surface p-3.5 sm:p-5 rounded-xl border border-gray-100 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
                         <div className="flex flex-col lg:flex-row items-start gap-2.5 lg:gap-4">
@@ -165,7 +165,7 @@ const PlatformDashboard: FC<PlatformDashboardProps> = ({ greeting }) => {
                 ))}
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div data-tour="dash-widgets" className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
                 <div className="lg:col-span-3 space-y-5">
                     <div className="bg-surface p-4 rounded-xl border border-line shadow-xs relative overflow-hidden flex flex-col min-h-[200px]">

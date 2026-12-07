@@ -50,8 +50,8 @@ const ServiceDetailShell: FC<ServiceDetailShellProps> = ({ service, kpis, tabs, 
   };
 
   return (
-    <article className="overflow-hidden rounded-xl border border-line bg-surface shadow-xs animate-in fade-in duration-300" aria-label={`${service.name} management`}>
-      <header className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+    <article data-tour="svc-shell" className="overflow-hidden rounded-xl border border-line bg-surface shadow-xs animate-in fade-in duration-300" aria-label={`${service.name} management`}>
+      <header data-tour="svc-header" className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div className="flex min-w-0 items-start gap-3.5">
           <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl sm:h-12 sm:w-12 ${accent.chip}`}>
             <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
@@ -66,12 +66,12 @@ const ServiceDetailShell: FC<ServiceDetailShellProps> = ({ service, kpis, tabs, 
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <Button variant="neutral" className="flex-1 sm:flex-none" icon={<FiExternalLink className="h-4 w-4" />}>{viewLabel}</Button>
+          <Button data-tour="svc-view-action" variant="neutral" className="flex-1 sm:flex-none" icon={<FiExternalLink className="h-4 w-4" />}>{viewLabel}</Button>
           <Button variant="neutral" className="!w-10 shrink-0 !px-0" aria-label="More actions" icon={<FiMoreVertical className="h-4 w-4" />}>{null}</Button>
         </div>
       </header>
 
-      <dl className="m-0 grid grid-cols-2 divide-x divide-line border-b border-line lg:grid-cols-4 max-lg:[&>div:nth-child(n+3)]:border-t max-lg:[&>div:nth-child(n+3)]:border-line">
+      <dl data-tour="svc-kpis" className="m-0 grid grid-cols-2 divide-x divide-line border-b border-line lg:grid-cols-4 max-lg:[&>div:nth-child(n+3)]:border-t max-lg:[&>div:nth-child(n+3)]:border-line">
         {kpis.map((kpi) => {
           const KIcon = kpi.icon;
           const down = kpi.trend.trim().startsWith('-');
@@ -95,7 +95,7 @@ const ServiceDetailShell: FC<ServiceDetailShellProps> = ({ service, kpis, tabs, 
       </dl>
 
       <div className="border-b-0 lg:border-b lg:border-line lg:px-5">
-        <div
+        <div data-tour="svc-tabs"
           ref={listRef}
           role="tablist"
           aria-label={`${service.name} sections`}
@@ -105,7 +105,7 @@ const ServiceDetailShell: FC<ServiceDetailShellProps> = ({ service, kpis, tabs, 
           {tabs.map((tab) => {
             const selected = tab.id === activeTab;
             return (
-              <button
+              <button data-tour={`svc-tab-${tab.id.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
                 key={tab.id}
                 id={`${slug}-tab-${tab.id}`}
                 type="button"
@@ -127,7 +127,7 @@ const ServiceDetailShell: FC<ServiceDetailShellProps> = ({ service, kpis, tabs, 
         </div>
       </div>
 
-      <div id={`${slug}-panel`} role="tabpanel" aria-labelledby={`${slug}-tab-${activeTab}`} className="bg-canvas/40 p-3.5 sm:p-5">
+      <div data-tour="svc-panel" id={`${slug}-panel`} role="tabpanel" aria-labelledby={`${slug}-tab-${activeTab}`} className="bg-canvas/40 p-3.5 sm:p-5">
         {children}
       </div>
     </article>

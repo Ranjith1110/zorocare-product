@@ -1,3 +1,4 @@
+import { TOUR_STORAGE_PREFIX } from './guided-tour/tourStorage';
 /**
  * Theme preference (Light / Dark / System), presentation only.
  * Stored under its own key so it survives sign-in / sign-out storage clearing.
@@ -69,19 +70,26 @@ export const initTheme = () => {
 
 /**
  * Same effect as localStorage.clear() for every other key, but keeps the
- * theme preference. Used by the login screens' existing storage reset.
+ * theme preference and the (non-sensitive) guided-tour progress. Used by the
+ * login screens' existing storage reset.
  */
 export const clearLocalStoragePreservingTheme = () => {
-    let saved: string | null;
+    const kept: Array<[string, string]> = [];
     try {
-        saved = localStorage.getItem(THEME_STORAGE_KEY);
+        for (let i = 0; i < localStorage.length; i += 1) {
+            const key = localStorage.key(i);
+            if (key !== null && (key === THEME_STORAGE_KEY || key.startsWith(TOUR_STORAGE_PREFIX))) {
+                const value = localStorage.getItem(key);
+                if (value !== null) kept.push([key, value]);
+            }
+        }
     } catch {
-        saved = null;
+        /* storage unavailable: nothing to keep */
     }
     localStorage.clear();
-    if (saved !== null) {
+    for (const [key, value] of kept) {
         try {
-            localStorage.setItem(THEME_STORAGE_KEY, saved);
+            localStorage.setItem(key, value);
         } catch {
             /* ignore */
         }

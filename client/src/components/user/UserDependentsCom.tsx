@@ -318,8 +318,8 @@ const UserDependentsCom: FC = () => {
       {/* Add / Edit Dependent Modal */}
       {isModalOpen && (
         <div role="dialog" aria-modal="true" className="zc-modal-overlay zc-modal-full z-50 animate-in fade-in duration-200">
-          <div className="bg-surface rounded-xl p-6 sm:p-7 max-w-lg w-full max-h-[90dvh] overflow-y-auto shadow-lg border border-gray-100 relative animate-in zoom-in-95 duration-200">
-            <button
+          <div data-tour="dependents-form" className="bg-surface rounded-xl p-6 sm:p-7 max-w-lg w-full max-h-[90dvh] overflow-y-auto shadow-lg border border-gray-100 relative animate-in zoom-in-95 duration-200">
+            <button data-tour="dependents-form-close"
               type="button" aria-label="Close" data-zc-close
               onClick={() => { setIsModalOpen(false); setFormErrors({}); }}
               className="absolute top-3 right-3 sm:top-5 sm:right-5 p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
@@ -343,7 +343,7 @@ const UserDependentsCom: FC = () => {
 
             <form onSubmit={handleSubmitDependent} className="space-y-4">
               {/* Optional Profile Photo Upload with Crop */}
-              <div className="flex items-center gap-4 p-3.5 rounded-xl bg-gray-50/80 border border-gray-100">
+              <div data-tour="dependents-photo" className="flex items-center gap-4 p-3.5 rounded-xl bg-gray-50/80 border border-gray-100">
                 {formData.avatar ? (
                   <img
                     src={formData.avatar}
@@ -528,7 +528,7 @@ const UserDependentsCom: FC = () => {
       )}
 
       {/* 1. PREMIUM HERO BANNER */}
-      <div className="relative overflow-hidden rounded-xl bg-surface border border-line text-fg p-4 sm:p-5 lg:p-6 shadow-xs">
+      <div data-tour="dependents-hero" className="relative overflow-hidden rounded-xl bg-surface border border-line text-fg p-4 sm:p-5 lg:p-6 shadow-xs">
 
         <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
           <div className="space-y-3 max-w-xl">
@@ -545,7 +545,7 @@ const UserDependentsCom: FC = () => {
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
-              <button
+              <button data-tour="dependents-add"
                 onClick={openAddModal}
                 disabled={dependents.length >= 10}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-60 text-white text-[13px] font-bold shadow-xs transition-all"
@@ -630,7 +630,7 @@ const UserDependentsCom: FC = () => {
       ) : (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
           {/* LEFT SIDEBAR: Family Members Selector */}
-          <div className="xl:col-span-3 bg-surface rounded-xl border border-gray-100 shadow-xs p-5 flex flex-col gap-4">
+          <div data-tour="dependents-members" className="xl:col-span-3 bg-surface rounded-xl border border-gray-100 shadow-xs p-5 flex flex-col gap-4">
             <div className="flex items-center justify-between px-1">
               <h2 className="font-heading text-[15px] font-bold text-gray-900">Family Members</h2>
               <span className="text-[11px] font-bold text-brand bg-purple-50 px-2.5 py-0.5 rounded-full">
@@ -770,7 +770,7 @@ const UserDependentsCom: FC = () => {
 
                 {/* Sub-Navigation Tabs */}
                 <div className="px-6 border-t border-gray-100 flex items-center justify-between gap-4 overflow-x-auto [&::-webkit-scrollbar]:hidden">
-                  <div className="flex items-center gap-2 sm:gap-4">
+                  <div data-tour="dependents-tabs" className="flex items-center gap-2 sm:gap-4">
                     {[
                       { id: 'overview' as DetailTab, label: 'Overview', icon: <FiHome className="w-4 h-4" /> },
                       { id: 'bookings' as DetailTab, label: 'Booking History', icon: <FiCalendar className="w-4 h-4" /> },

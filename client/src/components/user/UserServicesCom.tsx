@@ -1144,7 +1144,7 @@ const UserServicesCom: FC = () => {
       {/* =========================================================
           1. PREMIUM HERO BANNER (SUBSCRIPTION / INSURANCE / INDIVIDUAL)
          ========================================================= */}
-      <div className="relative overflow-hidden rounded-xl bg-surface border border-line text-fg p-4 sm:p-5 lg:p-6 shadow-xs">
+      <div data-tour="services-hero" className="relative overflow-hidden rounded-xl bg-surface border border-line text-fg p-4 sm:p-5 lg:p-6 shadow-xs">
 
         <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
           <div className="space-y-3 max-w-xl">
@@ -1196,14 +1196,14 @@ const UserServicesCom: FC = () => {
               )}
 
               {hasActiveInsurance ? (
-                <button
+                <button data-tour="services-insurance"
                   onClick={() => setShowDetailsModal(true)}
                   className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface hover:bg-surface-2 border border-line text-fg text-[13px] font-semibold transition-all"
                 >
                   View Insurance <FiExternalLink className="w-3.5 h-3.5" />
                 </button>
               ) : (
-                <button
+                <button data-tour="services-insurance"
                   onClick={() => setShowAddInsuranceModal(true)}
                   className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface hover:bg-surface-2 border border-line text-fg text-[13px] font-semibold transition-all"
                 >
@@ -1315,7 +1315,7 @@ const UserServicesCom: FC = () => {
           2. SPONSORED / INCLUDED SERVICES (UNPAID • ₹0)
          ========================================================= */}
       {hasAnyPlan && (
-        <div className="space-y-4">
+        <div data-tour="services-sponsored" className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
             <div>
               <h2 className="font-heading text-xl sm:text-[22px] font-bold text-gray-900 tracking-tight">
@@ -1446,7 +1446,7 @@ const UserServicesCom: FC = () => {
           3. DISCOUNTED SERVICES (SUBSCRIPTION PLAN DISCOUNTS)
          ========================================================= */}
       {discountedServices.length > 0 && (
-        <div className="space-y-4">
+        <div data-tour="services-discounted" className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
             <div>
               <h2 className="font-heading text-xl sm:text-[22px] font-bold text-gray-900 tracking-tight">
@@ -1529,7 +1529,7 @@ const UserServicesCom: FC = () => {
       {/* =========================================================
           4. PAID SERVICES (EVERY PAID SERVICE OPENS PAID BOOKING FLOW)
          ========================================================= */}
-      <div className="space-y-4">
+      <div data-tour="services-paid" className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
           <div>
             <h2 className="font-heading text-xl sm:text-[22px] font-bold text-gray-900 tracking-tight">

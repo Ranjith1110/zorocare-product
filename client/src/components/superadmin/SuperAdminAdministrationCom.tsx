@@ -404,18 +404,18 @@ const SuperAdminAdministrationCom: FC = () => {
           <p className="text-[13px] text-gray-500 font-medium mt-1">Create and manage admin users, credentials, roles and module permissions</p>
         </div>
         {viewMode === 'list' ? (
-          <Button variant="primary" onClick={handleCreateClick} icon={<FiPlus className="w-4 h-4" />}>
+          <Button data-tour="admin-mgmt-create" variant="primary" onClick={handleCreateClick} icon={<FiPlus className="w-4 h-4" />}>
             Create Admin
           </Button>
         ) : (
-          <Button variant="neutral" onClick={() => setViewMode('list')} icon={<FiArrowLeft className="w-4 h-4" />}>
+          <Button data-tour="admin-mgmt-back" variant="neutral" onClick={() => setViewMode('list')} icon={<FiArrowLeft className="w-4 h-4" />}>
             Back to List
           </Button>
         )}
       </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+      <div data-tour="admin-mgmt-kpis" className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         {kpiData.map((kpi, idx) => (
           <div key={idx} className="bg-surface p-3.5 sm:p-5 rounded-xl border border-gray-100 shadow-xs flex flex-col lg:flex-row items-start lg:items-center gap-2.5 lg:gap-4 hover:shadow-md transition-shadow">
             <div className={`w-9 h-9 lg:w-12 lg:h-12 rounded-lg lg:rounded-xl flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>
@@ -442,13 +442,13 @@ const SuperAdminAdministrationCom: FC = () => {
       {/* List Mode View */}
       {viewMode === 'list' && (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start animate-in fade-in slide-in-from-bottom-4 duration-500">
-          <div className="xl:col-span-9 bg-surface rounded-xl border border-gray-100 shadow-xs overflow-hidden">
+          <div data-tour="admin-mgmt-list" className="xl:col-span-9 bg-surface rounded-xl border border-gray-100 shadow-xs overflow-hidden">
             <div className="p-5 lg:p-6 border-b border-gray-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
                 <h3 className="font-bold text-gray-900 text-lg">Platform Admins</h3>
                 <p className="text-[13px] text-gray-500 font-medium">Manage credentials, share portal access and configure permissions</p>
               </div>
-              <div className="flex items-center gap-2 sm:gap-3">
+              <div data-tour="admin-mgmt-toolbar" className="flex items-center gap-2 sm:gap-3">
                 <div className="flex-1 min-w-0 sm:flex-none sm:w-[260px]">
                   <Input
                     iconLeft={<FiSearch className="w-4 h-4 text-gray-400" />}
@@ -463,7 +463,7 @@ const SuperAdminAdministrationCom: FC = () => {
               </div>
             </div>
 
-            <div className="w-full overflow-x-auto overscroll-x-contain">
+            <div data-tour="admin-mgmt-table" className="w-full overflow-x-auto overscroll-x-contain">
               <table data-zc-stack className="w-full text-left border-collapse min-w-[850px]">
                 <thead>
                   <tr className="bg-gray-50/50">
@@ -517,7 +517,7 @@ const SuperAdminAdministrationCom: FC = () => {
                           {user.last_login ? new Date(user.last_login).toLocaleDateString() : 'Never'}
                         </td>
                         <td className="px-5 py-4 whitespace-nowrap">
-                          <div className="flex items-center justify-center gap-2">
+                          <div data-tour="admin-mgmt-row-actions" className="flex items-center justify-center gap-2">
                             <Button
                               variant="neutral"
                               onClick={() => handleShareExisting(user)}
@@ -527,7 +527,7 @@ const SuperAdminAdministrationCom: FC = () => {
                             >
                               {null}
                             </Button>
-                            <Button
+                            <Button data-tour="admin-mgmt-row-edit"
                               variant="neutral"
                               onClick={() => handleEditClick(user)}
                               className="!p-0 w-7 h-7 text-gray-500 hover:text-brand"
@@ -560,7 +560,7 @@ const SuperAdminAdministrationCom: FC = () => {
           </div>
 
           {/* Live Recent Security Activity Panel */}
-          <div className="xl:col-span-3 bg-surface p-6 rounded-xl border border-gray-100 shadow-xs h-full flex flex-col">
+          <div data-tour="admin-mgmt-activity" className="xl:col-span-3 bg-surface p-6 rounded-xl border border-gray-100 shadow-xs h-full flex flex-col">
             <div className="flex items-center justify-between border-b border-gray-50 pb-4 mb-5">
               <div className="flex items-center gap-2">
                 <FiClock className="w-5 h-5 text-brand" />
@@ -604,7 +604,7 @@ const SuperAdminAdministrationCom: FC = () => {
       {/* Create / Edit Form */}
       {(viewMode === 'create' || viewMode === 'edit') && (
         <form onSubmit={handleSubmit} className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start animate-in fade-in slide-in-from-right-8 duration-500">
-          <div className="xl:col-span-4 bg-surface p-6 rounded-xl border border-gray-100 shadow-xs space-y-5">
+          <div data-tour="admin-mgmt-form-details" className="xl:col-span-4 bg-surface p-6 rounded-xl border border-gray-100 shadow-xs space-y-5">
             <div className="flex items-center gap-2 border-b border-gray-50 pb-4">
               {viewMode === 'edit' ? <FiEdit2 className="w-5 h-5 text-brand" /> : <FiUserPlus className="w-5 h-5 text-brand" />}
               <h3 className="font-bold text-gray-900 text-[16px]">
@@ -703,7 +703,7 @@ const SuperAdminAdministrationCom: FC = () => {
             </div>
           </div>
 
-          <div className="xl:col-span-8 bg-surface p-6 rounded-xl border border-gray-100 shadow-xs h-full flex flex-col">
+          <div data-tour="admin-mgmt-form-permissions" className="xl:col-span-8 bg-surface p-6 rounded-xl border border-gray-100 shadow-xs h-full flex flex-col">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 border-b border-gray-50 pb-4">
               <div>
                 <h3 className="font-bold text-gray-900 text-[16px]">Assign Module Permissions</h3>

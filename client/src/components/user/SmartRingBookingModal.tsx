@@ -721,7 +721,7 @@ const SmartRingBookingModal: FC<Props> = ({
           style={{ paddingTop: 0, paddingBottom: 0 }}
         >
           {/* Header */}
-          <header className="shrink-0 border-b border-line px-3 sm:px-6 pt-[max(env(safe-area-inset-top),0.5rem)] sm:pt-5 pb-3 sm:pb-4 [@media(max-height:520px)]:!py-2">
+          <header data-tour="ring-booking-header" className="shrink-0 border-b border-line px-3 sm:px-6 pt-[max(env(safe-area-inset-top),0.5rem)] sm:pt-5 pb-3 sm:pb-4 [@media(max-height:520px)]:!py-2">
             <div className="flex items-center gap-2 sm:gap-3 min-h-11">
               {step > 1 && step < 5 && (
                 <button
@@ -744,7 +744,7 @@ const SmartRingBookingModal: FC<Props> = ({
                   </p>
                 )}
               </div>
-              <button
+              <button data-tour="ring-booking-close"
                 type="button"
                 data-zc-close
                 onClick={requestClose}

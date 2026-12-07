@@ -336,7 +336,7 @@ const UserSmartRingCom: FC = () => {
       {hasSmartRing ? (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch animate-in fade-in duration-300">
           {/* Left: Premium Connected Device Card */}
-          <div className="xl:col-span-3 relative overflow-hidden rounded-xl bg-primary text-white p-6 flex flex-col items-center justify-between text-center shadow-md">
+          <div data-tour="ring-device" className="xl:col-span-3 relative overflow-hidden rounded-xl bg-primary text-white p-6 flex flex-col items-center justify-between text-center shadow-md">
 
             <div className="relative z-10 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/15 text-[11px] font-bold">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -382,7 +382,7 @@ const UserSmartRingCom: FC = () => {
                 <FiSettings className="w-4 h-4" /> Device Settings
               </button>
 
-              <button
+              <button data-tour="ring-book-another"
                 onClick={() => setHasSmartRing(false)}
                 className="w-full py-1.5 text-[11px] font-semibold text-purple-200 hover:text-white transition-colors"
               >
@@ -424,7 +424,7 @@ const UserSmartRingCom: FC = () => {
                   ))}
                 </div>
 
-                <button
+                <button data-tour="ring-sync"
                   onClick={handleSync}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface border border-gray-200/80 text-[11px] font-semibold text-gray-600 hover:border-primary/40 hover:text-brand shadow-sm transition-all"
                 >
@@ -435,7 +435,7 @@ const UserSmartRingCom: FC = () => {
             </div>
 
             {/* 5 Metric Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div data-tour="ring-metrics" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
               {/* Heart Rate */}
               <div className="bg-surface rounded-xl border border-gray-100 p-4 shadow-xs flex flex-col justify-between">
                 <div className="flex items-center justify-between">
@@ -539,7 +539,7 @@ const UserSmartRingCom: FC = () => {
             {/* Bottom Analytics Row */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
               {/* Health Trends Chart */}
-              <div className="lg:col-span-6 bg-surface rounded-xl border border-gray-100 p-5 shadow-xs flex flex-col justify-between">
+              <div data-tour="ring-trends" className="lg:col-span-6 bg-surface rounded-xl border border-gray-100 p-5 shadow-xs flex flex-col justify-between">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                   <h3 className="font-heading text-[15px] font-bold text-gray-900">Health Trends</h3>
                   <div className="flex items-center gap-3 text-[11px] font-semibold text-gray-500">
@@ -693,7 +693,7 @@ const UserSmartRingCom: FC = () => {
 
             <div className="relative z-10 grid grid-cols-1 xl:grid-cols-12 gap-8 items-center">
               {/* Left Copy & CTAs */}
-              <div className="xl:col-span-7 space-y-4">
+              <div data-tour="ring-intro" className="xl:col-span-7 space-y-4">
                 <div className="inline-flex items-center gap-2 text-[12px] font-semibold text-fg-subtle">
                   <FiShield className="w-3.5 h-3.5 text-accent" />
                   <span>Zoro Care Wearable • 24×7 Health Tracking</span>
@@ -723,7 +723,7 @@ const UserSmartRingCom: FC = () => {
 
                 {/* Price + Action Buttons */}
                 <div className="flex flex-wrap items-center gap-3.5 pt-3">
-                  <button
+                  <button data-tour="ring-book"
                     type="button"
                     onClick={handleOpenBookingFlow}
                     className="inline-flex items-center gap-2 min-h-11 px-6 py-3 rounded-full bg-accent hover:bg-accent-hover text-ink text-[13px] font-bold shadow-xs transition-all"
@@ -732,7 +732,7 @@ const UserSmartRingCom: FC = () => {
                     <FiArrowRight className="w-4 h-4" />
                   </button>
 
-                  <button
+                  <button data-tour="ring-connect"
                     type="button"
                     onClick={() => setShowConnectModal(true)}
                     className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-surface hover:bg-surface-2 border border-line text-fg text-[13px] font-semibold transition-all"
@@ -745,7 +745,7 @@ const UserSmartRingCom: FC = () => {
 
               {/* Right Glassmorphic Product Showcase Card */}
               <div className="xl:col-span-5 flex justify-center xl:justify-end">
-                <div className="w-full max-w-[360px] bg-surface-2 rounded-xl p-6 border border-line shadow-md flex flex-col items-center">
+                <div data-tour="ring-showcase" className="w-full max-w-[360px] bg-surface-2 rounded-xl p-6 border border-line shadow-md flex flex-col items-center">
                   <div className="w-full flex items-center justify-between text-[11px] font-bold text-fg-muted mb-3">
                     <span>Wear it. Track it.</span>
                     <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-400/30">

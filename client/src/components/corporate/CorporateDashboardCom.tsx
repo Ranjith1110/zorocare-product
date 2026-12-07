@@ -55,7 +55,7 @@ const CorporateDashboardCom: FC = () => {
         <div className="w-full space-y-6 animate-in fade-in duration-500 pb-10">
 
             {/* Header Area */}
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-5">
+            <div data-tour="dash-greeting" className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-5">
                 <div>
                     <h2 className="font-heading text-2xl lg:text-[28px] font-bold text-gray-900 leading-tight mb-1.5">Welcome back, Admin! 👋</h2>
                     <p className="text-[14px] text-gray-500 font-medium">Here's what's happening with your corporate health benefits today.</p>
@@ -87,7 +87,7 @@ const CorporateDashboardCom: FC = () => {
             </div>
 
             {/* Top KPI Cards */}
-            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
+            <div data-tour="dash-kpis" className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
                 {topKPIs.map((kpi, index) => (
                     <div key={index} className="bg-surface p-4 sm:p-5 rounded-md border border-gray-100 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
                         <div className="flex max-lg:flex-col max-lg:items-start lg:items-center justify-between gap-2 mb-3 lg:mb-4">
@@ -125,7 +125,7 @@ const CorporateDashboardCom: FC = () => {
             </div>
 
             {/* Grid Row 1 */}
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+            <div data-tour="dash-overview" className="grid grid-cols-1 xl:grid-cols-12 gap-6">
 
                 {/* Business Overview Chart */}
                 <div className="xl:col-span-5 bg-surface p-6 rounded-md border border-gray-100 shadow-xs flex flex-col">
@@ -243,7 +243,7 @@ const CorporateDashboardCom: FC = () => {
             </div>
 
             {/* Grid Row 2 */}
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+            <div data-tour="dash-services" className="grid grid-cols-1 xl:grid-cols-12 gap-6">
 
                 {/* Sponsored Services Overview */}
                 <div className="xl:col-span-4 bg-surface p-6 rounded-md border border-gray-100 shadow-xs">
@@ -348,7 +348,7 @@ const CorporateDashboardCom: FC = () => {
             </div>
 
             {/* Grid Row 3 (Bottom Tables & Chart) */}
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+            <div data-tour="dash-tables" className="grid grid-cols-1 xl:grid-cols-12 gap-6">
 
                 {/* Top Departments */}
                 <div className="xl:col-span-4 bg-surface rounded-md border border-gray-100 shadow-xs overflow-hidden">

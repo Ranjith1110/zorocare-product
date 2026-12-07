@@ -126,14 +126,14 @@ const CorporateHistoryCom: FC = () => {
     return (
         <div className="w-full space-y-6 animate-in fade-in duration-500 pb-10">
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
+            <div data-tour="hist-header" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
                 <div>
                     <h2 className="font-heading text-2xl lg:text-[28px] font-bold text-gray-900 leading-tight">History</h2>
                     <p className="text-[13px] text-gray-500 font-medium mt-1">Track all employee utilizations, services and reports in one place.</p>
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 min-[360px]:[&>*:last-child:nth-child(odd)]:col-span-2 lg:flex lg:gap-4 lg:overflow-x-auto lg:pb-4 scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+            <div data-tour="hist-kpis" className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 min-[360px]:[&>*:last-child:nth-child(odd)]:col-span-2 lg:flex lg:gap-4 lg:overflow-x-auto lg:pb-4 scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                 {topKPIs.map((kpi, idx) => (
                     <div key={idx} className="bg-surface p-4 lg:p-5 rounded-md border border-gray-100 shadow-xs flex flex-col lg:flex-row items-start lg:items-center gap-2.5 lg:gap-4 lg:min-w-[240px] lg:shrink-0 hover:shadow-md transition-shadow">
                         <div className={`w-9 h-9 lg:w-12 lg:h-12 rounded-md flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>
@@ -155,7 +155,7 @@ const CorporateHistoryCom: FC = () => {
                 <div className="xl:col-span-8 bg-surface rounded-md border border-gray-100 shadow-xs flex flex-col">
                     <div className="p-4 sm:p-6 md:p-8 pb-4 border-b border-gray-50">
                         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-                            <div className="flex gap-4 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                            <div data-tour="hist-tabs" className="flex gap-4 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                                 {tabs.map((tab) => (
                                     <button
                                         key={tab}
@@ -168,7 +168,7 @@ const CorporateHistoryCom: FC = () => {
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:flex lg:flex-nowrap lg:items-center">
+                        <div data-tour="hist-filters" className="grid grid-cols-2 gap-2 sm:gap-3 lg:flex lg:flex-nowrap lg:items-center">
                             <div className="col-span-2 min-h-10 flex items-center gap-2 bg-surface border border-gray-200 px-3 py-1.5 rounded-md text-[12px] font-bold text-gray-700 w-full lg:w-auto hover:bg-gray-50 cursor-pointer">
                                 <FiCalendar className="w-3.5 h-3.5" /> 12 May 2026 - 18 May 2026 <FiChevronDown className="w-3.5 h-3.5 ml-auto lg:ml-1" />
                             </div>
@@ -187,7 +187,7 @@ const CorporateHistoryCom: FC = () => {
                     <div className="p-4 sm:p-6 md:p-8 pt-4">
                         <h3 className="font-bold text-gray-900 text-[16px] mb-4">Utilization Records</h3>
 
-                        <div className="w-full overflow-x-auto overscroll-x-contain">
+                        <div data-tour="hist-table" className="w-full overflow-x-auto overscroll-x-contain">
                             <table data-zc-stack className="w-full text-left border-collapse min-w-[1000px]">
                                 <thead>
                                     <tr className="border-b border-gray-100 bg-gray-50/50">
@@ -295,7 +295,7 @@ const CorporateHistoryCom: FC = () => {
                 </div>
 
                 <div className="xl:col-span-4 space-y-6">
-                    <div className="bg-surface p-6 rounded-md border border-gray-100 shadow-xs relative">
+                    <div data-tour="hist-summary" className="bg-surface p-6 rounded-md border border-gray-100 shadow-xs relative">
                         <div className="flex items-center justify-between mb-8">
                             <h3 className="font-bold text-gray-900 text-[16px] max-w-[150px] leading-tight">Service Wise Utilization Summary</h3>
                             <Button variant="secondary" className="!bg-surface !border-primary/20 !text-brand hover:!bg-primary/5 !py-1.5 !px-3 !text-[11px]" icon={<FiDownload className="w-3.5 h-3.5" />}>

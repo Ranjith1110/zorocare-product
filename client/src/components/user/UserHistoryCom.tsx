@@ -507,7 +507,7 @@ const UserHistoryCom: FC = () => {
       {/* =========================================================
           1. PREMIUM HERO BANNER (LIVE STATS OVERVIEW)
          ========================================================= */}
-      <div className="relative overflow-hidden rounded-xl bg-surface border border-line text-fg p-4 sm:p-5 lg:p-6 shadow-xs">
+      <div data-tour="history-hero" className="relative overflow-hidden rounded-xl bg-surface border border-line text-fg p-4 sm:p-5 lg:p-6 shadow-xs">
 
         <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
           <div className="space-y-3 max-w-xl">
@@ -557,7 +557,7 @@ const UserHistoryCom: FC = () => {
               </button>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-0 sm:divide-x divide-line">
+            <div data-tour="history-stats" className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-0 sm:divide-x divide-line">
               <div className="sm:pr-4">
                 <p className="text-[11px] font-medium text-fg-muted">Total</p>
                 <p className="font-heading text-2xl font-bold mt-1 leading-none">{kpiStats.total}</p>
@@ -616,7 +616,7 @@ const UserHistoryCom: FC = () => {
       ) : (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
           {/* LEFT SIDEBAR: FILTERS (col-span-3) */}
-          <div className="xl:col-span-3 bg-surface rounded-xl border border-gray-100 shadow-xs p-5 space-y-5">
+          <div data-tour="history-filters" className="xl:col-span-3 bg-surface rounded-xl border border-gray-100 shadow-xs p-5 space-y-5">
             {/* View History For (Populated from /api/user/dependents) */}
             <div className="space-y-2">
               <label className="text-[12px] font-bold uppercase tracking-wider text-gray-400 block px-1">
@@ -704,7 +704,7 @@ const UserHistoryCom: FC = () => {
           </div>
 
           {/* MIDDLE COLUMN: BOOKING LIST (col-span-5) */}
-          <div className="xl:col-span-5 bg-surface rounded-xl border border-gray-100 shadow-xs p-5 space-y-4">
+          <div data-tour="history-list" className="xl:col-span-5 bg-surface rounded-xl border border-gray-100 shadow-xs p-5 space-y-4">
             <div className="flex flex-col gap-3.5">
               <div className="flex flex-wrap items-center gap-1.5 bg-gray-50/80 p-1.5 rounded-xl border border-gray-100">
                 {(['All History', 'Completed', 'Upcoming', 'Cancelled'] as StatusTab[]).map((tab) => {
@@ -725,7 +725,7 @@ const UserHistoryCom: FC = () => {
                 })}
               </div>
 
-              <div className="relative flex items-center">
+              <div data-tour="history-search" className="relative flex items-center">
                 <FiSearch className="w-4 h-4 text-gray-400 absolute left-4 pointer-events-none" />
                 <input
                   type="text"
@@ -799,7 +799,7 @@ const UserHistoryCom: FC = () => {
 
           {/* RIGHT COLUMN: BOOKING DETAILS & REPORTS (col-span-4) */}
           {selectedBooking && selectedVisual && (
-            <div className="xl:col-span-4 bg-surface rounded-xl border border-gray-100 shadow-xs overflow-hidden">
+            <div data-tour="history-details" className="xl:col-span-4 bg-surface rounded-xl border border-gray-100 shadow-xs overflow-hidden">
               <div className="h-1.5 w-full bg-primary " />
 
               <div className="p-6 space-y-5">
@@ -897,7 +897,7 @@ const UserHistoryCom: FC = () => {
                 </div>
 
                 {/* Reports & Results Inner Card */}
-                <div className="rounded-xl border border-gray-100 bg-gray-50/70 p-4 space-y-3">
+                <div data-tour="history-reports" className="rounded-xl border border-gray-100 bg-gray-50/70 p-4 space-y-3">
                   <div className="flex items-center justify-between pb-2.5 border-b border-gray-200/70">
                     <div className="flex items-center gap-2">
                       <FiBarChart2 className="w-4 h-4 text-brand" />

@@ -124,7 +124,7 @@ const InsuranceOtherServicesCom: FC = () => {
         <div className="w-full space-y-6 animate-in fade-in duration-500 pb-10">
             
             {/* ================= HEADER SECTION ================= */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
+            <div data-tour="other-header" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
                 <div>
                     <h2 className="font-heading text-2xl lg:text-[28px] font-bold text-gray-900 leading-tight">Other Services</h2>
                     <p className="text-[13px] text-gray-500 font-medium mt-1">Access a range of essential healthcare and support services for you and your family.</p>
@@ -132,7 +132,7 @@ const InsuranceOtherServicesCom: FC = () => {
             </div>
 
             {/* ================= TOP KPIs ================= */}
-            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div data-tour="other-kpis" className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-4">
                 {topKPIs.map((kpi, idx) => (
                     <div key={idx} className="bg-surface p-4 sm:p-5 rounded-md border border-gray-100 shadow-xs flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-3 sm:gap-4 hover:shadow-md transition-shadow">
                         <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-md flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>
@@ -150,7 +150,7 @@ const InsuranceOtherServicesCom: FC = () => {
             </div>
 
             {/* ================= SERVICES GRID (Responsive) ================= */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
+            <div data-tour="other-grid" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
                 {availableServices.map((service, idx) => (
                     <div key={idx} className="bg-surface rounded-md border border-gray-100 shadow-xs flex flex-col hover:shadow-md transition-shadow h-full group">
                         
@@ -172,7 +172,7 @@ const InsuranceOtherServicesCom: FC = () => {
                         <div className="pt-8 p-5 flex flex-col flex-1">
                             <h4 className="font-bold text-[15px] text-gray-900 leading-tight mb-2">{service.title}</h4>
                             <p className="text-[11px] text-gray-500 font-medium leading-relaxed mb-6 flex-1 min-h-[40px]">{service.description}</p>
-                            <Button
+                            <Button data-tour="other-open"
                                 variant="primary"
                                 className={`w-full mt-auto !py-2.5 !text-[13px] ${service.buttonColor}`}
                                 onClick={() => setSelectedService(service)}
@@ -208,7 +208,7 @@ const InsuranceOtherServicesCom: FC = () => {
                 <div className="xl:col-span-8 flex flex-col gap-6">
                     
                     {/* How It Works (Responsive Design) */}
-                    <div className="bg-surface p-5 sm:p-6 md:p-8 rounded-md border border-gray-100 shadow-xs overflow-hidden">
+                    <div data-tour="other-how" className="bg-surface p-5 sm:p-6 md:p-8 rounded-md border border-gray-100 shadow-xs overflow-hidden">
                         <h3 className="font-bold text-gray-900 text-[16px] mb-6 sm:mb-8">How It Works</h3>
                         
                         {/* Desktop Horizontal View */}

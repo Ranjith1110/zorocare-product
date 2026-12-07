@@ -24,7 +24,7 @@ const ThemeSelector: FC<ThemeSelectorProps> = ({ variant = 'menu', className = '
     const isPanel = variant === 'panel';
 
     return (
-        <div className={`${isPanel ? '' : 'px-3 py-2'} ${className}`}>
+        <div data-tour="theme-selector" className={`${isPanel ? '' : 'px-3 py-2'} ${className}`}>
             <p
                 id={`zc-theme-label-${variant}`}
                 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-fg-subtle"

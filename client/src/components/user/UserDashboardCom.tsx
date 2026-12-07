@@ -213,7 +213,7 @@ const UserDashboardCom: FC = () => {
   return (
     <div className="w-full space-y-7 pb-10 animate-in fade-in duration-500">
       {/* 1. HERO BANNER */}
-      <div className="relative overflow-hidden rounded-xl bg-surface border border-line text-fg p-4 sm:p-5 lg:p-6 shadow-xs">
+      <div data-tour="udash-hero" className="relative overflow-hidden rounded-xl bg-surface border border-line text-fg p-4 sm:p-5 lg:p-6 shadow-xs">
 
         <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
           {/* Greeting & Actions */}
@@ -230,7 +230,7 @@ const UserDashboardCom: FC = () => {
               Your one-stop platform for everyday healthcare, preventive checkups, and family wellness.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div data-tour="udash-actions" className="flex flex-wrap items-center gap-3 pt-2">
               <button
                 onClick={() => navigate('/user/services')}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-[13px] font-bold shadow-xs transition-all"
@@ -248,7 +248,7 @@ const UserDashboardCom: FC = () => {
           </div>
 
           {/* Right Glassmorphic Stats Card */}
-          <div role="button" tabIndex={0}
+          <div data-tour="udash-glance" role="button" tabIndex={0}
             onClick={() => navigate('/user/history')}
             className="bg-surface-2 rounded-xl p-5 border border-line w-full xl:w-auto xl:min-w-[390px] cursor-pointer hover:bg-surface-2 transition-all group"
           >
@@ -282,7 +282,7 @@ const UserDashboardCom: FC = () => {
       </div>
 
       {/* 2. BOOK A SERVICE SECTION (WITH POLISHED IMAGE CARDS) */}
-      <div className="space-y-4">
+      <div data-tour="udash-services" className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
           <div>
             <h2 className="font-heading text-xl sm:text-[22px] font-bold text-gray-900 tracking-tight">
@@ -300,7 +300,7 @@ const UserDashboardCom: FC = () => {
           </button>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+        <div data-tour="udash-service-cards" className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
           {serviceCards.map((service) => (
             <div role="button" tabIndex={0}
               key={service.id}
@@ -363,7 +363,7 @@ const UserDashboardCom: FC = () => {
       </div>
 
       {/* 3. BOTTOM 3-COLUMN WIDGETS */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+      <div data-tour="udash-widgets" className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
         {/* Widget 1: Upcoming Booking */}
         <div className="bg-surface rounded-xl border border-gray-100 shadow-xs p-6 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-5">

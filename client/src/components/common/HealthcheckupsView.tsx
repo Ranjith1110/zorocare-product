@@ -149,14 +149,14 @@ const HealthcheckupsView: FC<HealthcheckupsViewProps> = ({ copy }) => {
 
     return (
         <div className="w-full space-y-6 animate-in fade-in duration-500 pb-10">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
+            <div data-tour="checkups-header" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
                 <div>
                     <h2 className="font-heading text-2xl lg:text-[28px] font-bold text-gray-900 leading-tight">Healthcheckups</h2>
                     <p className="text-[13px] text-gray-500 font-medium mt-1">{copy.intro}</p>
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div data-tour="checkups-kpis" className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-4">
                 {topKPIs.map((kpi, idx) => (
                     <div key={idx} className="bg-surface p-4 sm:p-5 rounded-md border border-gray-100 shadow-xs flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 hover:shadow-md transition-shadow min-w-0">
                         <div className={`w-12 h-12 rounded-md flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>
@@ -173,7 +173,7 @@ const HealthcheckupsView: FC<HealthcheckupsViewProps> = ({ copy }) => {
                 ))}
             </div>
 
-            <div className="bg-surface rounded-md border border-gray-100 shadow-xs p-6 md:p-8">
+            <div data-tour="checkups-sponsored" className="bg-surface rounded-md border border-gray-100 shadow-xs p-6 md:p-8">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 border-b border-gray-50 pb-6">
                     <div className="flex items-center gap-4">
                         <div className="w-12 h-12 rounded-md bg-primary/10 text-brand flex items-center justify-center shrink-0">
@@ -236,7 +236,7 @@ const HealthcheckupsView: FC<HealthcheckupsViewProps> = ({ copy }) => {
                         ))}
                     </div>
 
-                    <div className="xl:w-[25%] bg-gray-50/80 rounded-md border border-gray-100 p-6 flex flex-col relative overflow-hidden">
+                    <div data-tour="checkups-how" className="xl:w-[25%] bg-gray-50/80 rounded-md border border-gray-100 p-6 flex flex-col relative overflow-hidden">
                         <div className="flex items-start justify-between mb-8 relative z-10">
                             <h3 className="font-bold text-gray-900 text-[16px] leading-tight">How Sponsored<br />Checkups Work?</h3>
                             <div className="w-12 h-12 bg-surface rounded-md shadow-sm border border-gray-100 flex items-center justify-center text-brand">
@@ -266,7 +266,7 @@ const HealthcheckupsView: FC<HealthcheckupsViewProps> = ({ copy }) => {
                 </div>
             </div>
 
-            <div className="bg-surface rounded-md border border-gray-100 shadow-xs p-6 md:p-8">
+            <div data-tour="checkups-paid" className="bg-surface rounded-md border border-gray-100 shadow-xs p-6 md:p-8">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 border-b border-gray-50 pb-6">
                     <div className="flex items-center gap-4">
                         <div className="w-12 h-12 rounded-md bg-orange-50 text-accent flex items-center justify-center shrink-0">

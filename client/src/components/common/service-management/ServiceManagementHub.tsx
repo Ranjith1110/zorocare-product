@@ -54,13 +54,13 @@ const ServiceManagementHub: FC = () => {
 
   return (
     <div className="w-full space-y-5 pb-8 animate-in fade-in duration-300">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div data-tour="svc-hub-header" className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <h2 className="font-heading text-[22px] font-bold leading-tight text-fg lg:text-[26px]">Service Management</h2>
           <p className="mt-0.5 text-[12px] text-fg-muted sm:text-[13px]">Manage platform services, partners, configurations and operations</p>
         </div>
         {active && (
-          <Button variant="neutral" onClick={() => setActive(null)} className="shrink-0 self-start sm:self-auto" icon={<FiArrowLeft className="h-4 w-4" />}>
+          <Button data-tour="svc-back" variant="neutral" onClick={() => setActive(null)} className="shrink-0 self-start sm:self-auto" icon={<FiArrowLeft className="h-4 w-4" />}>
             Back to Catalog
           </Button>
         )}
@@ -70,7 +70,7 @@ const ServiceManagementHub: FC = () => {
         <ManageServiceDetails key={active.id} service={active} />
       ) : (
         <>
-          <dl className="m-0 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
+          <dl data-tour="svc-catalog-kpis" className="m-0 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
             {CATALOG_KPIS.map((k, i) => {
               const Icon = k.icon;
               return (
@@ -96,16 +96,16 @@ const ServiceManagementHub: FC = () => {
           </dl>
 
           <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
-            <section className="min-w-0 space-y-3 xl:col-span-9" aria-label="Service catalog">
+            <section data-tour="svc-catalog" className="min-w-0 space-y-3 xl:col-span-9" aria-label="Service catalog">
               <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
                 <h3 className="text-[15px] font-semibold text-fg">Service Catalog <span className="ml-1 text-[12px] font-medium text-fg-subtle">{services.length} of {CATALOG_SERVICES.length}</span></h3>
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <div data-tour="svc-filters" className="flex flex-col gap-2 sm:flex-row sm:items-center">
                   <SearchField value={query} onChange={setQuery} placeholder="Search service..." className="sm:!w-56" />
                   <div className="grid grid-cols-2 gap-2 sm:contents">
                     <FilterSelect value={status} onChange={setStatus} options={STATUSES} label="Filter by status" className="sm:!w-36" />
                     <FilterSelect value={sort} onChange={(v) => setSort(v as SortKey)} options={SORTS} label="Sort services" className="sm:!w-40" />
                   </div>
-                  <div role="group" aria-label="Catalog layout" className="hidden h-10 shrink-0 overflow-hidden rounded-lg border border-line bg-surface sm:flex">
+                  <div data-tour="svc-layout" role="group" aria-label="Catalog layout" className="hidden h-10 shrink-0 overflow-hidden rounded-lg border border-line bg-surface sm:flex">
                     {([['grid', FiGrid, 'Grid view'], ['list', FiList, 'List view']] as const).map(([key, Icon, label]) => (
                       <button
                         key={key}
@@ -144,7 +144,7 @@ const ServiceManagementHub: FC = () => {
                             <div><p className="truncate text-fg-subtle">{s.stat1Label}</p><p className="font-semibold text-fg">{s.stat1Value}</p></div>
                             <div><p className="truncate text-fg-subtle">{s.stat2Label}</p><p className="font-semibold text-fg">{s.stat2Value}</p></div>
                           </div>
-                          <Button variant="secondary" onClick={() => setActive(s)} className="w-full" aria-label={`Manage ${s.name}`}>
+                          <Button data-tour={`svc-manage-${s.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} variant="secondary" onClick={() => setActive(s)} className="w-full" aria-label={`Manage ${s.name}`}>
                             Manage Service <FiChevronRight className="h-4 w-4" />
                           </Button>
                         </Panel>
@@ -163,7 +163,7 @@ const ServiceManagementHub: FC = () => {
                             <div className="w-28"><p className="truncate text-fg-subtle">{s.stat1Label}</p><p className="font-semibold text-fg">{s.stat1Value}</p></div>
                             <div className="w-28"><p className="truncate text-fg-subtle">{s.stat2Label}</p><p className="font-semibold text-fg">{s.stat2Value}</p></div>
                           </div>
-                          <Button variant="secondary" onClick={() => setActive(s)} className="w-full shrink-0 md:w-auto" aria-label={`Manage ${s.name}`}>
+                          <Button data-tour={`svc-manage-${s.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} variant="secondary" onClick={() => setActive(s)} className="w-full shrink-0 md:w-auto" aria-label={`Manage ${s.name}`}>
                             Manage <FiChevronRight className="h-4 w-4" />
                           </Button>
                         </Panel>
@@ -174,7 +174,7 @@ const ServiceManagementHub: FC = () => {
               )}
             </section>
 
-            <aside className="min-w-0 xl:col-span-3" aria-label="Recently updated services">
+            <aside data-tour="svc-recent" className="min-w-0 xl:col-span-3" aria-label="Recently updated services">
               <h3 className="mb-3 text-[15px] font-semibold text-fg">Recently Updated</h3>
               <Panel className="p-2">
                 <ul className="m-0 list-none p-0">

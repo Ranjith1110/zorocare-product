@@ -12,7 +12,7 @@ const IDAmbulanceServicesOtherServices: FC<Props> = ({ onBack }) => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
                 <div>
                     <div className="flex items-center gap-3">
-                        <button onClick={onBack} className="w-8 h-8 flex items-center justify-center rounded-full bg-surface border border-gray-200 text-gray-600 hover:text-brand hover:border-primary/30 transition-colors shadow-sm">
+                        <button data-tour="other-service-back" onClick={onBack} className="w-8 h-8 flex items-center justify-center rounded-full bg-surface border border-gray-200 text-gray-600 hover:text-brand hover:border-primary/30 transition-colors shadow-sm">
                             <FiArrowLeft className="w-4 h-4" />
                         </button>
                         <h2 className="font-heading text-2xl lg:text-[28px] font-bold text-gray-900 leading-tight">Ambulance Services</h2>

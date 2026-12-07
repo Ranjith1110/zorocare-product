@@ -64,7 +64,7 @@ const SmartRingOrderSection = forwardRef<HTMLDivElement, Props>(({ bookings, act
   const total = booking.payment.totalAmount;
 
   return (
-    <div ref={ref} className="bg-surface rounded-xl border border-line shadow-xs scroll-mt-24">
+    <div data-tour="ring-order" ref={ref} className="bg-surface rounded-xl border border-line shadow-xs scroll-mt-24">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 p-4 sm:p-5 border-b border-line">
         <div className="flex items-start gap-3 min-w-0">
@@ -157,7 +157,7 @@ const SmartRingOrderSection = forwardRef<HTMLDivElement, Props>(({ bookings, act
         </div>
 
         {/* Timeline */}
-        <section aria-labelledby="smart-ring-track-heading">
+        <section data-tour="ring-timeline" aria-labelledby="smart-ring-track-heading">
           <h4 id="smart-ring-track-heading" className="text-[12px] font-bold uppercase tracking-wide text-fg-subtle mb-3">Order status</h4>
 
           {/* Desktop: horizontal */}
