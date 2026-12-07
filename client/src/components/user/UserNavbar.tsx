@@ -64,7 +64,7 @@ const UserNavbar: FC = () => {
             }
 
             // 2. Resolve Dynamic Permissions toggled by Super Admin
-            let permissions: any = {};
+            let permissions: Record<string, boolean> = {};
             const storedPerms = localStorage.getItem('user_permissions');
             if (storedPerms) {
                 try {

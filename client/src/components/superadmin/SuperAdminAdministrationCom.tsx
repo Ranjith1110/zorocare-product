@@ -11,6 +11,8 @@ import {
 import Button from '../common/Button';
 import Input from '../common/Input';
 import ToggleSwitch from '../common/ToggleSwitch';
+import ProfileImageField from '../common/ProfileImageField';
+import { initialsOf } from '../common/profileImage';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
@@ -31,6 +33,8 @@ interface AdminUser {
   role: string;
   status: string;
   last_login?: string;
+  /** Profile photo URL. Not returned by the current API; shown automatically once the backend supplies it. */
+  avatar?: string | null;
   permissions: { [key: string]: boolean };
 }
 
@@ -91,13 +95,10 @@ const SuperAdminAdministrationCom: FC = () => {
   });
   const [permissions, setPermissions] = useState(defaultPermissions);
   const [editId, setEditId] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (viewMode === 'list') {
-      fetchAdmins();
-      fetchActivities();
-    }
-  }, [viewMode]);
+  // Profile photo chosen in the form. The admin API has no image field yet, so it is never sent or stored.
+  const [avatar, setAvatar] = useState('');
+  const [originalAvatar, setOriginalAvatar] = useState('');
+  const [notice, setNotice] = useState('');
 
   const fetchAdmins = async () => {
     setLoading(true);
@@ -129,6 +130,13 @@ const SuperAdminAdministrationCom: FC = () => {
     }
   };
 
+  useEffect(() => {
+    if (viewMode === 'list') {
+      fetchAdmins();
+      fetchActivities();
+    }
+  }, [viewMode]);
+
   const handleCreateClick = () => {
     setEditId(null);
     setFormData({
@@ -141,6 +149,8 @@ const SuperAdminAdministrationCom: FC = () => {
       status: 'Active'
     });
     setPermissions(defaultPermissions);
+    setAvatar('');
+    setOriginalAvatar('');
     setError('');
     setViewMode('create');
   };
@@ -157,6 +167,8 @@ const SuperAdminAdministrationCom: FC = () => {
       status: user.status
     });
     setPermissions({ ...defaultPermissions, ...(user.permissions || {}) });
+    setAvatar(user.avatar || '');
+    setOriginalAvatar(user.avatar || '');
     setError('');
     setViewMode('edit');
   };
@@ -234,11 +246,16 @@ const SuperAdminAdministrationCom: FC = () => {
           });
         }
 
+        setNotice(
+          avatar !== originalAvatar
+            ? `${formData.name} was saved, but the profile photo was not stored: the server does not accept admin profile images yet.`
+            : ''
+        );
         setViewMode('list');
       } else {
         setError(data.message || 'Operation failed');
       }
-    } catch (err) {
+    } catch {
       setError('Server connection failed');
     } finally {
       setSaving(false);
@@ -413,6 +430,15 @@ const SuperAdminAdministrationCom: FC = () => {
         ))}
       </div>
 
+      {viewMode === 'list' && notice && (
+        <div role="status" className="flex items-start justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-[13px] font-medium text-amber-900">
+          <span>{notice}</span>
+          <button type="button" aria-label="Dismiss notice" onClick={() => setNotice('')} className="shrink-0 rounded-full p-1 text-amber-700 hover:bg-amber-100">
+            <FiX className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
       {/* List Mode View */}
       {viewMode === 'list' && (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -467,9 +493,13 @@ const SuperAdminAdministrationCom: FC = () => {
                       <tr key={user.id} className="hover:bg-gray-50/50 transition-colors group">
                         <td className="px-5 py-4 whitespace-nowrap">
                           <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-full bg-purple-100 text-brand font-bold flex items-center justify-center text-[12px]">
-                              {user.name.charAt(0).toUpperCase()}
-                            </div>
+                            {user.avatar ? (
+                              <img src={user.avatar} alt="" className="w-8 h-8 rounded-full object-cover border border-line shrink-0" />
+                            ) : (
+                              <div className="w-8 h-8 rounded-full bg-purple-100 text-brand font-bold flex items-center justify-center text-[12px] shrink-0">
+                                {initialsOf(user.name) || '?'}
+                              </div>
+                            )}
                             <span className="text-[13px] font-bold text-gray-900">{user.name}</span>
                           </div>
                         </td>
@@ -589,6 +619,12 @@ const SuperAdminAdministrationCom: FC = () => {
             )}
 
             <div className="space-y-4">
+              <ProfileImageField
+                name={formData.name}
+                value={avatar}
+                onChange={setAvatar}
+                note="Preview only for now: profile photos are not saved until the server supports them."
+              />
               <Input
                 label="Full Name"
                 value={formData.name}

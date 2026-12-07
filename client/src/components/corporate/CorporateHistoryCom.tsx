@@ -133,7 +133,7 @@ const CorporateHistoryCom: FC = () => {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 lg:flex lg:gap-4 lg:overflow-x-auto lg:pb-4 scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 min-[360px]:[&>*:last-child:nth-child(odd)]:col-span-2 lg:flex lg:gap-4 lg:overflow-x-auto lg:pb-4 scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                 {topKPIs.map((kpi, idx) => (
                     <div key={idx} className="bg-surface p-4 lg:p-5 rounded-md border border-gray-100 shadow-xs flex flex-col lg:flex-row items-start lg:items-center gap-2.5 lg:gap-4 lg:min-w-[240px] lg:shrink-0 hover:shadow-md transition-shadow">
                         <div className={`w-9 h-9 lg:w-12 lg:h-12 rounded-md flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`}>

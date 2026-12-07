@@ -37,7 +37,7 @@ interface Corporate {
   status: string;
   premium: string;
   created_at: string;
-  permissions: any;
+  permissions?: Partial<typeof defaultPermissions> | null;
 }
 
 interface Employee {
@@ -119,12 +119,6 @@ const SuperAdminCorporateHubCom: FC = () => {
   const [permissions, setPermissions] = useState(defaultPermissions);
   const [editId, setEditId] = useState<number | null>(null);
 
-  useEffect(() => {
-    if (viewMode === 'list') {
-      fetchCorporates();
-    }
-  }, [viewMode]);
-
   const fetchCorporates = async () => {
     setLoading(true);
     try {
@@ -139,6 +133,12 @@ const SuperAdminCorporateHubCom: FC = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (viewMode === 'list') {
+      fetchCorporates();
+    }
+  }, [viewMode]);
 
   const resetFormState = () => {
     setFormData({
@@ -296,7 +296,7 @@ const SuperAdminCorporateHubCom: FC = () => {
       } else {
         setError(data.message || 'Server returned an error');
       }
-    } catch (err) {
+    } catch {
       setError('Server connection failed. Please try again later.');
     } finally {
       setSaving(false);
@@ -308,8 +308,8 @@ const SuperAdminCorporateHubCom: FC = () => {
   };
 
   const setAllPermissions = (value: boolean) => {
-    const updated: any = {};
-    Object.keys(defaultPermissions).forEach((key) => { updated[key] = value; });
+    const updated = { ...defaultPermissions };
+    (Object.keys(updated) as (keyof typeof defaultPermissions)[]).forEach((key) => { updated[key] = value; });
     setPermissions(updated);
   };
 

@@ -56,7 +56,7 @@ const InsuranceNavbar: FC = () => {
             }
 
             // 2. Resolve Dynamic Permissions
-            let permissions: any = {};
+            let permissions: Record<string, boolean> = {};
             const storedPerms = localStorage.getItem('insurance_permissions');
             if (storedPerms) {
                 try {

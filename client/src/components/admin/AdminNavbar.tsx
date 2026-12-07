@@ -57,7 +57,7 @@ const AdminNavbar: FC = () => {
             ]);
         } else if (isAdmin) {
             // Standard Admins have routes dynamically filtered by their JSON permissions
-            let permissions: any = {};
+            let permissions: Record<string, boolean> = {};
             const storedPerms = localStorage.getItem('admin_permissions');
             if (storedPerms) {
                 try {

@@ -1,9 +1,9 @@
-import AdminServiceHubCom from "../../components/admin/AdminServiceHubCom"
+import ServiceManagementHub from "../../components/common/service-management/ServiceManagementHub"
 
 const AdminServiceHub = () => {
     return (
         <>
-            <AdminServiceHubCom />
+            <ServiceManagementHub />
         </>
     )
 }

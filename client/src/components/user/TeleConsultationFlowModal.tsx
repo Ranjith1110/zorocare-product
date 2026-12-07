@@ -8,6 +8,7 @@ import {
 } from 'react-icons/fi';
 import { TbStethoscope, TbBone, TbEar, TbMoodSmile } from 'react-icons/tb';
 
+import { errorMessage } from '../common/errorMessage';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 type FlowStep = 'choose-type' | 'gp-details' | 'choose-speciality' | 'speciality-details' | 'confirm-pay' | 'booked';
@@ -244,8 +245,8 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
         consultationTitle,
         isSponsoredFree
       });
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Unable to complete booking.');
+    } catch (err) {
+      setErrorMsg(errorMessage(err) || 'Unable to complete booking.');
     } finally {
       setSubmitting(false);
     }

@@ -9,6 +9,7 @@ import {
 } from 'react-icons/fi';
 import { TbPill, TbStethoscope, TbBrain, TbApple, TbHeartbeat } from 'react-icons/tb';
 
+import { errorMessage } from '../common/errorMessage';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 type PlanId = 'base' | 'standard' | 'premium' | 'ring_care';
@@ -299,8 +300,8 @@ const UserSubscriptionCom: FC = () => {
       setActiveSub(result.data?.activeSubscription || null);
       setScheduledSub(result.data?.scheduledSubscription || null);
       setHistory(result.data?.history || []);
-    } catch (err: any) {
-      setApiError(err.message || 'Unable to load subscription details.');
+    } catch (err) {
+      setApiError(errorMessage(err) || 'Unable to load subscription details.');
     } finally {
       setLoading(false);
     }
@@ -349,8 +350,8 @@ const UserSubscriptionCom: FC = () => {
       await fetchSubscriptionData();
       showToast(result.message || `Subscription updated to ${selectedPlanForModal.name} Plan!`);
       setSelectedPlanForModal(null);
-    } catch (err: any) {
-      setApiError(err.message || 'Unable to update subscription.');
+    } catch (err) {
+      setApiError(errorMessage(err) || 'Unable to update subscription.');
     } finally {
       setSubmitting(false);
     }
@@ -371,8 +372,8 @@ const UserSubscriptionCom: FC = () => {
       }
       await fetchSubscriptionData();
       showToast('Scheduled plan switch cancelled.');
-    } catch (err: any) {
-      setApiError(err.message || 'Unable to cancel scheduled switch.');
+    } catch (err) {
+      setApiError(errorMessage(err) || 'Unable to cancel scheduled switch.');
     } finally {
       setCancellingScheduled(false);
     }

@@ -363,16 +363,6 @@
     to { transform: none; opacity: 1; }
 }
 
-/* Horizontal scroll containers for wide tables. */
-.zc-table-scroll {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-}
-
-.zc-safe-bottom {
-    padding-bottom: env(safe-area-inset-bottom);
-}
-
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: 0.01ms !important;

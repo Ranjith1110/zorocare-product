@@ -11,6 +11,7 @@ import {
 import { TbDental, TbFlask, TbBrain, TbPhysotherapist, TbPill, TbApple } from 'react-icons/tb';
 import TeleConsultationFlowModal from './TeleConsultationFlowModal';
 
+import { errorMessage } from '../common/errorMessage';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 type PaymentMethod = 'UPI' | 'Card' | 'NetBanking' | 'Wallet';
@@ -612,8 +613,8 @@ const UserServicesCom: FC = () => {
         remainingText: formatQuotaValue(remaining, service.limitUnit),
         convertedToPaid
       });
-    } catch (err: any) {
-      showToast(err.message || 'Unable to complete booking.');
+    } catch (err) {
+      showToast(errorMessage(err) || 'Unable to complete booking.');
     } finally {
       setBookingUnpaidId(null);
     }
@@ -676,8 +677,8 @@ const UserServicesCom: FC = () => {
       setPaidConfirmedCode(code);
       setPaidStep('booked');
       showToast(`${paidFlowService.title} booked! Booking ID: ${code}`);
-    } catch (err: any) {
-      setPaidError(err.message || 'Unable to complete booking.');
+    } catch (err) {
+      setPaidError(errorMessage(err) || 'Unable to complete booking.');
     } finally {
       setPaidSubmitting(false);
     }

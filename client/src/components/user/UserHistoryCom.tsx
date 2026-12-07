@@ -10,6 +10,7 @@ import {
 } from 'react-icons/fi';
 import { TbDental, TbFlask } from 'react-icons/tb';
 
+import { errorMessage } from '../common/errorMessage';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 type ServiceCategory =
@@ -201,8 +202,8 @@ const UserHistoryCom: FC = () => {
           setDependents(mappedDeps);
         }
       }
-    } catch (err: any) {
-      setApiError(err.message || 'Unable to fetch booking history.');
+    } catch (err) {
+      setApiError(errorMessage(err) || 'Unable to fetch booking history.');
     } finally {
       setLoading(false);
     }
@@ -233,8 +234,8 @@ const UserHistoryCom: FC = () => {
         prev.map((b) => (b.dbId === booking.dbId ? { ...b, status: 'Cancelled' } : b))
       );
       showToast(`Booking ${booking.id} has been cancelled.`);
-    } catch (err: any) {
-      setApiError(err.message || 'Unable to cancel booking.');
+    } catch (err) {
+      setApiError(errorMessage(err) || 'Unable to cancel booking.');
     } finally {
       setCancellingId(null);
     }

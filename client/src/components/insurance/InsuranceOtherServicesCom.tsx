@@ -12,9 +12,9 @@ import Button from '../common/Button';
 
 // Detailed Components
 import IDWellnessServicesOtherServices from './other-services/IDWellnessServicesOtherServices';
-import IDCareProgramsOtherServices from './other-services/IDCareProgramsOtherServices';
-import IDDetalCheckupOtherServices from './other-services/IDDetalCheckupOtherServices';
-import IDEyeCheckupsOtherServices from './other-services/IDEyeCheckupsOtherServices';
+import CareProgramsOtherServices from '../common/CareProgramsOtherServices';
+import DentalCheckupOtherServices from '../common/DentalCheckupOtherServices';
+import EyeCheckupsOtherServices from '../common/EyeCheckupsOtherServices';
 import IDAmbulanceServicesOtherServices from './other-services/IDAmbulanceServicesOtherServices';
 
 // --- Interfaces ---
@@ -100,11 +100,11 @@ const InsuranceOtherServicesCom: FC = () => {
             case 'Wellness Services':
                 return <IDWellnessServicesOtherServices onBack={() => setSelectedService(null)} />;
             case 'Care Programs':
-                return <IDCareProgramsOtherServices onBack={() => setSelectedService(null)} />;
+                return <CareProgramsOtherServices onBack={() => setSelectedService(null)} />;
             case 'Dental Services':
-                return <IDDetalCheckupOtherServices onBack={() => setSelectedService(null)} />;
+                return <DentalCheckupOtherServices onBack={() => setSelectedService(null)} />;
             case 'Eye & Optical Services':
-                return <IDEyeCheckupsOtherServices onBack={() => setSelectedService(null)} />;
+                return <EyeCheckupsOtherServices onBack={() => setSelectedService(null)} />;
             case 'Ambulance Services':
                 return <IDAmbulanceServicesOtherServices onBack={() => setSelectedService(null)} />;
             default:

@@ -62,21 +62,21 @@ const CorporateDashboardCom: FC = () => {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-4 sm:gap-8 self-start lg:self-auto">
-                    <div className="flex items-center gap-3 bg-surface p-3 rounded-md border border-gray-100 shadow-sm lg:border-none lg:shadow-none lg:bg-transparent lg:p-0">
+                    <div className="flex flex-1 min-w-[140px] items-center gap-3 bg-surface p-3 rounded-md border border-gray-100 shadow-sm lg:flex-none lg:min-w-0 lg:border-none lg:shadow-none lg:bg-transparent lg:p-0">
                         <TbBuildingCommunity className="w-6 h-6 text-brand lg:text-gray-400" />
                         <div>
                             <p className="text-[18px] sm:text-[20px] font-bold text-gray-900 font-heading leading-none">12</p>
                             <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mt-0.5">Departments</p>
                         </div>
                     </div>
-                    <div className="flex items-center gap-3 bg-surface p-3 rounded-md border border-gray-100 shadow-sm lg:border-none lg:shadow-none lg:bg-transparent lg:p-0">
+                    <div className="flex flex-1 min-w-[140px] items-center gap-3 bg-surface p-3 rounded-md border border-gray-100 shadow-sm lg:flex-none lg:min-w-0 lg:border-none lg:shadow-none lg:bg-transparent lg:p-0">
                         <FiUsers className="w-6 h-6 text-blue-500 lg:text-gray-400" />
                         <div>
                             <p className="text-[18px] sm:text-[20px] font-bold text-gray-900 font-heading leading-none">2,560</p>
                             <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mt-0.5">Employees</p>
                         </div>
                     </div>
-                    <div className="flex items-center gap-3 bg-surface p-3 rounded-md border border-gray-100 shadow-sm lg:border-none lg:shadow-none lg:bg-transparent lg:p-0">
+                    <div className="flex flex-1 min-w-[140px] items-center gap-3 bg-surface p-3 rounded-md border border-gray-100 shadow-sm lg:flex-none lg:min-w-0 lg:border-none lg:shadow-none lg:bg-transparent lg:p-0">
                         <FiShield className="w-6 h-6 text-emerald-500 lg:text-gray-400" />
                         <div>
                             <p className="text-[18px] sm:text-[20px] font-bold text-gray-900 font-heading leading-none">3</p>

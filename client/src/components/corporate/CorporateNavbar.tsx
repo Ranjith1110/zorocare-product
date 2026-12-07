@@ -58,7 +58,7 @@ const CorporateNavbar: FC = () => {
                             
                             if (data.success && data.data) {
                                 // Match the logged-in email to the master corporate database list
-                                const currentCorp = data.data.find((c: any) => c.email.toLowerCase() === parsedUser.email.toLowerCase());
+                                const currentCorp = data.data.find((c: { email: string; name: string; logo_url?: string }) => c.email.toLowerCase() === parsedUser.email.toLowerCase());
                                 
                                 if (currentCorp) {
                                     setCorpName(currentCorp.name);
@@ -87,7 +87,7 @@ const CorporateNavbar: FC = () => {
             }
 
             // 3. Resolve Dynamic Permissions toggled by Super Admin
-            let permissions: any = {};
+            let permissions: Record<string, boolean> = {};
             const storedPerms = localStorage.getItem('corporate_permissions');
             if (storedPerms) {
                 try {

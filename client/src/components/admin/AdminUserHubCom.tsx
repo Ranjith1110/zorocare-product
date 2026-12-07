@@ -41,7 +41,7 @@ interface UserData {
     status: string;
     created_at: string;
     dependents: number;
-    permissions: any;
+    permissions?: Partial<typeof defaultPermissions> | null;
 }
 
 interface CredentialShareModalData {
@@ -103,12 +103,6 @@ const AdminUserHubCom: FC = () => {
     const [permissions, setPermissions] = useState(defaultPermissions);
     const [editId, setEditId] = useState<number | null>(null);
 
-    useEffect(() => {
-        if (viewMode === 'list') {
-            fetchUsers();
-        }
-    }, [viewMode]);
-
     const fetchUsers = async () => {
         setLoading(true);
         try {
@@ -123,6 +117,12 @@ const AdminUserHubCom: FC = () => {
             setLoading(false);
         }
     };
+
+    useEffect(() => {
+        if (viewMode === 'list') {
+            fetchUsers();
+        }
+    }, [viewMode]);
 
     const resetFormState = () => {
         setFormData({
@@ -272,7 +272,7 @@ const AdminUserHubCom: FC = () => {
             } else {
                 setError(data.message || 'Server returned an error');
             }
-        } catch (err) {
+        } catch {
             setError('Server connection failed. Please try again later.');
         } finally {
             setSaving(false);
@@ -307,8 +307,8 @@ const AdminUserHubCom: FC = () => {
     };
 
     const setAllPermissions = (value: boolean) => {
-        const updated: any = {};
-        Object.keys(defaultPermissions).forEach((key) => { updated[key] = value; });
+        const updated = { ...defaultPermissions };
+        (Object.keys(updated) as (keyof typeof defaultPermissions)[]).forEach((key) => { updated[key] = value; });
         setPermissions(updated);
     };
 

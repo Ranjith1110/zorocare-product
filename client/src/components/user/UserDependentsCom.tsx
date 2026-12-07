@@ -1,16 +1,16 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { FC, ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Cropper from 'react-easy-crop';
-import type { Area, Point } from 'react-easy-crop';
 import {
   FiUsers, FiPlus, FiChevronRight, FiEdit2, FiCalendar, FiPhone,
   FiVideo, FiEye, FiShield, FiHome, FiFileText, FiUser,
   FiDownload, FiX, FiCheckCircle, FiMapPin, FiMail, FiHeart,
-  FiTrash2, FiUpload, FiLoader, FiCrop, FiZoomIn, FiZoomOut
+  FiTrash2, FiUpload, FiLoader
 } from 'react-icons/fi';
 import { TbDental, TbFlask } from 'react-icons/tb';
 
+import { errorMessage } from '../common/errorMessage';
+import ProfileImageCropper from '../common/ProfileImageCropper';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 type DetailTab = 'overview' | 'bookings' | 'reports' | 'profile';
@@ -40,42 +40,6 @@ const emptyForm = {
   avatar: ''
 };
 
-// Helper to render cropped area onto a 400x400 canvas and return a base64 JPEG
-const getCroppedImg = (imageSrc: string, pixelCrop: Area): Promise<string> => {
-  return new Promise((resolve, reject) => {
-    const image = new Image();
-    image.src = imageSrc;
-    image.crossOrigin = 'anonymous';
-    image.onload = () => {
-      const canvas = document.createElement('canvas');
-      const outputSize = 400;
-      canvas.width = outputSize;
-      canvas.height = outputSize;
-      const ctx = canvas.getContext('2d');
-
-      if (!ctx) {
-        reject(new Error('Could not initialize canvas context'));
-        return;
-      }
-
-      ctx.drawImage(
-        image,
-        pixelCrop.x,
-        pixelCrop.y,
-        pixelCrop.width,
-        pixelCrop.height,
-        0,
-        0,
-        outputSize,
-        outputSize
-      );
-
-      resolve(canvas.toDataURL('image/jpeg', 0.9));
-    };
-    image.onerror = (err) => reject(err);
-  });
-};
-
 const UserDependentsCom: FC = () => {
   const navigate = useNavigate();
   const [dependents, setDependents] = useState<DependentMember[]>([]);
@@ -94,10 +58,6 @@ const UserDependentsCom: FC = () => {
 
   // Image Cropper State
   const [cropImageSrc, setCropImageSrc] = useState<string | null>(null);
-  const [crop, setCrop] = useState<Point>({ x: 0, y: 0 });
-  const [zoom, setZoom] = useState<number>(1);
-  const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
-  const [cropping, setCropping] = useState<boolean>(false);
 
   const getToken = () =>
     sessionStorage.getItem('user_token') || localStorage.getItem('user_token') || '';
@@ -141,8 +101,8 @@ const UserDependentsCom: FC = () => {
         if (prev && mapped.some((m) => m.id === prev)) return prev;
         return mapped.length > 0 ? mapped[0].id : null;
       });
-    } catch (err: any) {
-      setApiError(err.message || 'Unable to load family members.');
+    } catch (err) {
+      setApiError(errorMessage(err) || 'Unable to load family members.');
     } finally {
       setLoading(false);
     }
@@ -214,30 +174,9 @@ const UserDependentsCom: FC = () => {
     const reader = new FileReader();
     reader.onloadend = () => {
       setCropImageSrc(reader.result as string);
-      setCrop({ x: 0, y: 0 });
-      setZoom(1);
       setFormErrors((prev) => ({ ...prev, avatar: '' }));
     };
     reader.readAsDataURL(file);
-  };
-
-  const onCropComplete = useCallback((_croppedArea: Area, croppedPixels: Area) => {
-    setCroppedAreaPixels(croppedPixels);
-  }, []);
-
-  const handleApplyCrop = async () => {
-    if (!cropImageSrc || !croppedAreaPixels) return;
-    setCropping(true);
-    try {
-      const croppedBase64 = await getCroppedImg(cropImageSrc, croppedAreaPixels);
-      setFormData((prev) => ({ ...prev, avatar: croppedBase64 }));
-      setCropImageSrc(null);
-    } catch (err) {
-      console.error('Crop error:', err);
-      setFormErrors((prev) => ({ ...prev, avatar: 'Failed to crop image. Please try again.' }));
-    } finally {
-      setCropping(false);
-    }
   };
 
   const handleSubmitDependent = async (e: React.FormEvent) => {
@@ -317,8 +256,8 @@ const UserDependentsCom: FC = () => {
       setFormData(emptyForm);
       setEditingId(null);
       setFormErrors({});
-    } catch (err: any) {
-      setFormErrors({ submit: err.message || 'Something went wrong.' });
+    } catch (err) {
+      setFormErrors({ submit: errorMessage(err) || 'Something went wrong.' });
     } finally {
       setSubmitting(false);
     }
@@ -345,8 +284,8 @@ const UserDependentsCom: FC = () => {
       setDependents(updated);
       setSelectedId(updated.length > 0 ? updated[0].id : null);
       showToast('Dependent removed successfully.');
-    } catch (err: any) {
-      setApiError(err.message || 'Failed to delete dependent.');
+    } catch (err) {
+      setApiError(errorMessage(err) || 'Failed to delete dependent.');
     }
   };
 
@@ -365,79 +304,15 @@ const UserDependentsCom: FC = () => {
         </div>
       )}
 
-      {/* Image Cropper Modal (z-[60] so it sits cleanly above the Add/Edit modal) */}
       {cropImageSrc && (
-        <div role="dialog" aria-modal="true" className="zc-modal-overlay zc-modal-full z-[60] animate-in fade-in duration-200">
-          <div className="bg-surface rounded-xl p-5 sm:p-6 max-w-md w-full shadow-lg border border-gray-100 space-y-4 animate-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-purple-100 text-brand flex items-center justify-center">
-                  <FiCrop className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="font-heading text-[16px] font-bold text-gray-900">Crop Profile Photo</h3>
-                  <p className="text-[11px] text-gray-500 font-medium">Drag to reposition and zoom to fit</p>
-                </div>
-              </div>
-              <button aria-label="Close" data-zc-close
-                type="button"
-                onClick={() => setCropImageSrc(null)}
-                className="p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
-              >
-                <FiX className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Cropper Canvas Area */}
-            <div className="relative w-full h-72 rounded-xl overflow-hidden bg-ink">
-              <Cropper
-                image={cropImageSrc}
-                crop={crop}
-                zoom={zoom}
-                aspect={1}
-                cropShape="round"
-                showGrid={false}
-                onCropChange={setCrop}
-                onZoomChange={setZoom}
-                onCropComplete={onCropComplete}
-              />
-            </div>
-
-            {/* Zoom Control */}
-            <div className="flex items-center gap-3 px-1">
-              <FiZoomOut className="w-4 h-4 text-gray-400 shrink-0" />
-              <input
-                type="range"
-                min={1}
-                max={3}
-                step={0.05}
-                value={zoom}
-                onChange={(e) => setZoom(Number(e.target.value))}
-                className="w-full accent-primary cursor-pointer"
-              />
-              <FiZoomIn className="w-4 h-4 text-brand shrink-0" />
-            </div>
-
-            <div className="flex justify-end gap-2.5 pt-2 border-t border-gray-100">
-              <button
-                type="button"
-                onClick={() => setCropImageSrc(null)}
-                className="px-4 py-2.5 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-100 transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={cropping}
-                onClick={handleApplyCrop}
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover disabled:opacity-60 text-white text-[13px] font-bold shadow-md shadow-primary/20 transition-all"
-              >
-                {cropping ? <FiLoader className="w-4 h-4 animate-spin" /> : <FiCheckCircle className="w-4 h-4" />}
-                {cropping ? 'Cropping...' : 'Apply Crop'}
-              </button>
-            </div>
-          </div>
-        </div>
+        <ProfileImageCropper
+          src={cropImageSrc}
+          onCancel={() => setCropImageSrc(null)}
+          onApply={(dataUrl) => {
+            setFormData((prev) => ({ ...prev, avatar: dataUrl }));
+            setCropImageSrc(null);
+          }}
+        />
       )}
 
       {/* Add / Edit Dependent Modal */}

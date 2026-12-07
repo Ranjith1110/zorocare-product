@@ -39,7 +39,7 @@ interface Broker {
   total_users: number;
   total_premium: string;
   created_at: string;
-  permissions: any;
+  permissions?: Partial<typeof defaultPermissions> | null;
 }
 
 interface CredentialShareModalData {
@@ -102,12 +102,6 @@ const AdminInsuranceHubCom: FC = () => {
   const [shareData, setShareData] = useState<CredentialShareModalData | null>(null);
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    if (viewMode === 'list') {
-      fetchBrokers();
-    }
-  }, [viewMode]);
-
   const fetchBrokers = async () => {
     setLoading(true);
     try {
@@ -122,6 +116,12 @@ const AdminInsuranceHubCom: FC = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (viewMode === 'list') {
+      fetchBrokers();
+    }
+  }, [viewMode]);
 
   const resetFormState = () => {
     setFormData({
@@ -286,7 +286,7 @@ const AdminInsuranceHubCom: FC = () => {
       } else {
         setError(data.message || 'Server returned an error');
       }
-    } catch (err) {
+    } catch {
       setError('Server connection failed. Please try again later.');
     } finally {
       setSaving(false);
@@ -298,8 +298,8 @@ const AdminInsuranceHubCom: FC = () => {
   };
 
   const setAllPermissions = (value: boolean) => {
-    const updated: any = {};
-    Object.keys(defaultPermissions).forEach((key) => { updated[key] = value; });
+    const updated = { ...defaultPermissions };
+    (Object.keys(updated) as (keyof typeof defaultPermissions)[]).forEach((key) => { updated[key] = value; });
     setPermissions(updated);
   };
 
