@@ -52,6 +52,7 @@ export const createUserBookingDb = async (
         consultation_type: string;
         speciality?: string | null;
         patient_name: string;
+        dependent_id?: number;
         booking_date: string;
         booking_time: string;
         mode: string;
@@ -63,8 +64,8 @@ export const createUserBookingDb = async (
     const result = await pool.query(
         `INSERT INTO user_service_bookings
             (booking_code, user_id, service_id, service_title, consultation_type, speciality,
-             patient_name, booking_date, booking_time, mode, payment_type, payment_method, amount, status)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, 'Confirmed')
+             patient_name, booking_date, booking_time, mode, payment_type, payment_method, amount, status${data.dependent_id ? ', care_dependent_id' : ''})
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, 'Confirmed'${data.dependent_id ? ', $14' : ''})
          RETURNING *`,
         [
             data.booking_code,
@@ -80,6 +81,7 @@ export const createUserBookingDb = async (
             data.payment_type,
             data.payment_method,
             data.amount,
+            ...(data.dependent_id ? [data.dependent_id] : []),
         ]
     );
     return result.rows[0];
@@ -97,12 +99,27 @@ export const cancelUserBookingDb = async (
     bookingId: number,
     userId: number
 ): Promise<UserServiceBooking | null> => {
-    const result = await pool.query(
-        `UPDATE user_service_bookings
-         SET status = 'Cancelled'
-         WHERE id = $1 AND user_id = $2
-         RETURNING *`,
-        [bookingId, userId]
-    );
-    return result.rows[0] || null;
+    const db = await pool.connect();
+    try {
+        await db.query('BEGIN');
+        const { rowCount } = await db.query('SELECT id FROM user_service_bookings WHERE id=$1 AND user_id=$2 FOR UPDATE',[bookingId,userId]);
+        if (!rowCount) { await db.query('ROLLBACK'); return null; }
+        const care = await db.query("SELECT to_regclass('care_consultations') AS table_name");
+        if (care.rows[0].table_name) {
+            const linked = await db.query("SELECT 1 FROM care_consultations WHERE booking_id=$1 AND status NOT IN ('cancelled','declined','missed')",[bookingId]);
+            if (linked.rowCount) {
+                throw new BookingLinkedError();
+            }
+        }
+        const result = await db.query("UPDATE user_service_bookings SET status='Cancelled' WHERE id=$1 AND user_id=$2 RETURNING *",[bookingId,userId]);
+        await db.query('COMMIT');
+        return result.rows[0] || null;
+    } catch (error) {
+        await db.query('ROLLBACK');
+        throw error;
+    } finally {
+        db.release();
+    }
 };
+
+export class BookingLinkedError extends Error {}

@@ -1,3 +1,4 @@
+import { accountFetch } from '../common/accountFetch';
 import { useState, useEffect } from 'react';
 import type { FC } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -53,15 +54,14 @@ const CorporateNavbar: FC = () => {
                     const parsedUser = JSON.parse(storedUser);
                     setCorpEmail(parsedUser.email || '');
 
-                    // 2. FETCH LIVE DATA FROM BACKEND (Same endpoint used in SuperAdminCorporateHubCom)
+                    // Refresh only the signed-in organization profile.
                     const fetchLiveCorporateData = async () => {
                         try {
-                            const res = await fetch(`${API_URL}/api/superadmin/corporates`);
+                            const res = await accountFetch('corporate', `${API_URL}/api/corporate/auth/profile`);
                             const data = await res.json();
                             
                             if (data.success && data.data) {
-                                // Match the logged-in email to the master corporate database list
-                                const currentCorp = data.data.find((c: { email: string; name: string; logo_url?: string }) => c.email.toLowerCase() === parsedUser.email.toLowerCase());
+                                const currentCorp = data.data;
                                 
                                 if (currentCorp) {
                                     setCorpName(currentCorp.name);

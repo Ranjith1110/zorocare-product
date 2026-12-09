@@ -1,5 +1,5 @@
-/** The five authenticated portals. */
-export type PortalRole = 'superadmin' | 'admin' | 'insurance' | 'corporate' | 'user';
+/** Authenticated portals. */
+export type PortalRole = 'superadmin' | 'admin' | 'insurance' | 'corporate' | 'user' | 'doctor';
 
 export type TourPlacement = 'top' | 'bottom' | 'left' | 'right' | 'auto';
 

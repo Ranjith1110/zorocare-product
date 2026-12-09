@@ -1,0 +1,21 @@
+# 05 — Backend analysis
+
+Express composes CORS and 50 MB JSON/form parsers, mounts role-oriented routers and starts after sequential database initialization. The server uses model files as the query layer with direct SQL in Super Admin login. Business calculations and request handling generally live in the controller. There is no separate service layer, background job runner, registered centralized validation/error layer or server-side upload processor. [Express entry](../../server/src/server.ts#L34) · [Super Admin login](../../server/src/controllers/superadmin/saAuthController.ts#L17)
+
+| Workflow | Path through backend | Result and failure handling |
+|---|---|---|
+| Platform account administration | Router → required fields/email check → bcrypt → model SQL → optional activity append | Source-wired CRUD. No server auth at mount/controller. Activity writes are separate and failures do not roll back mutations. |
+| Portal login | Role router → email and password lookup → account/bcrypt checks → JWT | Five independent handlers share the signing secret. Admin additionally updates last_login. Most catches return generic 500 plus console output. |
+| User dependents | Bearer verifier → owner ID → count/field checks → parameterized insert, list, update or delete | Read, update and deletion are owner-filtered, but lack principal type checks. Count cap can race. |
+| Booking | Bearer verifier → required client-field checks → insert or owner-filtered status update → row returned | No authoritative entitlement, price, patient or slot lookup. History list returns whole owner record set. |
+| Subscription | Bearer verifier → status sync → plan selection and proration → transactional write → plan/history response | Amount comes from server catalog; payment confirmation absent. Sync on GET issues mutations. |
+| Health | Root handler → timestamp JSON | Process liveness, with no ongoing DB probe. |
+
+[Routes](../../server/src/server.ts#L48) · [Admin controller](../../server/src/controllers/superadmin/saAdminController.ts#L33) · [Dependents](../../server/src/controllers/user/userDependentController.ts#L27) · [Bookings](../../server/src/controllers/user/userBookingController.ts#L25) · [Subscriptions](../../server/src/controllers/user/userSubscriptionController.ts#L33)
+
+## Handlers, data access and error behavior
+
+- SQL parameters and small domain-specific models help keep queries legible. Several create/update handlers repeat normalization, existence checks, bcrypt, similar result handling and model projections. Admin activity initialization recurs during activity operations. [Corporate controller](../../server/src/controllers/superadmin/saCorporateController.ts#L22) · [Insurance controller](../../server/src/controllers/superadmin/saInsuranceBrokerController.ts#L22) · [Activity model](../../server/src/models/superadmin/saAdminModel.ts#L14)
+- Input checks are hand-coded and inconsistent between create and update. Body types can fail string methods, and malformed IDs and DB constraints can result in generic 500. The subscription mode assertion is compile-time only. Express body parsing and missing routes use framework defaults outside the usual success/data/message pattern. [Dependent input](../../server/src/controllers/user/userDependentController.ts#L41) · [Subscription input](../../server/src/controllers/user/userSubscriptionController.ts#L71) · [Admin input](../../server/src/controllers/superadmin/saAdminController.ts#L35)
+- Subscription replacement transactions use one checked-out client and release it in finally. Status synchronization and controller preconditions remain outside that boundary. Dependent count/create and administrative activity/write sequencing also span distinct statements. No connection leak was identified in the reviewed transaction methods. [Subscription model](../../server/src/models/user/userSubscriptionModel.ts#L60) · [Activity path](../../server/src/models/superadmin/saAdminModel.ts#L27)
+- Pool errors terminate the process, startup connection failures prevent serving, and the entry point has no explicit SIGTERM drain or pool teardown. Console is the logging interface and no request correlation or error reporting adapter is wired. [Pool](../../server/src/config/db.ts#L22) · [Server lifecycle](../../server/src/server.ts#L71)

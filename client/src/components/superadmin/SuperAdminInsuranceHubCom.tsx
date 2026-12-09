@@ -1,3 +1,4 @@
+import { accountFetch } from '../common/accountFetch';
 import { useState, useEffect } from 'react';
 import type { FC, ReactNode } from 'react';
 import {
@@ -99,7 +100,7 @@ const SuperAdminInsuranceHubCom: FC = () => {
   const fetchBrokers = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${API_URL}/api/superadmin/insurance-brokers`);
+      const res = await accountFetch('superadmin', `${API_URL}/api/superadmin/insurance-brokers`);
       const data = await res.json();
       if (data.success) {
         setBrokers(data.data);
@@ -166,7 +167,7 @@ const SuperAdminInsuranceHubCom: FC = () => {
   const handleDelete = async (id: number) => {
     if (!window.confirm('Are you sure you want to delete this broker?')) return;
     try {
-      const res = await fetch(`${API_URL}/api/superadmin/insurance-brokers/${id}`, { method: 'DELETE' });
+      const res = await accountFetch('superadmin', `${API_URL}/api/superadmin/insurance-brokers/${id}`, { method: 'DELETE' });
       const data = await res.json();
       if (data.success) {
         setSuccessMsg('Broker deleted successfully!');
@@ -250,7 +251,7 @@ const SuperAdminInsuranceHubCom: FC = () => {
         logo_url: logoBase64
       };
 
-      const res = await fetch(endpoint, {
+      const res = await accountFetch('superadmin', endpoint, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)

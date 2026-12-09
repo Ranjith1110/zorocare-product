@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcrypt';
-import jwt from 'jsonwebtoken';
+import { issueAccountToken } from '../../middleware/authMiddleware.js';
 import { getBrokerForAuthDb } from '../../models/insurance/insuranceAuthModel.js';
 
 // Removed the fallback. The server will strictly use the .env variable.
@@ -41,16 +41,7 @@ export const insuranceLogin = async (req: Request, res: Response): Promise<void>
         }
 
         // Generate JWT Token
-        const token = jwt.sign(
-            { 
-                id: broker.id, 
-                email: broker.email, 
-                role: 'Insurance Broker',
-                permissions: broker.permissions 
-            },
-            JWT_SECRET,
-            { expiresIn: '1d' }
-        );
+        const token = issueAccountToken({ id: broker.id, kind: 'insurance' });
 
         res.status(200).json({
             success: true,

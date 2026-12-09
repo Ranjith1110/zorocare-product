@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcrypt';
-import jwt from 'jsonwebtoken';
+import { issueAccountToken } from '../../middleware/authMiddleware.js';
 import { getAdminForAuthDb, updateAdminLastLoginDb } from '../../models/admin/adminAuthModel.js';
 
 // Removed the fallback. The server will strictly use the .env variable.
@@ -44,16 +44,7 @@ export const adminLogin = async (req: Request, res: Response): Promise<void> => 
         await updateAdminLastLoginDb(admin.id);
 
         // Generate JWT Token including role and permissions
-        const token = jwt.sign(
-            { 
-                id: admin.id, 
-                email: admin.email, 
-                role: admin.role,
-                permissions: admin.permissions 
-            },
-            JWT_SECRET,
-            { expiresIn: '1d' }
-        );
+        const token = issueAccountToken({ id: admin.id, kind: 'admin' });
 
         res.status(200).json({
             success: true,

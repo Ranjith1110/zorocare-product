@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcrypt';
-import jwt from 'jsonwebtoken';
+import { issueAccountToken } from '../../middleware/authMiddleware.js';
 import { getCorporateForAuthDb } from '../../models/corporate/corporateAuthModel.js';
 
 // Removed the fallback. The server will strictly use the .env variable.
@@ -41,16 +41,7 @@ export const corporateLogin = async (req: Request, res: Response): Promise<void>
         }
 
         // Generate JWT Token
-        const token = jwt.sign(
-            { 
-                id: corporate.id, 
-                email: corporate.email, 
-                role: 'Corporate',
-                permissions: corporate.permissions 
-            },
-            JWT_SECRET,
-            { expiresIn: '1d' }
-        );
+        const token = issueAccountToken({ id: corporate.id, kind: 'corporate' });
 
         res.status(200).json({
             success: true,

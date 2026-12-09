@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import type { IconType } from 'react-icons';
 import {
     FiActivity,
+    FiClipboard,
     FiBriefcase,
     FiClock,
     FiCreditCard,
@@ -46,6 +47,9 @@ interface Meta {
 
 // Keyed by the last route segment, so the same destination looks the same in every portal.
 const META: Record<string, Meta> = {
+    consultations: { icon: FiActivity, short: 'Visits' },
+    prescriptions: { icon: FiClipboard, short: 'Rx' },
+    profile: { icon: FiUserPlus, short: 'Profile' },
     dashboard: { icon: FiHome, short: 'Home' },
     administration: { icon: FiShield, short: 'Admins' },
     'insurance-hub': { icon: FiBriefcase, short: 'Insurance' },

@@ -268,6 +268,10 @@ const CommonLogin: FC = () => {
                         Secure Portal • © {new Date().getFullYear()} Zorocare Platform
                     </p>
                     <div className="flex gap-4 mt-1">
+                        <button type="button" onClick={() => navigate('/doctor-login')} className="text-[11px] font-bold text-gray-400 hover:text-brand transition-colors">
+                            Doctor Login
+                        </button>
+                        <span className="text-gray-300 text-[11px]">|</span>
                         <button onClick={() => navigate('/admin-login')} className="text-[11px] font-bold text-gray-400 hover:text-brand transition-colors">
                             Admin Login
                         </button>

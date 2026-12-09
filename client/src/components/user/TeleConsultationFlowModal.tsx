@@ -1,4 +1,9 @@
-import { useState, useEffect } from 'react';
+import { bookingRules, checkFields } from '../../../../server/src/care/validationRules';
+import { useFormValidation } from '../care/formValidation';
+import { CareApiError } from '../care/careApi';
+import { useCare } from '../care/careHooks';
+import { Field, Picker } from '../care/CareUi';
+import { useRef, useState } from 'react';
 import type { FC, ReactNode } from 'react';
 import {
   FiArrowLeft, FiArrowRight, FiX, FiCheck, FiCheckCircle,
@@ -24,7 +29,6 @@ interface SpecialityOption {
   iconBg: string;
   iconColor: string;
   highlights: string[];
-  doctorImage: string;
 }
 
 const specialities: SpecialityOption[] = [
@@ -43,7 +47,6 @@ const specialities: SpecialityOption[] = [
       'Fertility, pregnancy planning',
       'PCOS, menopause & more'
     ],
-    doctorImage: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=400&q=80'
   },
   {
     id: 'cardiology',
@@ -60,7 +63,6 @@ const specialities: SpecialityOption[] = [
       'ECG & cardiac report analysis',
       'Preventive heart care plan'
     ],
-    doctorImage: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=400&q=80'
   },
   {
     id: 'orthopedics',
@@ -77,7 +79,6 @@ const specialities: SpecialityOption[] = [
       'X-ray & MRI report guidance',
       'Posture & mobility advice'
     ],
-    doctorImage: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=400&q=80'
   },
   {
     id: 'dermatology',
@@ -94,7 +95,6 @@ const specialities: SpecialityOption[] = [
       'Personalized skincare routine',
       'Prescription & follow-up care'
     ],
-    doctorImage: 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=400&q=80'
   },
   {
     id: 'ent',
@@ -111,7 +111,6 @@ const specialities: SpecialityOption[] = [
       'Allergy & breathing guidance',
       'Quick digital prescription'
     ],
-    doctorImage: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=400&q=80'
   },
   {
     id: 'gastroenterology',
@@ -128,7 +127,6 @@ const specialities: SpecialityOption[] = [
       'Liver & stomach concerns',
       'Lab test recommendations'
     ],
-    doctorImage: 'https://images.unsplash.com/photo-1582750433449-648ed127bb54?auto=format&fit=crop&w=400&q=80'
   }
 ];
 
@@ -138,6 +136,7 @@ export interface TeleConsultationFlowModalProps {
   serviceId: string;
   isSponsoredFree: boolean;
   initialBranch?: 'choose-type' | 'choose-speciality';
+  onOpenConsultation: (bookingCode: string) => void;
   onBookingSuccess: (bookingData: {
     bookingCode: string;
     serviceId: string;
@@ -152,28 +151,24 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
   serviceId,
   isSponsoredFree,
   initialBranch = 'choose-type',
-  onBookingSuccess
+  onBookingSuccess,
+  onOpenConsultation
 }) => {
   const [step, setStep] = useState<FlowStep>(initialBranch);
-  const [selectedBranch, setSelectedBranch] = useState<'gp' | 'speciality'>('gp');
+  const [selectedBranch, setSelectedBranch] = useState<'gp' | 'speciality'>(initialBranch==='choose-speciality'?'speciality':'gp');
   const [selectedSpeciality, setSelectedSpeciality] = useState<SpecialityOption>(specialities[0]);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('UPI');
-  const [bookingDate, setBookingDate] = useState<string>('Thu, Nov 14, 2026');
-  const [bookingTime, setBookingTime] = useState<string>('10:30 AM');
+  const [bookingDate, setBookingDate] = useState<string>('');
+  const [bookingTime, setBookingTime] = useState<string>('');
+  const activeSubmit=useRef(false);
+  const validation=useFormValidation();
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string>('');
   const [confirmedCode, setConfirmedCode] = useState<string>('');
   const [calendarAdded, setCalendarAdded] = useState<boolean>(false);
 
-  useEffect(() => {
-    if (isOpen) {
-      setStep(initialBranch);
-      setSelectedBranch(initialBranch === 'choose-speciality' ? 'speciality' : 'gp');
-      setErrorMsg('');
-      setConfirmedCode('');
-      setCalendarAdded(false);
-    }
-  }, [isOpen, initialBranch]);
+  const dependents=useCare<{dependents:{id:number;name:string;relation:string}[]}>('user',isOpen?'/consultations/options':null);
+  const [dependent,setDependent]=useState('');
 
   if (!isOpen) return null;
 
@@ -194,6 +189,8 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
   };
 
   const handleConfirmBooking = async () => {
+    if(activeSubmit.current||!validation.check(()=>checkFields(bookingRules,{bookingDate,bookingTime,dependentId:dependent})))return;
+    activeSubmit.current=true;
     setSubmitting(true);
     setErrorMsg('');
 
@@ -222,9 +219,10 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
           consultationType: isGP ? 'General Physician' : 'Speciality Consultation',
           speciality: isGP ? 'General Physician' : selectedSpeciality.name,
           patientName,
+          dependentId: dependent || undefined,
           bookingDate,
           bookingTime,
-          mode: 'Online (Video Call)',
+          mode: 'Online Consultation',
           paymentType: isSponsoredFree ? 'Sponsored' : 'Paid',
           paymentMethod: isSponsoredFree ? 'Insurance Sponsored' : paymentMethod,
           amount: feeAmount
@@ -233,10 +231,11 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
 
       const result = await response.json();
       if (!response.ok || !result.success) {
-        throw new Error(result.message || 'Booking failed. Please try again.');
+        throw new CareApiError(result.message || 'Booking failed. Please try again.',result.fields);
       }
 
-      const code = result.data?.booking_code || `ZC-${Math.floor(100000 + Math.random() * 900000)}`;
+      const code = result.data?.booking_code;
+      if(!code)throw new Error('The booking reference could not be confirmed. Check your history.');
       setConfirmedCode(code);
       setStep('booked');
       onBookingSuccess({
@@ -246,8 +245,10 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
         isSponsoredFree
       });
     } catch (err) {
-      setErrorMsg(errorMessage(err) || 'Unable to complete booking.');
+      if(err instanceof CareApiError&&Object.keys(err.fields).length)validation.report(err);
+      else setErrorMsg(errorMessage(err) || 'Unable to complete booking.');
     } finally {
+      activeSubmit.current=false;
       setSubmitting(false);
     }
   };
@@ -256,9 +257,13 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
     const icsContent = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
+      'PRODID:-//ZoroCare//Consultations//EN',
       'BEGIN:VEVENT',
-      `SUMMARY:Zoro Care - ${consultationTitle}`,
-      `DESCRIPTION:Booking ID: ${confirmedCode} | Mode: Online (Video Call)`,
+      'UID:'+confirmedCode+'@zorocare',
+      'DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z'),
+      'DTSTART:'+bookingDate.replaceAll('-','')+'T'+bookingTime.replace(':','')+'00',
+      'SUMMARY:ZoroCare consultation booking',
+      'DESCRIPTION:Booking ID '+confirmedCode,
       'END:VEVENT',
       'END:VCALENDAR'
     ].join('\n');
@@ -272,6 +277,7 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
     link.click();
     document.body.removeChild(link);
     setCalendarAdded(true);
+    window.setTimeout(()=>URL.revokeObjectURL(url),5000);
   };
 
   return (
@@ -316,11 +322,7 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
           {step === 'choose-type' && (
             <div className="space-y-5 animate-in fade-in duration-200">
               <div className="rounded-xl overflow-hidden bg-brand-soft border border-purple-100 p-4 text-center">
-                <img
-                  src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=600&q=80"
-                  alt="Consult a Doctor Online"
-                  className="w-full h-40 object-cover rounded-xl shadow-sm"
-                />
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-surface text-brand"><FiUser aria-hidden="true" className="h-6 w-6" /></span>
                 <h3 className="font-heading text-xl font-bold text-gray-900 mt-4">
                   Consult a Doctor Online
                 </h3>
@@ -407,11 +409,7 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
           {step === 'gp-details' && (
             <div className="space-y-5 animate-in fade-in duration-200">
               <div className="flex flex-col sm:flex-row items-center gap-4 bg-brand-soft rounded-xl p-4 border border-purple-100">
-                <img
-                  src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=300&q=80"
-                  alt="General Physician"
-                  className="w-24 h-24 rounded-xl object-cover shadow-sm shrink-0"
-                />
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-surface text-brand"><FiUser aria-hidden="true" className="h-6 w-6" /></span>
                 <ul className="space-y-2 text-[12px] font-semibold text-gray-700">
                   {[
                     'Consult for common health issues',
@@ -449,7 +447,7 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
                 onClick={() => setStep('confirm-pay')}
                 className="w-full py-3.5 px-5 rounded-full bg-primary hover:bg-primary-hover text-white text-[13px] font-bold inline-flex items-center justify-center gap-2 shadow-md shadow-primary/20 transition-all"
               >
-                {isSponsoredFree ? 'Continue to Confirm Booking' : 'Pay & Book Consultation'}
+                {isSponsoredFree ? 'Continue to Confirm Booking' : 'Continue to booking'}
                 <FiArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -501,11 +499,7 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
           {step === 'speciality-details' && (
             <div className="space-y-5 animate-in fade-in duration-200">
               <div className="flex flex-col sm:flex-row items-center gap-4 bg-brand-soft rounded-xl p-4 border border-purple-100">
-                <img
-                  src={selectedSpeciality.doctorImage}
-                  alt={selectedSpeciality.name}
-                  className="w-24 h-24 rounded-xl object-cover shadow-sm shrink-0"
-                />
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-surface text-brand"><FiUser aria-hidden="true" className="h-6 w-6" /></span>
                 <ul className="space-y-2 text-[12px] font-semibold text-gray-700">
                   {selectedSpeciality.highlights.map((point) => (
                     <li key={point} className="flex items-center gap-2">
@@ -538,7 +532,7 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
                 onClick={() => setStep('confirm-pay')}
                 className="w-full py-3.5 px-5 rounded-full bg-primary hover:bg-primary-hover text-white text-[13px] font-bold inline-flex items-center justify-center gap-2 shadow-md shadow-primary/20 transition-all"
               >
-                {isSponsoredFree ? 'Continue to Confirm Booking' : 'Pay & Book Consultation'}
+                {isSponsoredFree ? 'Continue to Confirm Booking' : 'Continue to booking'}
                 <FiArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -557,7 +551,7 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
                   </div>
                   <div>
                     <p className="text-[14px] font-bold text-gray-900">{consultationTitle}</p>
-                    <p className="text-[11px] font-medium text-gray-500">Online Consultation (Video Call)</p>
+                    <p className="text-[11px] font-medium text-gray-500">Online consultation</p>
                   </div>
                 </div>
                 <span className="font-heading text-xl font-bold text-brand">
@@ -565,39 +559,18 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
                 </span>
               </div>
 
-              {/* Date & Time Selection */}
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[11px] font-bold text-gray-500 uppercase mb-1">Preferred Date</label>
-                  <select
-                    value={bookingDate}
-                    onChange={(e) => setBookingDate(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[12px] font-bold text-gray-800 bg-surface outline-none focus:border-primary"
-                  >
-                    <option value="Thu, Nov 14, 2026">Thu, Nov 14, 2026</option>
-                    <option value="Fri, Nov 15, 2026">Fri, Nov 15, 2026</option>
-                    <option value="Sat, Nov 16, 2026">Sat, Nov 16, 2026</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-[11px] font-bold text-gray-500 uppercase mb-1">Time Slot</label>
-                  <select
-                    value={bookingTime}
-                    onChange={(e) => setBookingTime(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[12px] font-bold text-gray-800 bg-surface outline-none focus:border-primary"
-                  >
-                    <option value="10:30 AM">10:30 AM</option>
-                    <option value="11:30 AM">11:30 AM</option>
-                    <option value="02:00 PM">02:00 PM</option>
-                    <option value="05:30 PM">05:30 PM</option>
-                  </select>
-                </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field {...validation.field('bookingDate',bookingRules.bookingDate)} label="Preferred date" required type="date" value={bookingDate} onChange={e=>setBookingDate(e.target.value)} />
+                <Field {...validation.field('bookingTime',bookingRules.bookingTime)} label="Preferred time" required type="time" value={bookingTime} onChange={e=>setBookingTime(e.target.value)} />
+                <Picker {...validation.field('dependentId',bookingRules.dependentId)} label="Patient" value={dependent} empty="Myself" onChange={setDependent}
+                  options={(dependents.data?.dependents??[]).map(person=>({value:String(person.id),label:person.name+' · '+person.relation}))}/>
               </div>
 
               {/* Payment Method (Only when Paid) */}
               {!isSponsoredFree && (
                 <div className="space-y-2.5">
-                  <p className="text-[12px] font-bold text-gray-900">Payment Method</p>
+                  <p className="text-[12px] font-bold text-gray-900">Preferred payment method</p>
+                  <p className="text-xs text-fg-muted">This booking records your preference. Payment is not collected in this dialog.</p>
                   <div className="space-y-2">
                     {[
                       { id: 'UPI' as PaymentMethod, label: 'UPI (GPay / PhonePe / Paytm)', icon: <FiSmartphone className="w-4 h-4 text-emerald-600" /> },
@@ -646,7 +619,7 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
                   </>
                 ) : (
                   <>
-                    {isSponsoredFree ? 'Confirm Free Booking (₹0)' : `Pay ₹${feeAmount} & Book Now`}
+                    {isSponsoredFree ? 'Confirm Free Booking (₹0)' : 'Confirm booking request'}
                     <FiArrowRight className="w-4 h-4" />
                   </>
                 )}
@@ -668,7 +641,7 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
                   Consultation Booked!
                 </h3>
                 <p className="text-[13px] text-gray-500 font-medium mt-1">
-                  Your {consultationTitle} is confirmed.
+                  Your {consultationTitle} booking was saved. Continue to request an available doctor.
                 </p>
                 {confirmedCode && (
                   <p className="text-[11px] font-mono font-bold text-brand mt-1.5">
@@ -709,10 +682,10 @@ const TeleConsultationFlowModal: FC<TeleConsultationFlowModalProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={onClose}
+                  onClick={() => onOpenConsultation(confirmedCode)}
                   className="flex-1 py-3 px-4 rounded-full bg-primary hover:bg-primary-hover text-white text-[13px] font-bold shadow-md shadow-primary/20 transition-all"
                 >
-                  Done
+                  Continue to consultation
                 </button>
               </div>
             </div>

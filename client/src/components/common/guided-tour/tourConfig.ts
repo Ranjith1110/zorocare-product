@@ -3,10 +3,11 @@ import type { GuidedTourConfig, GuidedTourStep, PortalRole, ResolvedTour } from 
 import { PARTNER_TOURS } from './tours/partner';
 import { PLATFORM_TOURS } from './tours/platform';
 import { SERVICE_TOURS } from './tours/services';
+import { DOCTOR_TOURS } from './tours/doctor';
 import { USER_TOURS } from './tours/user';
 
 /** Every tour in the product. One list, one engine: roles are just a filter over it. */
-export const ALL_TOURS: GuidedTourConfig[] = [...PLATFORM_TOURS, ...SERVICE_TOURS, ...PARTNER_TOURS, ...USER_TOURS];
+export const ALL_TOURS: GuidedTourConfig[] = [...PLATFORM_TOURS, ...SERVICE_TOURS, ...PARTNER_TOURS, ...USER_TOURS, ...DOCTOR_TOURS];
 
 export const overviewId = (role: PortalRole) => `${role}-overview`;
 

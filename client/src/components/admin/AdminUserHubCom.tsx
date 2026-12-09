@@ -1,3 +1,4 @@
+import { accountFetch } from '../common/accountFetch';
 import { useState, useEffect } from 'react';
 import type { FC, ReactNode } from 'react';
 import {
@@ -106,7 +107,7 @@ const AdminUserHubCom: FC = () => {
     const fetchUsers = async () => {
         setLoading(true);
         try {
-            const res = await fetch(`${API_URL}/api/superadmin/users`);
+            const res = await accountFetch('admin', `${API_URL}/api/superadmin/users`);
             const data = await res.json();
             if (data.success) {
                 setUsersList(data.data);
@@ -177,7 +178,7 @@ const AdminUserHubCom: FC = () => {
     const handleDelete = async (id: number) => {
         if (!window.confirm('Are you sure you want to delete this user?')) return;
         try {
-            const res = await fetch(`${API_URL}/api/superadmin/users/${id}`, { method: 'DELETE' });
+            const res = await accountFetch('admin', `${API_URL}/api/superadmin/users/${id}`, { method: 'DELETE' });
             const data = await res.json();
             if (data.success) {
                 setSuccessMsg('User deleted successfully!');
@@ -249,7 +250,7 @@ const AdminUserHubCom: FC = () => {
 
             const payload = { ...formData, permissions };
 
-            const res = await fetch(endpoint, {
+            const res = await accountFetch('admin', endpoint, {
                 method,
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)

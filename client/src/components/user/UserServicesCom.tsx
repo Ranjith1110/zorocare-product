@@ -622,6 +622,10 @@ const UserServicesCom: FC = () => {
 
   // PAID / DISCOUNTED SERVICE: Always open the paid booking flow
   const handleBookPaidService = (service: ServiceItem) => {
+    if (service.id === 'pharmacy') {
+      navigate('/user/medicine-orders');
+      return;
+    }
     if (service.id === 'tele-consultation' || service.id === 'specialist-consult') {
       setTeleFlowConfig({
         isOpen: true,
@@ -690,7 +694,7 @@ const UserServicesCom: FC = () => {
     consultationTitle: string;
     isSponsoredFree: boolean;
   }) => {
-    showToast(`${data.consultationTitle} confirmed! Booking ID: ${data.bookingCode}`);
+    showToast(data.consultationTitle + ' booking saved.');
   };
 
   const handleLinkInsurance = (e: React.FormEvent) => {
@@ -730,14 +734,15 @@ const UserServicesCom: FC = () => {
   return (
     <div className="w-full space-y-8 pb-10 animate-in fade-in duration-500">
       {/* Tele Consultation Paid Booking Flow Modal */}
-      <TeleConsultationFlowModal
+      {teleFlowConfig.isOpen && <TeleConsultationFlowModal
         isOpen={teleFlowConfig.isOpen}
         onClose={() => setTeleFlowConfig((prev) => ({ ...prev, isOpen: false }))}
         serviceId={teleFlowConfig.serviceId}
         isSponsoredFree={false}
         initialBranch={teleFlowConfig.initialBranch}
         onBookingSuccess={handleTeleBookingSuccess}
-      />
+        onOpenConsultation={code => navigate('/user/consultations?booking=' + encodeURIComponent(code))}
+      />}
 
       {/* UNPAID SERVICE CONFIRMATION POPUP */}
       {unpaidConfirmation && (
@@ -1140,6 +1145,11 @@ const UserServicesCom: FC = () => {
           </div>
         </div>
       )}
+
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-semibold text-brand" onClick={() => navigate('/user/consultations')}>Instant Doctor Consultation</button>
+        <button type="button" className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-semibold text-brand" onClick={() => navigate('/user/medicine-orders')}>Order Medicine</button>
+      </div>
 
       {/* =========================================================
           1. PREMIUM HERO BANNER (SUBSCRIPTION / INSURANCE / INDIVIDUAL)

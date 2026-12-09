@@ -441,6 +441,10 @@ const UserHistoryCom: FC = () => {
 
   return (
     <div className="w-full space-y-7 pb-10 animate-in fade-in duration-500">
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-semibold text-brand" onClick={() => navigate('/user/consultations')}>Consultations and prescriptions</button>
+        <button type="button" className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-semibold text-brand" onClick={() => navigate('/user/medicine-orders')}>Medicine orders</button>
+      </div>
       {/* Toast Notification */}
       {toastMsg && (
         <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-3.5 rounded-xl flex items-center justify-between shadow-sm animate-in slide-in-from-top-4 duration-300">

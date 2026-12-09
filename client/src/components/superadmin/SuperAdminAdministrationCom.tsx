@@ -1,3 +1,4 @@
+import { accountFetch } from '../common/accountFetch';
 import { useState, useEffect } from 'react';
 import type { FC, ReactNode } from 'react';
 import {
@@ -61,6 +62,8 @@ const defaultPermissions = {
   manageInsurance: true,
   manageCorporate: true,
   manageServices: true,
+  clinicalAccess: false,
+  verifyPharmacyOrders: false,
   createClinic: true,
   clinicDashboard: true,
   clinicBookings: true,
@@ -103,7 +106,7 @@ const SuperAdminAdministrationCom: FC = () => {
   const fetchAdmins = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${API_URL}/api/superadmin/admins`);
+      const res = await accountFetch('superadmin', `${API_URL}/api/superadmin/admins`);
       const data = await res.json();
       if (data.success) {
         setAdminUsers(data.data);
@@ -118,7 +121,7 @@ const SuperAdminAdministrationCom: FC = () => {
   const fetchActivities = async () => {
     setActivitiesLoading(true);
     try {
-      const res = await fetch(`${API_URL}/api/superadmin/admins/activities`);
+      const res = await accountFetch('superadmin', `${API_URL}/api/superadmin/admins/activities`);
       const data = await res.json();
       if (data.success) {
         setActivities(data.data);
@@ -176,7 +179,7 @@ const SuperAdminAdministrationCom: FC = () => {
   const handleDelete = async (id: number) => {
     if (!window.confirm('Are you sure you want to delete this admin user?')) return;
     try {
-      const res = await fetch(`${API_URL}/api/superadmin/admins/${id}`, { method: 'DELETE' });
+      const res = await accountFetch('superadmin', `${API_URL}/api/superadmin/admins/${id}`, { method: 'DELETE' });
       const data = await res.json();
       if (data.success) {
         fetchAdmins();
@@ -225,7 +228,7 @@ const SuperAdminAdministrationCom: FC = () => {
         permissions
       };
 
-      const res = await fetch(endpoint, {
+      const res = await accountFetch('superadmin', endpoint, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -773,6 +776,14 @@ const SuperAdminAdministrationCom: FC = () => {
                     <div className="flex items-center justify-between">
                       <span className="text-[12px] text-gray-600 font-medium">Manage Services Catalog</span>
                       <ToggleSwitch checked={permissions.manageServices} onChange={(c) => handleToggle('manageServices', c)} theme="purple" />
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-[12px] font-medium text-fg-muted">Access assigned clinical records</span>
+                      <ToggleSwitch checked={permissions.clinicalAccess} onChange={(c) => handleToggle('clinicalAccess', c)} theme="purple" />
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-[12px] font-medium text-fg-muted">Verify pharmacy prescriptions</span>
+                      <ToggleSwitch checked={permissions.verifyPharmacyOrders} onChange={(c) => handleToggle('verifyPharmacyOrders', c)} theme="purple" />
                     </div>
                   </div>
                 </div>

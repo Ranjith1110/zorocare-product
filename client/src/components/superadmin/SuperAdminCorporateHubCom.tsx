@@ -1,3 +1,4 @@
+import { accountFetch } from '../common/accountFetch';
 import { useState, useEffect } from 'react';
 import type { FC, ReactNode } from 'react';
 import {
@@ -122,7 +123,7 @@ const SuperAdminCorporateHubCom: FC = () => {
   const fetchCorporates = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${API_URL}/api/superadmin/corporates`);
+      const res = await accountFetch('superadmin', `${API_URL}/api/superadmin/corporates`);
       const data = await res.json();
       if (data.success) {
         setCorporates(data.data);
@@ -194,7 +195,7 @@ const SuperAdminCorporateHubCom: FC = () => {
   const handleDelete = async (id: number) => {
     if (!window.confirm('Are you sure you want to delete this corporate?')) return;
     try {
-      const res = await fetch(`${API_URL}/api/superadmin/corporates/${id}`, { method: 'DELETE' });
+      const res = await accountFetch('superadmin', `${API_URL}/api/superadmin/corporates/${id}`, { method: 'DELETE' });
       const data = await res.json();
       if (data.success) {
         setSuccessMsg('Corporate deleted successfully!');
@@ -273,7 +274,7 @@ const SuperAdminCorporateHubCom: FC = () => {
         logo_url: logoBase64
       };
 
-      const res = await fetch(endpoint, {
+      const res = await accountFetch('superadmin', endpoint, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)

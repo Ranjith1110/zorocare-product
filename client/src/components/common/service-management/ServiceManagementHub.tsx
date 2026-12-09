@@ -1,3 +1,6 @@
+import { useLocation } from 'react-router-dom';
+import { mountingRole } from '../../care/careApi';
+import { useCare } from '../../care/careHooks';
 import { useEffect, useMemo, useState } from 'react';
 import type { FC } from 'react';
 import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiChevronRight, FiGrid, FiList } from 'react-icons/fi';
@@ -26,20 +29,31 @@ const ServiceManagementHub: FC = () => {
   const [status, setStatus] = useState('All Status');
   const [sort, setSort] = useState<SortKey>('Default');
 
+  const role = mountingRole(useLocation().pathname);
+  const consultationCounts = useCare<{doctors:number;total:number}>(role,active?null:'/consultations/summary');
+  const medicineCounts = useCare<{stores:number;orders:number}>(role,active?null:'/orders/overview');
+
   useEffect(() => {
     if (active) window.scrollTo({ top: 0, behavior: 'auto' });
   }, [active]);
 
   const services = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = CATALOG_SERVICES.filter(
+    const records = CATALOG_SERVICES.map(service=>{
+      if(service.name==='Instant Doctor Consultation') return {...service,stat1Value:consultationCounts.data?.doctors.toLocaleString()??'—',
+        stat2Value:consultationCounts.data?.total.toLocaleString()??'—'};
+      if(service.name==='Order Medicine') return {...service,stat1Value:medicineCounts.data?.stores.toLocaleString()??'—',
+        stat2Value:medicineCounts.data?.orders.toLocaleString()??'—'};
+      return service;
+    });
+    const list = records.filter(
       (s) => (status === 'All Status' || s.status === status) && (!q || `${s.name} ${s.desc}`.toLowerCase().includes(q)),
     );
     if (sort === 'Newest') return [...list].sort((a, b) => b.id - a.id);
     if (sort === 'Most active') return [...list].sort((a, b) => toNumber(b.stat2Value) - toNumber(a.stat2Value));
     if (sort === 'Name A-Z') return [...list].sort((a, b) => a.name.localeCompare(b.name));
     return list;
-  }, [query, status, sort]);
+  }, [query, status, sort, consultationCounts.data, medicineCounts.data]);
 
   const openByName = (name: string) => {
     const s = CATALOG_SERVICES.find((x) => x.name === name);

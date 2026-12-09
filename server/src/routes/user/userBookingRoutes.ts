@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { authenticateJWT } from '../../middleware/authMiddleware.js';
+import { authenticateJWT, requireRole } from '../../middleware/authMiddleware.js';
 import {
     getUserBookings,
     createUserBooking,
@@ -8,7 +8,7 @@ import {
 
 const router = Router();
 
-router.use(authenticateJWT);
+router.use(authenticateJWT, requireRole('user'));
 
 router.get('/', getUserBookings);
 router.post('/', createUserBooking);

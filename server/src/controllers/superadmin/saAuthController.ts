@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcrypt';
-import jwt from 'jsonwebtoken';
+import { issueAccountToken } from '../../middleware/authMiddleware.js';
 import pool from '../../config/db.js';
 
 // Removed the fallback. The server will strictly use the .env variable.
@@ -40,11 +40,7 @@ export const superAdminLogin = async (req: Request, res: Response): Promise<void
             return;
         }
 
-        const token = jwt.sign(
-            { id: admin.id, email: admin.email, role: admin.role },
-            JWT_SECRET,
-            { expiresIn: '1d' }
-        );
+        const token = issueAccountToken({ id: admin.id, kind: 'superadmin' });
 
         res.status(200).json({
             success: true,

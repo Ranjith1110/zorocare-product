@@ -23,6 +23,7 @@ export const ROLE_META: Record<PortalRole, RoleMeta> = {
     admin: { base: '/admin', label: 'Admin', userKey: 'admin_user', permissionsKey: 'admin_permissions' },
     insurance: { base: '/insurance', label: 'Insurance Broker', userKey: 'insurance_user', permissionsKey: 'insurance_permissions' },
     corporate: { base: '/corporate', label: 'Corporate', userKey: 'corporate_user', permissionsKey: 'corporate_permissions' },
+    doctor: { base: '/doctor', label: 'Doctor', userKey: 'doctor_user', allAccess: true },
     user: { base: '/user', label: 'User', userKey: 'user_data', permissionsKey: 'user_permissions' },
 };
 

@@ -15,7 +15,8 @@ interface ServiceDetailShellProps {
   activeTab: string;
   onTabChange: (id: string) => void;
   /** Label of the outbound "view" action, e.g. "View Public Page". */
-  viewLabel: string;
+  viewLabel?: string;
+  live?: boolean;
   children: ReactNode;
 }
 
@@ -24,7 +25,7 @@ interface ServiceDetailShellProps {
  * tab panel. Tabs are underlined on desktop (>=1024px) and become a swipeable, snap-scrolling pill
  * bar on tablets and phones. There is no sidebar at any breakpoint.
  */
-const ServiceDetailShell: FC<ServiceDetailShellProps> = ({ service, kpis, tabs, activeTab, onTabChange, viewLabel, children }) => {
+const ServiceDetailShell: FC<ServiceDetailShellProps> = ({ service, kpis, tabs, activeTab, onTabChange, viewLabel, live, children }) => {
   const accent = ACCENTS[service.accent];
   const Icon = service.icon;
   const listRef = useRef<HTMLDivElement>(null);
@@ -33,7 +34,7 @@ const ServiceDetailShell: FC<ServiceDetailShellProps> = ({ service, kpis, tabs, 
   // Keep the active tab visible when the bar scrolls (phones/tablets).
   useEffect(() => {
     const el = listRef.current?.querySelector<HTMLElement>('[aria-selected="true"]');
-    el?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+    el?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }, [activeTab]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -60,18 +61,18 @@ const ServiceDetailShell: FC<ServiceDetailShellProps> = ({ service, kpis, tabs, 
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
               <h2 className="font-heading text-[18px] font-bold leading-tight text-fg sm:text-[20px]">{service.name}</h2>
               <StatusBadge status={service.status} />
-              <SampleDataBadge />
+              {!live && <SampleDataBadge />}
             </div>
             <p className="mt-1 text-[12px] leading-snug text-fg-muted max-sm:line-clamp-2 sm:text-[13px]">{service.desc}</p>
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        {!live && <div className="flex shrink-0 items-center gap-2">
           <Button data-tour="svc-view-action" variant="neutral" className="flex-1 sm:flex-none" icon={<FiExternalLink className="h-4 w-4" />}>{viewLabel}</Button>
           <Button variant="neutral" className="!w-10 shrink-0 !px-0" aria-label="More actions" icon={<FiMoreVertical className="h-4 w-4" />}>{null}</Button>
-        </div>
+        </div>}
       </header>
 
-      <dl data-tour="svc-kpis" className="m-0 grid grid-cols-2 divide-x divide-line border-b border-line lg:grid-cols-4 max-lg:[&>div:nth-child(n+3)]:border-t max-lg:[&>div:nth-child(n+3)]:border-line">
+      {kpis.length > 0 && <dl data-tour="svc-kpis" className="m-0 grid grid-cols-2 divide-x divide-line border-b border-line lg:grid-cols-4 max-lg:[&>div:nth-child(n+3)]:border-t max-lg:[&>div:nth-child(n+3)]:border-line">
         {kpis.map((kpi) => {
           const KIcon = kpi.icon;
           const down = kpi.trend.trim().startsWith('-');
@@ -92,7 +93,7 @@ const ServiceDetailShell: FC<ServiceDetailShellProps> = ({ service, kpis, tabs, 
             </div>
           );
         })}
-      </dl>
+      </dl>}
 
       <div className="border-b-0 lg:border-b lg:border-line lg:px-5">
         <div data-tour="svc-tabs"

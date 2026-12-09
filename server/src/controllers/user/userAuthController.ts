@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcrypt';
-import jwt from 'jsonwebtoken';
+import { issueAccountToken } from '../../middleware/authMiddleware.js';
 import { getUserForAuthDb } from '../../models/user/userAuthModel.js';
 
 // Removed the fallback. The server will strictly use the .env variable.
@@ -41,17 +41,7 @@ export const userLogin = async (req: Request, res: Response): Promise<void> => {
         }
 
         // Generate JWT Token
-        const token = jwt.sign(
-            { 
-                id: user.id, 
-                email: user.email, 
-                role: 'User',
-                type: user.type, // e.g., 'Corporate', 'Insurance', 'Direct'
-                permissions: user.permissions 
-            },
-            JWT_SECRET,
-            { expiresIn: '1d' }
-        );
+        const token = issueAccountToken({ id: user.id, kind: 'user' });
 
         res.status(200).json({
             success: true,

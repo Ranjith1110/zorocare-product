@@ -2,6 +2,9 @@ import type { FC } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { ProtectedRoute } from './ProtectedRoute';
 
+import { DoctorLogin, DoctorLayout, DoctorOverview, DoctorConsultations, DoctorPrescriptions, DoctorProfile } from '../components/care/DoctorPortal';
+import { UserConsultations, UserMedicineOrders } from '../components/care/UserCare';
+
 // Layouts
 import SuperAdminLayout from '../layouts/SuperAdminLayout';
 import AdminLayout from '../layouts/AdminLayout';
@@ -86,6 +89,7 @@ export const AppRoutes: FC = () => {
               localStorage.getItem('insurance_auth') === 'true' ? <Navigate to="/insurance/dashboard" replace /> :
                 localStorage.getItem('corporate_auth') === 'true' ? <Navigate to="/corporate/dashboard" replace /> :
                   localStorage.getItem('user_auth') === 'true' ? <Navigate to="/user/dashboard" replace /> :
+                  (localStorage.getItem('doctor_auth') === 'true' && sessionStorage.getItem('doctor_token')) ? <Navigate to="/doctor/dashboard" replace /> :
                     <Navigate to="/login" replace />
         }
       />
@@ -94,6 +98,14 @@ export const AppRoutes: FC = () => {
       <Route path="/login" element={<CommonLogin />} />
       <Route path="/super-admin-login" element={<SuperAdminLogin />} />
       <Route path="/admin-login" element={<AdminLogin />} />
+      <Route path="/doctor-login" element={<DoctorLogin />} />
+      <Route path="/doctor" element={<ProtectedRoute authKey="doctor_auth" redirectTo="/doctor-login"><DoctorLayout /></ProtectedRoute>}>
+        <Route index element={<Navigate to="dashboard" replace />} />
+        <Route path="dashboard" element={<DoctorOverview />} />
+        <Route path="consultations" element={<DoctorConsultations />} />
+        <Route path="prescriptions" element={<DoctorPrescriptions />} />
+        <Route path="profile" element={<DoctorProfile />} />
+      </Route>
 
       {/* Protected Super Admin Routes */}
       <Route
@@ -146,6 +158,8 @@ export const AppRoutes: FC = () => {
         <Route path="dependents" element={<UserDependents />} />
         <Route path="smart-ring" element={<UserSmartRing />} />
         <Route path="services" element={<UserServices />} />
+        <Route path="consultations" element={<UserConsultations />} />
+        <Route path="medicine-orders" element={<UserMedicineOrders />} />
         <Route path="subscription" element={<UserSubcription />} />
         <Route path="history" element={<UserHistory />} />
       </Route>
