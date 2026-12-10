@@ -4,6 +4,8 @@ import { ProtectedRoute } from './ProtectedRoute';
 
 import { DoctorLogin, DoctorLayout, DoctorOverview, DoctorConsultations, DoctorPrescriptions, DoctorProfile } from '../components/care/DoctorPortal';
 import { UserConsultations, UserMedicineOrders } from '../components/care/UserCare';
+import { UserHealthCheckups } from '../components/care/UserHealth';
+import { UserAmbulance, UserClinics, UserNri, UserOptical } from '../components/care/UserPartnerServices';
 
 // Layouts
 import SuperAdminLayout from '../layouts/SuperAdminLayout';
@@ -160,6 +162,12 @@ export const AppRoutes: FC = () => {
         <Route path="services" element={<UserServices />} />
         <Route path="consultations" element={<UserConsultations />} />
         <Route path="medicine-orders" element={<UserMedicineOrders />} />
+        <Route path="health-checkups" element={<UserHealthCheckups />} />
+        <Route path="ambulance" element={<UserAmbulance />} />
+        <Route path="dental" element={<UserClinics service="dental" />} />
+        <Route path="eye" element={<UserClinics service="eye" />} />
+        <Route path="optical" element={<UserOptical />} />
+        <Route path="nri" element={<UserNri />} />
         <Route path="subscription" element={<UserSubcription />} />
         <Route path="history" element={<UserHistory />} />
       </Route>

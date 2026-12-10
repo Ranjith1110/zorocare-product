@@ -6,11 +6,10 @@ export interface CatalogService {
   id: number;
   name: string;
   desc: string;
-  status: 'Active' | 'Inactive';
+  /** Whether this service has a backend module. Services without one show no figures and no records. */
+  connected: boolean;
   stat1Label: string;
-  stat1Value: string;
   stat2Label: string;
-  stat2Value: string;
   icon: IconType;
   accent: AccentKey;
 }

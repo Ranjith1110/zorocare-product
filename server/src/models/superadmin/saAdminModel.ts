@@ -10,7 +10,7 @@ export interface AdminPayload {
     permissions: any;
 }
 
-// Ensure the security activities table exists
+// Creates the security activities table. Called once at startup by db/legacyInit.ts, never from a request.
 export const initActivityTable = async () => {
     const query = `
         CREATE TABLE IF NOT EXISTS admin_activities (
@@ -26,7 +26,6 @@ export const initActivityTable = async () => {
 
 export const logActivityDb = async (adminName: string, action: string, role = 'Super Admin') => {
     try {
-        await initActivityTable();
         const query = 'INSERT INTO admin_activities (admin_name, action, role) VALUES ($1, $2, $3)';
         await pool.query(query, [adminName, action, role]);
     } catch (err) {
@@ -35,7 +34,6 @@ export const logActivityDb = async (adminName: string, action: string, role = 'S
 };
 
 export const getRecentActivitiesDb = async () => {
-    await initActivityTable();
     const query = `
         SELECT id, admin_name, action, role, created_at 
         FROM admin_activities 

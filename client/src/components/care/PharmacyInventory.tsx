@@ -6,12 +6,13 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import Button from '../common/Button';
 import { DataTable,Td,Tr } from '../common/service-management/serviceUi';
-import { care,careBlob,downloadFile,encodeFile,money,query } from './careApi';
+import { care,careBlob,downloadFile,encodeFile,formatDate,money,query } from './careApi';
 import type { Account,Paged } from './careApi';
 import { useCare,useCareAction,useFilters } from './careHooks';
 import type { InventoryItem,Store } from './careTypes';
 import { Badge, Dialog, Field, Notice, Pages, Picker } from './CareUi';
 import { options } from './display';
+import { RemovalDialog } from './RemovalDialog';
 
 const fields=[['name','Medicine name'],['generic','Generic name'],['brand','Brand'],['category','Category'],
     ['manufacturer','Manufacturer'],['strength','Strength'],['form','Dosage form'],['pack','Pack size'],
@@ -53,6 +54,9 @@ export function PharmacyInventory({role,store,close}:{role:Account;store:Store;c
     const {filters,applied,set,page,issues}=useFilters();
     const list=useCare<Paged<InventoryItem>>(role,'/inventory'+query({...applied,store:store.id}));
     const [edit,setEdit]=useState<{item:InventoryItem|null}>();
+    const [viewing,setViewing]=useState<InventoryItem>();
+    const [removing,setRemoving]=useState<InventoryItem>();
+    const detail=useCare<InventoryItem&{created_at:string;updated_at:string}>(role,viewing?'/inventory/'+store.id+'/'+viewing.id:null);
     const [upload,setUpload]=useState(false);
     const [errors,setErrors]=useState<{row:number;column:string;value:string;message:string}[]>([]);
     const [file,setFile]=useState<File>();
@@ -92,10 +96,27 @@ export function PharmacyInventory({role,store,close}:{role:Account;store:Store;c
                 <Td>{i.category}</Td><Td>{i.batch||'—'}<span className="block text-xs text-fg-muted">{i.expiry?.slice(0,10)||'—'}</span></Td>
                 <Td>{money(i.mrp)}</Td><Td>{money(i.price)}</Td><Td>{i.stock} {i.stock<=5&&<Badge value={i.stock?'low_stock':'out_of_stock'}/>}</Td>
                 <Td><Badge value={i.active?'active':'inactive'}/>{i.requires_rx&&<span className="block text-xs text-fg-muted">Prescription required</span>}</Td>
-                <Td><Button variant="neutral" onClick={()=>setEdit({item:i})}>View or edit</Button></Td>
+                <Td><Button variant="neutral" onClick={()=>setViewing(i)}>View</Button></Td>
             </Tr>)}
         </DataTable><Pages page={page} more={list.data.hasMore} go={v=>set('page',v)}/></>}
-        {edit&&<InventoryForm role={role} store={store} item={edit.item} close={()=>setEdit(undefined)} saved={list.reload}/>}
+        {viewing&&!edit&&!removing&&<Dialog title={viewing.name} onClose={()=>setViewing(undefined)}>
+            <Notice loading={detail.loading} error={detail.error}/>
+            {detail.data&&<>
+                <div className="mb-3 flex flex-wrap gap-2"><Badge value={detail.data.active?'active':'inactive'}/>{detail.data.requires_rx&&<Badge value="prescription required"/>}
+                    {detail.data.stock<=5&&<Badge value={detail.data.stock?'low_stock':'out_of_stock'}/>}</div>
+                <dl className="grid gap-3 sm:grid-cols-2">{([['Store',store.name],['Generic name',detail.data.generic],['Brand',detail.data.brand],['Category',detail.data.category],
+                    ['Manufacturer',detail.data.manufacturer],['Strength',detail.data.strength],['Dosage form',detail.data.form],['Pack size',detail.data.pack],
+                    ['Batch number',detail.data.batch],['Expiry date',detail.data.expiry?.slice(0,10)],['MRP',money(detail.data.mrp)],['Selling price',money(detail.data.price)],
+                    ['Available quantity',detail.data.stock],['Created',formatDate(detail.data.created_at)],['Updated',formatDate(detail.data.updated_at)]] as const).map(([label,value])=>
+                    <div key={label} className="min-w-0"><dt className="text-xs text-fg-muted">{label}</dt><dd className="break-words text-sm text-fg">{String(value??'')||'—'}</dd></div>)}</dl>
+                <div className="mt-4 flex flex-wrap gap-2">
+                    <Button variant="neutral" onClick={()=>setEdit({item:detail.data??viewing})}>Edit</Button>
+                    <Button variant="danger" onClick={()=>setRemoving(detail.data??viewing)}>Delete</Button>
+                </div></>}
+        </Dialog>}
+        {removing&&<RemovalDialog role={role} path={'/inventory/'+store.id+'/'+removing.id} noun="medicine listing" onClose={()=>setRemoving(undefined)}
+            onDone={()=>{setRemoving(undefined);setViewing(undefined);list.reload();}}/>}
+        {edit&&<InventoryForm role={role} store={store} item={edit.item} close={()=>setEdit(undefined)} saved={()=>{setViewing(undefined);list.reload();}}/>}
         {upload&&<Dialog title="Bulk upload medicines" onClose={()=>setUpload(false)}>
             <form noValidate className="space-y-3" onSubmit={e=>void importFile(e)}>
                 <p className="text-sm text-fg-muted">The import is applied only when every row passes validation.</p>

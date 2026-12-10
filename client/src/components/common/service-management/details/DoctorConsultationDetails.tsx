@@ -7,7 +7,7 @@ const tabs=['Overview','Doctors','Consultations','Prescription Templates','Presc
 
 export default function DoctorConsultationDetails({service}:ServiceDetailProps) {
     const [tab,setTab]=useState('Overview');
-    return <ServiceDetailShell live service={service} kpis={[]} tabs={tabs} activeTab={tab} onTabChange={setTab}>
+    return <ServiceDetailShell service={service} kpis={[]} tabs={tabs} activeTab={tab} onTabChange={setTab}>
         <ConsultationManagement tab={tab}/>
     </ServiceDetailShell>;
 }

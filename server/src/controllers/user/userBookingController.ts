@@ -73,6 +73,10 @@ export const createUserBooking = async (req: AuthenticatedRequest, res: Response
             return;
         }
 
+        if (serviceId==='full-body-checkup') {
+            res.status(409).json({ success:false, message:'Book health checkups from the Health Checkup page.' });
+            return;
+        }
         const isConsultation=serviceId==='tele-consultation'||serviceId==='specialist-consult';
         const validated=isConsultation?checkFields({
             serviceTitle:textRule('Consultation title',150),consultationType:textRule('Consultation type',80),

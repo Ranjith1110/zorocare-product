@@ -111,6 +111,13 @@ export const cancelUserBookingDb = async (
                 throw new BookingLinkedError();
             }
         }
+        const health = await db.query("SELECT to_regclass('care_health_bookings') AS table_name");
+        if (health.rows[0].table_name) {
+            const linked = await db.query("SELECT 1 FROM care_health_bookings WHERE booking_id=$1 AND status NOT IN ('cancelled','completed')",[bookingId]);
+            if (linked.rowCount) {
+                throw new BookingLinkedError();
+            }
+        }
         const result = await db.query("UPDATE user_service_bookings SET status='Cancelled' WHERE id=$1 AND user_id=$2 RETURNING *",[bookingId,userId]);
         await db.query('COMMIT');
         return result.rows[0] || null;

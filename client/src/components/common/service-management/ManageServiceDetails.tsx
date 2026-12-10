@@ -9,8 +9,8 @@ import HealthCheckupDetails from './details/HealthCheckupDetails';
 import NRIServicesDetails from './details/NRIServicesDetails';
 import OpticalServicesDetails from './details/OpticalServicesDetails';
 import OrderMedicineDetails from './details/OrderMedicineDetails';
+import UnconnectedServiceDetails from './details/UnconnectedServiceDetails';
 import WellnessProgramsDetails from './details/WellnessProgramsDetails';
-import { Panel } from './serviceUi';
 import type { ServiceData } from './serviceTypes';
 
 /**
@@ -41,12 +41,7 @@ const ManageServiceDetails: FC<{ service: ServiceData | null }> = ({ service }) 
     case 'Optical Services':
       return <OpticalServicesDetails service={service} />;
     default:
-      return (
-        <Panel className="p-6 text-center">
-          <h3 className="mb-1 text-lg font-semibold text-fg">{service.name}</h3>
-          <p className="text-[13px] text-fg-muted">The detailed management module for this service is under construction.</p>
-        </Panel>
-      );
+      return <UnconnectedServiceDetails service={service} />;
   }
 };
 

@@ -2,13 +2,21 @@
 const MiB = 1024 * 1024;
 const jpeg={jpg:['image/jpeg'],jpeg:['image/jpeg']};
 const png={png:['image/png']};
+const webp={webp:['image/webp']};
 const documents={pdf:['application/pdf'],...jpeg,...png};
 
 export const uploadRules = {
     photo:{label:'Doctor photo',types:{...jpeg,...png},maxBytes:MiB,guidance:'Recommended: 512 × 512 px.'},
     signature:{label:'Doctor signature',types:{...png,...jpeg},maxBytes:MiB,guidance:'Recommended: 600 × 200 px with a clear transparent or white background.'},
+    packageImage:{label:'Package image',types:{...jpeg,...png,...webp},maxBytes:2*MiB,guidance:'Recommended: 1200 × 800 px (3:2).'},
+    programImage:{label:'Program image',types:{...jpeg,...png,...webp},maxBytes:2*MiB,guidance:'Recommended: 1200 × 800 px (3:2).'},
     certificate:{label:'Medical certificate',types:documents,maxBytes:2*MiB,guidance:'Choose a clear, readable document. A4 is recommended.'},
     document:{label:'Pharmacy licence',types:documents,maxBytes:2*MiB,guidance:'Choose a clear, readable document. A4 is recommended.'},
+    partnerImage:{label:'Partner image / logo',types:{...jpeg,...png,...webp},maxBytes:2*MiB,guidance:'Recommended: 1200 × 800 px (3:2) for a photo, or 512 × 512 px for a logo.'},
+    partnerDocument:{label:'Registration document',types:documents,maxBytes:2*MiB,guidance:'Choose a clear, readable document. A4 is recommended.'},
+    nriImage:{label:'NRI package image',types:{...jpeg,...png,...webp},maxBytes:2*MiB,guidance:'Recommended: 1200 × 800 px (3:2).'},
+    lensImage:{label:'Lens image',types:{...jpeg,...png,...webp},maxBytes:2*MiB,guidance:'Recommended: 800 × 800 px (1:1).'},
+    prescription:{label:'Optical prescription',types:documents,maxBytes:2*MiB,guidance:'Choose a clear, readable document.'},
     inventory:{label:'Inventory file',types:{
         xlsx:['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/zip'],
         csv:['text/csv','application/csv','text/plain','application/vnd.ms-excel'],

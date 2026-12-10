@@ -140,3 +140,11 @@ export function DateFilters({set,start,end,issues}:{set:(key:string,value:string
     return <><Field label="From" error={issues?.start} type="date" value={start} onChange={e=>set('start',e.target.value)} />
         <Field label="To" error={issues?.end} type="date" value={end} onChange={e=>set('end',e.target.value)} /></>;
 }
+
+/** Compact read-only label and value grid used by every View dialog. */
+export function Facts({items}:{items:readonly (readonly [string,ReactNode])[]}) {
+    return <dl className="grid gap-3 sm:grid-cols-2">{items.map(([label,value])=><div key={label} className="min-w-0">
+        <dt className="text-xs text-fg-muted">{label}</dt>
+        <dd className="break-words text-sm text-fg">{value===null||value===undefined||value===''?'—':value}</dd>
+    </div>)}</dl>;
+}

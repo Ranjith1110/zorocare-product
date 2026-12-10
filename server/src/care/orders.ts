@@ -188,11 +188,11 @@ orders.put('/:id/status',endpoint(async(req,res)=>{
 export const orderSummary=Router();
 orderSummary.get('/',endpoint(async(req,res)=>{
     const operator=scopedAdminId(req.user);
-    const {rows}=await pool.query(`WITH stores AS (SELECT id,active FROM care_stores WHERE ($1::integer IS NULL OR operator_id=$1)),
+    const {rows}=await pool.query(`WITH stores AS (SELECT id,active FROM care_stores WHERE ($1::integer IS NULL OR operator_id=$1) AND archived_at IS NULL),
         orders AS (SELECT o.status FROM care_orders o JOIN stores s ON s.id=o.store_id)
         SELECT (SELECT count(*)::integer FROM stores) AS stores,(SELECT count(*)::integer FROM stores WHERE active) AS active_stores,
         (SELECT count(*)::integer FROM care_inventory i JOIN stores s ON s.id=i.store_id
-            WHERE s.active AND i.active AND i.stock>0 AND (i.expiry IS NULL OR i.expiry>=current_date)) AS listings,
+            WHERE s.active AND i.active AND i.archived_at IS NULL AND i.stock>0 AND (i.expiry IS NULL OR i.expiry>=current_date)) AS listings,
         count(*)::integer AS orders,count(*) FILTER (WHERE status='pending')::integer AS pending,
         count(*) FILTER (WHERE status='processing')::integer AS processing,
         count(*) FILTER (WHERE status='delivered')::integer AS delivered,

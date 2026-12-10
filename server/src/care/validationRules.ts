@@ -137,7 +137,7 @@ export function dateRange(start: unknown, end: unknown) {
     return values;
 }
 
-function reference(label: string, max: number): Rule<string> {
+export function reference(label: string, max: number): Rule<string> {
     return value => {
         const reference = textRule(label,max,false,{meaningful:true})(value).toUpperCase();
         if (!/[\p{N}]/u.test(reference) && !/^\p{L}[\p{L}\p{M}. /_:#()-]*\p{L}$/u.test(reference)) {
@@ -155,7 +155,7 @@ function gstRule(value: unknown) {
     return gst;
 }
 
-function coordinate(label: string, limit: number): Rule<number|null> {
+export function coordinate(label: string, limit: number): Rule<number|null> {
     return value=>{
         if (value==null || (typeof value==='string' && !value.trim())) return null;
         const numeric = typeof value==='string' && /^-?\d+(?:\.\d{1,6})?$/.test(value.trim())?Number(value.trim()):value;
@@ -166,7 +166,7 @@ function coordinate(label: string, limit: number): Rule<number|null> {
     };
 }
 
-function hoursRule(value: unknown) {
+export function hoursRule(value: unknown) {
     const hours=textRule('Operating hours',160,false,{meaningful:true})(value);
     for (const match of hours.matchAll(/\b(\d+):(\d+)(?:\s*(am|pm)\b)?/gi)) {
         const hour=Number(match[1]);

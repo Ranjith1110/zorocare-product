@@ -6,6 +6,7 @@ import { parse } from 'csv-parse/sync';
 import yauzl from 'yauzl';
 import type { PoolClient } from 'pg';
 import pool from '../config/db.js';
+import { removalRoutes } from './lifecycle.js';
 import { CareError, choice, download, endpoint, event, input, integer, limited, page, pin, respond, scopedAdminId, text, transaction } from './core.js';
 import type { Input } from './core.js';
 import { manageStore } from './stores.js';
@@ -115,7 +116,7 @@ inventory.get('/',endpoint(async(req,res)=>{
     const p=page(req);
     const category=text(req.query.category,'Category',100,true,'category');
     const stock=choice(req.query.stock??'',['','available','low','out','expired'],'Stock filter','stock');
-    const {rows}=await pool.query('SELECT '+select+` FROM care_inventory i WHERE store_id=$1
+    const {rows}=await pool.query('SELECT '+select+` FROM care_inventory i WHERE store_id=$1 AND archived_at IS NULL
         AND (name ILIKE $2 OR generic ILIKE $2 OR brand ILIKE $2 OR batch ILIKE $2)
         AND ($3='' OR category ILIKE $3)
         AND ($4='' OR ($4='available' AND active AND stock>0 AND (expiry IS NULL OR expiry>=current_date))
@@ -227,6 +228,16 @@ inventory.put('/:store/:id',endpoint(async(req,res)=>{
     });
     respond(res,{id});
 }));
+
+inventory.get('/:store/:id',endpoint(async(req,res)=>{
+    const store=integer(req.params.store,'Store ID');
+    const id=integer(req.params.id,'Medicine ID');
+    const manageable=await manageStore(pool,store,scopedAdminId(req.user));
+    const {rows}=await pool.query('SELECT '+select+',created_at,updated_at FROM care_inventory i WHERE i.id=$1 AND i.store_id=$2 AND i.archived_at IS NULL',[id,store]);
+    if(!rows[0]) throw new CareError(404,'Medicine not found.');
+    respond(res,{...rows[0],store_name:manageable.name});
+}));
+removalRoutes(inventory,'inventory','/:store/:id',req=>({ id:integer(req.params.id,'Medicine ID'), extra:integer(req.params.store,'Store ID') }));
 
 export const pharmacyCatalog=Router();
 pharmacyCatalog.get('/',endpoint(async(req,res)=>{

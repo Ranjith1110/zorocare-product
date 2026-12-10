@@ -21,14 +21,7 @@ process.env.DATABASE_URL='';
 process.env.JWT_SECRET=randomUUID()+randomUUID();
 const {default:pool}=await import('../src/config/db.js');
 const {app}=await import('../src/app.js');
-const {migrateCare}=await import('../src/care/migrate.js');
-const {initSuperAdminDb}=await import('../src/models/superadmin/saAuthModel.js');
-const {initUsersDb}=await import('../src/models/superadmin/saUserModel.js');
-const {initUserDependentsDb}=await import('../src/models/user/userDependentModel.js');
-const {initUserBookingsDb}=await import('../src/models/user/userBookingModel.js');
-const {initUserSubscriptionsDb}=await import('../src/models/user/userSubscriptionModel.js');
-const {initCorporateDb}=await import('../src/models/superadmin/saCorporateModel.js');
-const {initInsuranceBrokersDb}=await import('../src/models/superadmin/saInsuranceBrokerModel.js');
+const {initializeDatabase}=await import('../src/db/initialize.js');
 
 const fixturePassword='Synthetic-test-password-2026';
 const png={name:'fixture.png',mime:'image/png',data:(await sharp({create:{width:12,height:12,channels:3,background:'black'}}).png().toBuffer()).toString('base64')};
@@ -46,9 +39,8 @@ try {
     const address=listening.address();
     if(!address||typeof address==='string') throw new Error('Isolated API is unavailable.');
     const base='http://127.0.0.1:'+address.port;
-    for(const init of [initSuperAdminDb,initUsersDb,initUserDependentsDb,initUserBookingsDb,initUserSubscriptionsDb,initCorporateDb,initInsuranceBrokersDb]) await init();
-    await migrateCare();
-    await migrateCare();
+    await initializeDatabase();
+    await initializeDatabase();
     const password=await bcrypt.hash(fixturePassword,10);
     await pool.query("INSERT INTO super_admins(email,password,role) VALUES('super@example.invalid',$1,'Super Admin')",[password]);
     await pool.query(`INSERT INTO admins(name,email,password,permissions) VALUES

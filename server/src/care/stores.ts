@@ -4,12 +4,13 @@ import { assignedOperator } from './access.js';
 import { Router } from 'express';
 import type { PoolClient } from 'pg';
 import pool from '../config/db.js';
+import { removalRoutes } from './lifecycle.js';
 import { CareError, choice, download, endpoint, event, input, integer, page, respond, scopedAdminId, text, transaction } from './core.js';
 
 export const storeFields='id,name,contact,mobile,email,licence,gst,address,locality,city,district,state,pin,latitude,longitude,hours,verified_at,active,created_at';
 
 export async function manageStore(db: PoolClient | typeof pool, store: number, admin: number | null, lock=false) {
-    const {rows}=await db.query('SELECT '+storeFields+' FROM care_stores WHERE id=$1 AND ($2::integer IS NULL OR operator_id=$2)'+
+    const {rows}=await db.query('SELECT '+storeFields+' FROM care_stores WHERE id=$1 AND ($2::integer IS NULL OR operator_id=$2) AND archived_at IS NULL'+
         (lock?' FOR UPDATE':''),[store,admin]);
     if(!rows[0]) throw new CareError(404,'Medical store not found.');
     return rows[0];
@@ -22,7 +23,7 @@ stores.get('/',endpoint(async(req,res)=>{
     const status=choice(req.query.status??'',['','active','inactive','unverified'],'Store status','status');
     const {rows}=await pool.query('SELECT '+storeFields+`,(SELECT count(*)::integer FROM care_inventory i WHERE i.store_id=s.id) AS listings,
         (SELECT count(*)::integer FROM care_orders o WHERE o.store_id=s.id) AS orders FROM care_stores s
-        WHERE ($1::integer IS NULL OR operator_id=$1) AND (name ILIKE $2 OR licence ILIKE $2 OR contact ILIKE $2)
+        WHERE ($1::integer IS NULL OR operator_id=$1) AND archived_at IS NULL AND (name ILIKE $2 OR licence ILIKE $2 OR contact ILIKE $2)
         AND concat_ws(' ',pin,locality,city,district,state) ILIKE $3
         AND ($4='' OR ($4='active' AND active) OR ($4='inactive' AND NOT active) OR ($4='unverified' AND verified_at IS NULL))
         ORDER BY id DESC LIMIT $5 OFFSET $6`,[scopedAdminId(req.user),p.search,'%'+location+'%',status,p.limit+1,p.offset]);
@@ -61,6 +62,16 @@ const save = (editing:boolean)=>endpoint(async(req,res)=>{
     });
     respond(res,{id:result},editing?200:201);
 });
+stores.get('/:id',endpoint(async(req,res)=>{
+    const id=integer(req.params.id,'Store ID');
+    const {rows}=await pool.query('SELECT '+storeFields+`,operator_id,updated_at,(SELECT a.name FROM admins a WHERE a.id=s.operator_id) AS operator_name,
+        (SELECT count(*)::integer FROM care_inventory i WHERE i.store_id=s.id AND i.archived_at IS NULL) AS listings,
+        (SELECT count(*)::integer FROM care_inventory i WHERE i.store_id=s.id AND i.archived_at IS NULL AND i.active AND i.stock>0 AND (i.expiry IS NULL OR i.expiry>=current_date)) AS available_listings,
+        (SELECT count(*)::integer FROM care_orders o WHERE o.store_id=s.id) AS orders FROM care_stores s
+        WHERE id=$1 AND ($2::integer IS NULL OR operator_id=$2) AND archived_at IS NULL`,[id,scopedAdminId(req.user)]);
+    if(!rows[0]) throw new CareError(404,'Medical store not found.');
+    respond(res,rows[0]);
+}));
 stores.post('/',save(false));
 stores.put('/:id',save(true));
 stores.post('/:id/status',endpoint(async(req,res)=>{
@@ -85,3 +96,5 @@ stores.get('/:id/licence',endpoint(async(req,res)=>{
     const ext=row.licence_mime==='application/pdf'?'pdf':row.licence_mime==='image/png'?'png':'jpg';
     download(res,row.licence_mime,'store-licence.'+ext,row.licence_file);
 }));
+
+removalRoutes(stores,'store','/:id',req=>({ id:integer(req.params.id,'Store ID'), extra:null }));

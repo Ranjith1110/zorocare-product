@@ -8,13 +8,15 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import Button from '../common/Button';
 import { DataTable, Td, Tr } from '../common/service-management/serviceUi';
-import { care, careBlob, encodeFile, query } from './careApi';
+import { care, careBlob, encodeFile, formatDate, query } from './careApi';
 import type { Account, Paged } from './careApi';
 import { useCare, useCareAction, useFilters } from './careHooks';
 import type { Doctor, Store } from './careTypes';
 import { Badge, Dialog, Field, Notice, Pages, Picker, Preview, Specialty } from './CareUi';
 import { options } from './display';
+import { RemovalDialog } from './RemovalDialog';
 
+type Extra={created_at?:string;updated_at?:string;operator_name?:string|null;available_listings?:number;completed_count?:number;files?:string[]};
 type RecordField = {key:string;label:string;type?:string;optional?:boolean};
 const doctorFields: RecordField[]=[{key:'name',label:'Doctor name'},{key:'mobile',label:'Mobile number',type:'tel'},
     {key:'email',label:'Email',type:'email'},{key:'registration',label:'Medical registration number'}];
@@ -153,6 +155,9 @@ export function ManagementRecords({role,kind,specialties,openInventory,openOrder
     const [detail,setDetail]=useState<Doctor|Store>();
     const [preview,setPreview]=useState<{blob:Blob;title:string}>();
     const [invite,setInvite]=useState<{name:string;url:string}>();
+    const [removing,setRemoving]=useState<Doctor|Store>();
+    const fresh=useCare<(Doctor|Store)&Extra>(role,detail?'/'+kind+'/'+detail.id:null);
+    const current=fresh.data;
     const action=useCareAction();
     async function status(record:Doctor|Store,update:string) {
         const hit=await action.run(()=>care(role,'/'+kind+'/'+record.id+'/status',{method:'POST',body:{action:update}}),'Status updated.');
@@ -197,26 +202,37 @@ export function ManagementRecords({role,kind,specialties,openInventory,openOrder
             </Tr>)}
         </DataTable><Pages page={page} more={list.data.hasMore} go={p=>set('page',p)} /></>}
         {edit&&<RecordForm role={role} kind={kind} record={edit.record} specialties={specialties??[]} close={()=>setEdit(undefined)} saved={list.reload} />}
-        {detail&&!edit&&!preview&&!invite&&<Dialog title={detail.name} onClose={()=>setDetail(undefined)}>
-            <div className="mb-3 flex flex-wrap gap-2"><Badge value={detail.verified_at?'verified':'unverified'}/><Badge value={detail.active?'active':'inactive'}/></div>
-            <dl className="grid gap-3 sm:grid-cols-2">{(doctor?doctorFields:storeFields).map(f=><div key={f.key} className="min-w-0">
-                <dt className="text-xs text-fg-muted">{f.label}</dt><dd className="break-words text-sm text-fg">{String((detail as unknown as Record<string,unknown>)[f.key]??'')||'—'}</dd>
+        {detail&&!edit&&!preview&&!invite&&!removing&&<Dialog title={detail.name} onClose={()=>setDetail(undefined)}>
+            <Notice loading={fresh.loading} error={fresh.error||(action.notice?.error?action.notice.text:undefined)}/>
+            {current&&<>
+            <div className="mb-3 flex flex-wrap gap-2"><Badge value={current.verified_at?'verified':'unverified'}/><Badge value={current.active?'active':'inactive'}/>
+                {'specialty' in current&&<Badge value={current.available?'available':'unavailable'}/>}</div>
+            <dl className="grid gap-3 sm:grid-cols-2">{[...(doctor?doctorFields:storeFields).map(f=>[f.label,(current as unknown as Record<string,unknown>)[f.key]] as const),
+                ['Reference','ZC-'+(doctor?'DR-':'ST-')+current.id] as const,
+                ...('specialty' in current?[['Specialization',current.specialty] as const,['Consultations',current.consultation_count] as const,
+                    ['Completed',current.completed_count??0] as const,['Account setup',current.activated?'Password set':'Invitation pending'] as const]:
+                    [['Listings',current.listings] as const,['Available medicines',current.available_listings??0] as const,['Orders',current.orders] as const]),
+                ['Assigned admin',current.operator_name??'Platform'] as const,['Created',formatDate(current.created_at)] as const,['Updated',formatDate(current.updated_at)] as const,
+            ].map(([label,value])=><div key={label} className="min-w-0">
+                <dt className="text-xs text-fg-muted">{label}</dt><dd className="break-words text-sm text-fg">{String(value??'')||'—'}</dd>
             </div>)}</dl>
-            <Notice error={action.notice?.error?action.notice.text:undefined}/>
             <div className="mt-4 flex flex-wrap gap-2">
-                {'specialty' in detail?<><Button variant="neutral" disabled={action.busy} onClick={()=>void asset(detail,'photo','Doctor photo')}>View photo</Button>
-                    <Button variant="neutral" disabled={action.busy} onClick={()=>void asset(detail,'certificate','Medical certificate')}>View certificate</Button></>:
-                    <><Button variant="neutral" disabled={action.busy} onClick={()=>void asset(detail,'document','Pharmacy licence')}>View licence</Button>
-                    <Button variant="neutral" onClick={()=>{openInventory?.(detail);setDetail(undefined);}}>Inventory</Button>
-                    <Button variant="neutral" onClick={()=>{openOrders?.(detail);setDetail(undefined);}}>Store orders</Button></>}
-                <Button variant="neutral" onClick={()=>setEdit({record:detail})}>Edit</Button>
-                {!detail.verified_at&&<Button variant="secondary" disabled={action.busy}
-                    onClick={()=>{if(window.confirm('I have reviewed the original credentials and verified this record.'))void status(detail,'verify');}}>Verify credentials</Button>}
-                {(detail.verified_at||detail.active)&&<Button variant={detail.active?'danger':'secondary'} disabled={action.busy}
-                    onClick={()=>void status(detail,detail.active?'deactivate':'activate')}>{detail.active?'Deactivate':'Activate'}</Button>}
-                {'specialty' in detail&&detail.active&&!detail.activated&&<Button disabled={action.busy} onClick={()=>void activation(detail)}>Issue invitation</Button>}
-            </div>
+                {'specialty' in current?<><Button variant="neutral" disabled={action.busy} onClick={()=>void asset(current,'photo','Doctor photo')}>View photo</Button>
+                    <Button variant="neutral" disabled={action.busy} onClick={()=>void asset(current,'certificate','Medical certificate')}>View certificate</Button></>:
+                    <><Button variant="neutral" disabled={action.busy} onClick={()=>void asset(current,'document','Pharmacy licence')}>View licence</Button>
+                    <Button variant="neutral" onClick={()=>{openInventory?.(current);setDetail(undefined);}}>Inventory</Button>
+                    <Button variant="neutral" onClick={()=>{openOrders?.(current);setDetail(undefined);}}>Store orders</Button></>}
+                <Button variant="neutral" onClick={()=>setEdit({record:current})}>Edit</Button>
+                {!current.verified_at&&<Button variant="secondary" disabled={action.busy}
+                    onClick={()=>{if(window.confirm('I have reviewed the original credentials and verified this record.'))void status(current,'verify');}}>Verify credentials</Button>}
+                {(current.verified_at||current.active)&&<Button variant={current.active?'danger':'secondary'} disabled={action.busy}
+                    onClick={()=>void status(current,current.active?'deactivate':'activate')}>{current.active?'Deactivate':'Activate'}</Button>}
+                {'specialty' in current&&current.active&&!current.activated&&<Button disabled={action.busy} onClick={()=>void activation(current)}>Issue invitation</Button>}
+                <Button variant="danger" disabled={action.busy} onClick={()=>setRemoving(current)}>Delete</Button>
+            </div></>}
         </Dialog>}
+        {removing&&<RemovalDialog role={role} path={'/'+kind+'/'+removing.id} noun={doctor?'doctor':'medical store'} onClose={()=>setRemoving(undefined)}
+            onDone={message=>{setRemoving(undefined);setDetail(undefined);list.reload();action.run(async()=>undefined,message);}} />}
         {preview&&<Preview blob={preview.blob} title={preview.title} restricted close={()=>setPreview(undefined)} />}
         {invite&&<Dialog title={'Invitation for '+invite.name} onClose={()=>setInvite(undefined)}>
             <p className="mb-3 text-sm text-fg-muted">Send this single-use link privately to the verified doctor. It expires in one hour.</p>

@@ -7,5 +7,5 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: { fs: { allow: [fileURLToPath(new URL('./', import.meta.url)),
-    ...['validationRules.ts', 'uploadRules.ts'].map(file => fileURLToPath(new URL('../server/src/care/' + file, import.meta.url)))] } },
+    fileURLToPath(new URL('../server/src/care/', import.meta.url))] } },
 })

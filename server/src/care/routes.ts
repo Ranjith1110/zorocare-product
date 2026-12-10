@@ -11,6 +11,12 @@ import { orders, orderSummary } from './orders.js';
 import { reports } from './reports.js';
 import { stores } from './stores.js';
 import { specialties } from './specialties.js';
+import { healthBookings, healthOrganizations, healthOverview, healthPackages, healthProviders, healthSponsorship, serviceSettings, userHealth } from './health.js';
+import { programs } from './programs.js';
+import { catalog } from './catalog.js';
+import { partnerAdmin, requestAdmin, userRequests } from './partners.js';
+import { nriAdmin, nriUser } from './nri.js';
+import { opticalAdmin, opticalUser } from './optical.js';
 
 const care = Router();
 care.use('/doctor/auth', express.json({limit:'16kb'}),doctorAuth);
@@ -45,6 +51,19 @@ management.use('/inventory',inventory);
 management.use('/orders/overview',orderSummary);
 management.use('/orders',orders);
 management.use('/reports',reports);
+management.use('/health/providers',healthProviders);
+management.use('/health/organizations',healthOrganizations);
+management.use('/health/packages',healthPackages);
+management.use('/health/bookings',healthBookings);
+management.use('/health/overview',healthOverview);
+management.use('/health/sponsorship',healthSponsorship);
+management.use('/settings',serviceSettings);
+management.use('/programs',programs);
+management.use('/catalog',catalog);
+management.use('/partners/:service',partnerAdmin);
+management.use('/requests/:service',requestAdmin);
+management.use('/nri',nriAdmin);
+management.use('/optical',opticalAdmin);
 
 const doctor=Router();
 doctor.use(requireRole('doctor'),requireActiveCareAccount,limited(450,60000),express.json({limit:'128kb'}));
@@ -53,11 +72,21 @@ doctor.use('/consultations',consultations);
 doctor.use('/prescriptions',prescriptions);
 
 const user=Router();
-user.use(requireRole('user'),requireActiveCareAccount,limited(450,60000),express.json({limit:'96kb'}));
+// The optical order carries an optional prescription document (up to 2 MB, base64 encoded); every other user route stays small.
+const bodyLimit=express.json({limit:'96kb'});
+const opticalBody=express.json({limit:'3200kb'});
+user.use(requireRole('user'),requireActiveCareAccount,limited(450,60000),(req,res,next)=>
+    (req.method==='POST'&&req.path==='/optical/orders'?opticalBody:bodyLimit)(req,res,next));
 user.use('/consultations',consultations);
 user.use('/prescriptions',prescriptions);
 user.use('/pharmacy',pharmacyCatalog);
 user.use('/orders',orders);
+user.use('/health',userHealth);
+user.use('/ambulance',userRequests('ambulance'));
+user.use('/dental',userRequests('dental'));
+user.use('/eye',userRequests('eye'));
+user.use('/nri',nriUser);
+user.use('/optical',opticalUser);
 
 care.use('/management',authenticateJWT,management);
 care.use('/doctor',authenticateJWT,doctor);

@@ -1,30 +1,17 @@
 import { app } from './app.js';
-
-// DB Initialization
-import { initSuperAdminDb } from './models/superadmin/saAuthModel.js';
-import { initInsuranceBrokersDb } from './models/superadmin/saInsuranceBrokerModel.js';
-import { initCorporateDb } from './models/superadmin/saCorporateModel.js';
-import { initUsersDb } from './models/superadmin/saUserModel.js';
-import { initUserDependentsDb } from './models/user/userDependentModel.js';
-import { initUserBookingsDb } from './models/user/userBookingModel.js';
-import { initUserSubscriptionsDb } from './models/user/userSubscriptionModel.js';
+import { initializeDatabase } from './db/initialize.js';
 
 const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
     try {
-        await initSuperAdminDb();
-        await initInsuranceBrokersDb();
-        await initCorporateDb();
-        await initUsersDb();
-        await initUserDependentsDb();
-        await initUserBookingsDb();
-        await initUserSubscriptionsDb();
+        // The schema must be ready before any request is accepted.
+        await initializeDatabase();
         app.listen(PORT, () => {
-            console.log(`Server listening on http://localhost:${PORT}`);
+            console.log(`[Server] ZoroCare server started successfully on http://localhost:${PORT}`);
         });
     } catch (err) {
-        console.error('Failed to initialize database tables:', err);
+        console.error('[Server] Startup aborted:', err instanceof Error ? err.message : 'database initialization failed.');
         process.exit(1);
     }
 };

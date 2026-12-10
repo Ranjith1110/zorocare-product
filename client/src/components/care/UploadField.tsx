@@ -36,7 +36,7 @@ export function UploadField({kind,file,select,error,required,existing,onPreview,
             const bytes=new Uint8Array(await selected.slice(0,8).arrayBuffer());
             const header=Array.from(bytes).map(byte=>byte.toString(16).padStart(2,'0')).join('');
             const signature={'image/png':'89504e470d0a1a0a','image/jpeg':'ffd8ff',
-                'application/pdf':'255044462d','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'504b0304'}[mime];
+                'image/webp':'52494646','application/pdf':'255044462d','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'504b0304'}[mime];
             if(signature&&!header.startsWith(signature))throw new Error('The file contents do not match its extension.');
             if(mime.startsWith('image/')) {
                 let image:ImageBitmap;

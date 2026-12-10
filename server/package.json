@@ -22,7 +22,11 @@
     "create:superadmin": "tsx src/scripts/createSuperAdmin.ts",
     "update:superadmin": "tsx src/scripts/updateSuperAdmin.ts",
     "migrate:care": "node dist/care/migrate.js",
-    "test:care": "tsx --test test/care.integration.test.ts"
+    "test:care": "tsx --test test/care.integration.test.ts",
+    "test:health": "tsx --test test/health.integration.test.ts",
+    "test:catalog": "tsx --test test/catalog.integration.test.ts",
+    "test:partners": "tsx --test test/partners.integration.test.ts",
+    "test:db": "tsx --test test/database-init.integration.test.ts"
   },
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",

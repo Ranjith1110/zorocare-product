@@ -37,7 +37,7 @@ export async function requestError(response: Response) {
 }
 
 export async function care<T>(role: Account, path: string, options?: {
-    method?: 'GET' | 'POST' | 'PUT'; body?: unknown; signal?: AbortSignal; room?: string;
+    method?: 'GET' | 'POST' | 'PUT' | 'DELETE'; body?: unknown; signal?: AbortSignal; room?: string;
 }): Promise<T> {
     const headers: Record<string,string> = {};
     if (options?.body !== undefined) headers['Content-Type'] = 'application/json';

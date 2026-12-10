@@ -117,7 +117,7 @@ consultations.get('/summary',endpoint(async (req,res) => {
             count(*) FILTER (WHERE active AND available AND NOT EXISTS (
                 SELECT 1 FROM care_consultations c WHERE c.doctor_id=d.id AND c.status IN ('pending','accepted','in_progress')
             ))::integer AS available_doctors
-            FROM care_doctors d WHERE ($1::integer IS NULL OR operator_id=$1)`,[scopedAdminId(req.user)])).rows[0] : {};
+            FROM care_doctors d WHERE ($1::integer IS NULL OR operator_id=$1) AND archived_at IS NULL`,[scopedAdminId(req.user)])).rows[0] : {};
     respond(res,{...rows[0], ...doctors, trends:trends.rows});
 }));
 

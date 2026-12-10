@@ -1,9 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { FC, KeyboardEvent, ReactNode } from 'react';
-import { FiArrowDownRight, FiArrowUpRight, FiExternalLink, FiMoreVertical } from 'react-icons/fi';
+import { FiArrowDownRight, FiArrowUpRight } from 'react-icons/fi';
 
-import Button from '../Button';
-import SampleDataBadge from '../SampleDataBadge';
 import { ACCENTS } from './serviceAccents';
 import { StatusBadge } from './serviceUi';
 import type { ServiceData, ServiceKpi, TabDef } from './serviceTypes';
@@ -14,9 +12,6 @@ interface ServiceDetailShellProps {
   tabs: TabDef[];
   activeTab: string;
   onTabChange: (id: string) => void;
-  /** Label of the outbound "view" action, e.g. "View Public Page". */
-  viewLabel?: string;
-  live?: boolean;
   children: ReactNode;
 }
 
@@ -25,7 +20,7 @@ interface ServiceDetailShellProps {
  * tab panel. Tabs are underlined on desktop (>=1024px) and become a swipeable, snap-scrolling pill
  * bar on tablets and phones. There is no sidebar at any breakpoint.
  */
-const ServiceDetailShell: FC<ServiceDetailShellProps> = ({ service, kpis, tabs, activeTab, onTabChange, viewLabel, live, children }) => {
+const ServiceDetailShell: FC<ServiceDetailShellProps> = ({ service, kpis, tabs, activeTab, onTabChange, children }) => {
   const accent = ACCENTS[service.accent];
   const Icon = service.icon;
   const listRef = useRef<HTMLDivElement>(null);
@@ -60,16 +55,11 @@ const ServiceDetailShell: FC<ServiceDetailShellProps> = ({ service, kpis, tabs, 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
               <h2 className="font-heading text-[18px] font-bold leading-tight text-fg sm:text-[20px]">{service.name}</h2>
-              <StatusBadge status={service.status} />
-              {!live && <SampleDataBadge />}
+              {!service.connected && <StatusBadge status="Not Connected" />}
             </div>
             <p className="mt-1 text-[12px] leading-snug text-fg-muted max-sm:line-clamp-2 sm:text-[13px]">{service.desc}</p>
           </div>
         </div>
-        {!live && <div className="flex shrink-0 items-center gap-2">
-          <Button data-tour="svc-view-action" variant="neutral" className="flex-1 sm:flex-none" icon={<FiExternalLink className="h-4 w-4" />}>{viewLabel}</Button>
-          <Button variant="neutral" className="!w-10 shrink-0 !px-0" aria-label="More actions" icon={<FiMoreVertical className="h-4 w-4" />}>{null}</Button>
-        </div>}
       </header>
 
       {kpis.length > 0 && <dl data-tour="svc-kpis" className="m-0 grid grid-cols-2 divide-x divide-line border-b border-line lg:grid-cols-4 max-lg:[&>div:nth-child(n+3)]:border-t max-lg:[&>div:nth-child(n+3)]:border-line">

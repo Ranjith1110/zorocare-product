@@ -80,6 +80,11 @@ const DEFAULT_INSURANCE: InsuranceDetails = {
   status: 'Active'
 };
 
+/** Services fulfilled by verified partners through their own request pages. They never use the subscription quota flow. */
+const PARTNER_PAGES: Record<string, string> = {
+  ambulance: '/user/ambulance', 'dental-care': '/user/dental', 'eye-care': '/user/eye', optical: '/user/optical', nri: '/user/nri'
+};
+
 // Base catalog of all services
 const BASE_CATALOG: Omit<ServiceItem, 'serviceTier' | 'sourceLabel' | 'limitUnit' | 'totalLimit' | 'usedValue' | 'stepValue' | 'includedText' | 'discountPercent' | 'discountBadge'>[] = [
   {
@@ -162,9 +167,9 @@ const BASE_CATALOG: Omit<ServiceItem, 'serviceTier' | 'sourceLabel' | 'limitUnit
     image: 'https://images.unsplash.com/photo-1587745416684-47953f16f02f?auto=format&fit=crop&w=600&q=80',
     sponsoredCta: 'Request Ambulance',
     paidDescription: 'Rapid 24/7 emergency ambulance dispatch and hospital transfer.',
-    paidPrice: '₹999',
-    paidAmount: 999,
-    paidUnit: '/Dispatch'
+    paidPrice: 'Request',
+    paidAmount: 0,
+    paidUnit: ' via partners'
   },
   {
     id: 'lab-test',
@@ -232,9 +237,9 @@ const BASE_CATALOG: Omit<ServiceItem, 'serviceTier' | 'sourceLabel' | 'limitUnit
     image: 'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=600&q=80',
     sponsoredCta: 'Book Dental Care',
     paidDescription: 'Comprehensive dental checkup, cleaning, and care.',
-    paidPrice: '₹499',
-    paidAmount: 499,
-    paidUnit: '/Checkup'
+    paidPrice: 'Request',
+    paidAmount: 0,
+    paidUnit: ' via partners'
   },
   {
     id: 'eye-care',
@@ -246,9 +251,37 @@ const BASE_CATALOG: Omit<ServiceItem, 'serviceTier' | 'sourceLabel' | 'limitUnit
     image: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=600&q=80',
     sponsoredCta: 'Book Eye Care',
     paidDescription: 'Complete eye checkup and vision assessment.',
-    paidPrice: '₹499',
-    paidAmount: 499,
-    paidUnit: '/Checkup'
+    paidPrice: 'Request',
+    paidAmount: 0,
+    paidUnit: ' via partners'
+  },
+  {
+    id: 'optical',
+    title: 'Optical Services',
+    icon: <FiEye className="w-4 h-4" />,
+    iconBg: 'bg-indigo-50',
+    iconColor: 'text-indigo-600',
+    hoverBorder: 'hover:border-indigo-300',
+    image: 'https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&w=600&q=80',
+    sponsoredCta: 'Order Lenses',
+    paidDescription: 'Order spectacle and contact lenses from verified optical partners.',
+    paidPrice: 'Request',
+    paidAmount: 0,
+    paidUnit: ' via partners'
+  },
+  {
+    id: 'nri',
+    title: 'NRI Services',
+    icon: <FiGlobe className="w-4 h-4" />,
+    iconBg: 'bg-teal-50',
+    iconColor: 'text-teal-600',
+    hoverBorder: 'hover:border-teal-300',
+    image: 'https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=600&q=80',
+    sponsoredCta: 'Enquire Now',
+    paidDescription: 'Care packages for the families of NRIs in India.',
+    paidPrice: 'Enquire',
+    paidAmount: 0,
+    paidUnit: ' for a quote'
   },
   {
     id: 'physiotherapy',
@@ -542,6 +575,14 @@ const UserServicesCom: FC = () => {
 
   // UNPAID SERVICE: Strictly book directly and show confirmation popup
   const handleBookUnpaidService = async (service: ServiceItem) => {
+    if (PARTNER_PAGES[service.id]) {
+      navigate(PARTNER_PAGES[service.id]);
+      return;
+    }
+    if (service.id === 'full-body-checkup') {
+      navigate('/user/health-checkups');
+      return;
+    }
     setBookingUnpaidId(service.id);
 
     const total = service.totalLimit ?? 1;
@@ -622,6 +663,14 @@ const UserServicesCom: FC = () => {
 
   // PAID / DISCOUNTED SERVICE: Always open the paid booking flow
   const handleBookPaidService = (service: ServiceItem) => {
+    if (PARTNER_PAGES[service.id]) {
+      navigate(PARTNER_PAGES[service.id]);
+      return;
+    }
+    if (service.id === 'full-body-checkup') {
+      navigate('/user/health-checkups');
+      return;
+    }
     if (service.id === 'pharmacy') {
       navigate('/user/medicine-orders');
       return;

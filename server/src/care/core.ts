@@ -81,6 +81,13 @@ export function careError(error: unknown, _req: Request, res: Response, _next: N
             care_doctors_registration_key:['registration','This medical registration number is already in use.'],
             care_stores_licence_key:['licence','This pharmacy licence number is already in use.'],
             care_inventory_batch:['batch','This store already has a matching medicine and batch.'],
+            care_providers_name_key:['name','A provider with this name, city and PIN code already exists.'],
+            care_health_packages_name_key:['name','A package with this name already exists.'],
+            care_programs_name_key:['name','A program with this name already exists.'],
+            care_partners_registration_key:['registration','A partner with this registration number already exists.'],
+            care_nri_packages_name_key:['name','An NRI package with this name already exists for this country.'],
+            care_lenses_name_key:['name','This partner already has a lens with this name and brand.'],
+            care_health_bookings_duplicate:['date','You already have a booking for this package, patient and date.'],
         };
         const conflict=typeof error.constraint==='string' && Object.hasOwn(known,error.constraint) ? known[error.constraint] : undefined;
         if(conflict) {
@@ -90,7 +97,7 @@ export function careError(error: unknown, _req: Request, res: Response, _next: N
         }
     }
     if (code === '42P01' || code === '42703') {
-        console.error('Care database schema is incomplete. Run npm run build and npm run migrate:care from server.');
+        console.error('Care database schema is incomplete. Restart the backend (npm run dev): pending migrations are applied automatically at startup. If it persists, check the [Migration] log lines.');
         res.status(503).json({ success: false, message: 'Care services are awaiting a database update.' });
         return;
     }

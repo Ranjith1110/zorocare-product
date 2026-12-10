@@ -1,6 +1,6 @@
-import { useId, useRef, useState } from 'react';
-import type { ChangeEvent, FC, ReactNode, TextareaHTMLAttributes } from 'react';
-import { FiArrowLeft, FiCheckCircle, FiImage, FiInbox, FiSearch, FiUploadCloud, FiX } from 'react-icons/fi';
+import { useId, useState } from 'react';
+import type { ChangeEvent, FC, ReactNode } from 'react';
+import { FiArrowLeft, FiCheckCircle, FiImage, FiInbox, FiSearch } from 'react-icons/fi';
 
 import Button from '../Button';
 import Input from '../Input';
@@ -147,29 +147,6 @@ export const ImageWithFallback: FC<{ src?: string; alt: string; className?: stri
   return <img src={src} alt={alt} loading="lazy" onError={() => setFailedSrc(src)} className={className} />;
 };
 
-/** Avatar / thumbnail + two text lines, used as the identity cell of a record. */
-export const Identity: FC<{ title: string; subtitle?: string; img?: string; initials?: string }> = ({ title, subtitle, img, initials }) => {
-  const letters = initials ?? title.slice(0, 2).toUpperCase();
-  return (
-    <div className="flex min-w-0 items-center gap-3">
-      {img ? (
-        <ImageWithFallback
-          src={img}
-          alt=""
-          className="h-9 w-9 shrink-0 rounded-lg border border-line object-cover"
-          fallback={<span className="text-[12px] font-semibold text-brand">{letters}</span>}
-        />
-      ) : (
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-[12px] font-semibold text-brand">{letters}</span>
-      )}
-      <div className="min-w-0">
-        <p className="break-words text-[13px] font-semibold text-fg lg:truncate">{title}</p>
-        {subtitle && <p className="break-words text-[12px] text-fg-muted lg:truncate">{subtitle}</p>}
-      </div>
-    </div>
-  );
-};
-
 /* ------------------------------------------------------------------ */
 /* Charts (illustrative sample data)                                   */
 /* ------------------------------------------------------------------ */
@@ -314,13 +291,13 @@ export const Donut: FC<{ segments: Array<{ label: string; value: number; color: 
 /* Settings                                                            */
 /* ------------------------------------------------------------------ */
 
-export const SettingToggle: FC<{ title: string; desc: string; defaultChecked?: boolean }> = ({ title, desc, defaultChecked = false }) => (
+export const SettingToggle: FC<{ title: string; desc: string; defaultChecked?: boolean; checked?: boolean; disabled?: boolean; onChange?: (checked: boolean) => void }> = ({ title, desc, defaultChecked = false, checked, disabled, onChange }) => (
   <div className="flex items-center justify-between gap-4 rounded-xl border border-line bg-surface px-4 py-3">
     <div className="min-w-0">
       <p className="text-[13px] font-semibold text-fg">{title}</p>
       <p className="mt-0.5 text-[12px] leading-snug text-fg-muted">{desc}</p>
     </div>
-    <ToggleSwitch defaultChecked={defaultChecked} label={title} />
+    <ToggleSwitch {...(checked === undefined ? { defaultChecked } : { checked })} disabled={disabled} onChange={onChange} label={title} />
   </div>
 );
 
@@ -364,108 +341,6 @@ export const FormCard: FC<{ title: string; children: ReactNode }> = ({ title, ch
   </Panel>
 );
 
-export const FormActions: FC<{ submitLabel: string; icon?: ReactNode; onCancel: () => void }> = ({ submitLabel, icon, onCancel }) => (
-  <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
-    <Button variant="neutral" onClick={onCancel} className="w-full sm:w-auto">Cancel</Button>
-    <Button type="submit" variant="primary" icon={icon} className="w-full sm:w-auto">{submitLabel}</Button>
-  </div>
-);
-
-export const TextareaField: FC<{ label: string; required?: boolean; wide?: boolean } & TextareaHTMLAttributes<HTMLTextAreaElement>> = ({
-  label,
-  required,
-  wide = true,
-  className = '',
-  ...rest
-}) => {
-  const id = useId();
-  return (
-    <div className={`space-y-1.5 ${wide ? 'md:col-span-2' : ''}`}>
-      <label htmlFor={id} className="block text-[13px] font-semibold text-fg-muted">
-        {label} {required && <span className="text-red-500">*</span>}
-      </label>
-      <textarea
-        id={id}
-        required={required}
-        rows={3}
-        className={`w-full resize-none rounded-lg border border-line bg-surface px-4 py-2.5 text-[14px] text-fg outline-none transition-all placeholder:text-fg-subtle focus:border-primary focus:ring-2 focus:ring-primary/20 ${className}`}
-        {...rest}
-      />
-    </div>
-  );
-};
-
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-
-/**
- * Real image picker with validation and preview (JPEG/PNG/WebP, 5 MB). The selected file stays in
- * the browser: the sample records on these screens are not persisted anywhere.
- */
-export const ImageUploadField: FC<{ label: string; hint: string; onChange: (previewUrl: string | null) => void }> = ({ label, hint, onChange }) => {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [preview, setPreview] = useState<string | null>(null);
-  const [error, setError] = useState('');
-  const urlRef = useRef<string | null>(null);
-
-  const pick = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    if (!IMAGE_TYPES.includes(file.type)) {
-      setError('Choose a JPEG, PNG or WebP image.');
-      return;
-    }
-    if (file.size > MAX_IMAGE_BYTES) {
-      setError('Image is larger than 5 MB.');
-      return;
-    }
-    setError('');
-    if (urlRef.current) URL.revokeObjectURL(urlRef.current);
-    const url = URL.createObjectURL(file);
-    urlRef.current = url;
-    setPreview(url);
-    onChange(url);
-  };
-
-  const remove = () => {
-    if (urlRef.current) URL.revokeObjectURL(urlRef.current);
-    urlRef.current = null;
-    setPreview(null);
-    setError('');
-    onChange(null);
-  };
-
-  return (
-    <div className="md:col-span-2">
-      <span className="mb-1.5 block text-[13px] font-semibold text-fg-muted">{label}</span>
-      <div className="flex flex-col items-start gap-3 rounded-xl border border-dashed border-line-strong bg-surface-2 p-4 sm:flex-row sm:items-center">
-        {preview ? (
-          <img src={preview} alt="Selected preview" className="h-20 w-32 shrink-0 rounded-lg border border-line object-cover" />
-        ) : (
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface text-brand ring-1 ring-line">
-            <FiUploadCloud className="h-5 w-5" />
-          </span>
-        )}
-        <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-semibold text-fg">{preview ? 'Image selected' : 'No image selected'}</p>
-          <p className="text-[12px] text-fg-muted">{hint} · JPEG, PNG or WebP up to 5 MB</p>
-          {error && <p role="alert" className="mt-1 text-[12px] font-medium text-red-600">{error}</p>}
-        </div>
-        <div className="flex gap-2">
-          <Button variant="secondary" onClick={() => inputRef.current?.click()}>{preview ? 'Change' : 'Browse files'}</Button>
-          {preview && (
-            <Button variant="neutral" onClick={remove} icon={<FiX className="h-4 w-4" />} aria-label="Remove image">
-              Remove
-            </Button>
-          )}
-        </div>
-        <input ref={inputRef} type="file" accept={IMAGE_TYPES.join(',')} className="sr-only" tabIndex={-1} aria-hidden onChange={pick} />
-      </div>
-    </div>
-  );
-};
-
 /* ------------------------------------------------------------------ */
 /* Small shared controls                                               */
 /* ------------------------------------------------------------------ */
@@ -489,9 +364,9 @@ export const FilterSelect: FC<{ value: string; onChange: (value: string) => void
   </div>
 );
 
-export const SaveBar: FC<{ label: string; onSave?: () => void }> = ({ label, onSave }) => (
+export const SaveBar: FC<{ label: string; onSave?: () => void; disabled?: boolean }> = ({ label, onSave, disabled }) => (
   <div className="flex justify-end pt-1">
-    <Button variant="primary" icon={<FiCheckCircle className="h-4 w-4" />} onClick={onSave} className="w-full sm:w-auto">{label}</Button>
+    <Button variant="primary" icon={<FiCheckCircle className="h-4 w-4" />} onClick={onSave} disabled={disabled} className="w-full sm:w-auto">{label}</Button>
   </div>
 );
 
@@ -500,11 +375,6 @@ export const OverviewGrid: FC<{ children: ReactNode }> = ({ children }) => <div 
 
 /** Vertical rhythm wrapper for a tab panel. */
 export const TabStack: FC<{ children: ReactNode }> = ({ children }) => <div className="space-y-4">{children}</div>;
-
-/** Segmented user-type tag used by history tables. */
-export const UserTypeBadge: FC<{ type: string }> = ({ type }) => (
-  <StatusBadge status={type} tone={type === 'Corporate' ? 'brand' : type === 'Insurance' ? 'warning' : 'success'} />
-);
 
 /** Card with a header image, overlay chips, details and a footer; used for packages, partners and programs. */
 export const MediaCard: FC<{

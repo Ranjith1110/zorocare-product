@@ -6,6 +6,7 @@ import bcrypt from 'bcrypt';
 import { Router } from 'express';
 import type { PoolClient } from 'pg';
 import pool from '../config/db.js';
+import { removalRoutes } from './lifecycle.js';
 import { issueAccountToken } from '../middleware/authMiddleware.js';
 import { CareError, choice, download, endpoint, event, flag, input, integer, limited, page, respond, scopedAdminId, transaction } from './core.js';
 import { specialties } from './specialties.js';
@@ -16,7 +17,7 @@ const digest = (token: string) => createHash('sha256').update(token).digest();
 
 async function checkDoctor(db: PoolClient, id: number, admin: number | null) {
     const { rows } = await db.query(
-        "SELECT id,registration,email,mobile,active, verified_at FROM care_doctors WHERE id=$1 AND ($2::integer IS NULL OR operator_id=$2) FOR UPDATE",
+        "SELECT id,registration,email,mobile,active, verified_at FROM care_doctors WHERE id=$1 AND ($2::integer IS NULL OR operator_id=$2) AND archived_at IS NULL FOR UPDATE",
         [id,admin]);
     if (!rows[0]) throw new CareError(404,'Doctor not found.');
     return rows[0] as { id: number; registration: string; email: string; mobile:string; active: boolean; verified_at: string | null };
@@ -37,11 +38,24 @@ managementDoctors.get('/',endpoint(async (req,res) => {
     const { rows } = await pool.query(
         'SELECT ' + publicFields + ",(password_hash IS NOT NULL) AS activated, " +
         '(SELECT count(*)::integer FROM care_consultations c WHERE c.doctor_id=d.id) AS consultation_count ' +
-        "FROM care_doctors d WHERE ($1::integer IS NULL OR operator_id=$1) " +
+        "FROM care_doctors d WHERE ($1::integer IS NULL OR operator_id=$1) AND archived_at IS NULL " +
         "AND (name ILIKE $2 OR email ILIKE $2 OR mobile ILIKE $2 OR registration ILIKE $2 OR id::text ILIKE $2) " +
         "AND ($3='' OR specialty=$3) AND ($4='' OR ($4='active' AND active) OR ($4='inactive' AND NOT active) OR ($4='unverified' AND verified_at IS NULL)) " +
         'ORDER BY id DESC LIMIT $5 OFFSET $6',[scopedAdminId(req.user),p.search,specialty,status,p.limit+1,p.offset]);
     respond(res,{ items:rows.slice(0,p.limit), hasMore:rows.length>p.limit });
+}));
+
+managementDoctors.get('/:id',endpoint(async (req,res) => {
+    const id = integer(req.params.id,'Doctor ID');
+    const { rows } = await pool.query(
+        'SELECT ' + publicFields + ",(password_hash IS NOT NULL) AS activated,operator_id,updated_at," +
+        "(SELECT a.name FROM admins a WHERE a.id=d.operator_id) AS operator_name," +
+        "(SELECT count(*)::integer FROM care_consultations c WHERE c.doctor_id=d.id) AS consultation_count," +
+        "(SELECT count(*)::integer FROM care_consultations c WHERE c.doctor_id=d.id AND c.status='completed') AS completed_count," +
+        "COALESCE((SELECT array_agg(f.kind ORDER BY f.kind) FROM care_doctor_files f WHERE f.doctor_id=d.id),'{}') AS files " +
+        'FROM care_doctors d WHERE id=$1 AND ($2::integer IS NULL OR operator_id=$2) AND archived_at IS NULL',[id,scopedAdminId(req.user)]);
+    if (!rows[0]) throw new CareError(404,'Doctor not found.');
+    respond(res,rows[0]);
 }));
 
 managementDoctors.post('/',endpoint(async (req,res) => {
@@ -56,7 +70,7 @@ managementDoctors.put('/:id',endpoint(async (req,res) => {
 
 async function saveDoctor(who: Parameters<typeof scopedAdminId>[0], id: number | null, fields: ReturnType<typeof input>) {
     if(id) {
-        const owned=await pool.query('SELECT 1 FROM care_doctors WHERE id=$1 AND ($2::integer IS NULL OR operator_id=$2)',[id,scopedAdminId(who)]);
+        const owned=await pool.query('SELECT 1 FROM care_doctors WHERE id=$1 AND ($2::integer IS NULL OR operator_id=$2) AND archived_at IS NULL',[id,scopedAdminId(who)]);
         if(!owned.rowCount) throw new CareError(404,'Doctor not found.');
     }
     const doctor=checkFields(doctorRules,fields);
@@ -192,3 +206,5 @@ ownDoctor.put('/availability',endpoint(async (req,res) => {
     });
     respond(res,{ available });
 }));
+
+removalRoutes(managementDoctors,'doctor','/:id',req=>({ id:integer(req.params.id,'Doctor ID'), extra:null }));
