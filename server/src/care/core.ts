@@ -82,6 +82,8 @@ export function careError(error: unknown, _req: Request, res: Response, _next: N
             care_stores_licence_key:['licence','This pharmacy licence number is already in use.'],
             care_inventory_batch:['batch','This store already has a matching medicine and batch.'],
             care_providers_name_key:['name','A provider with this name, city and PIN code already exists.'],
+            care_providers_registration_key:['registration','A medical center with this registration number already exists.'],
+            care_clinic_employees_code_key:['employeeCode','This employee ID is already used in this medical center.'],
             care_health_packages_name_key:['name','A package with this name already exists.'],
             care_programs_name_key:['name','A program with this name already exists.'],
             care_partners_registration_key:['registration','A partner with this registration number already exists.'],

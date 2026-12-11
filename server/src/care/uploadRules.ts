@@ -17,6 +17,12 @@ export const uploadRules = {
     nriImage:{label:'NRI package image',types:{...jpeg,...png,...webp},maxBytes:2*MiB,guidance:'Recommended: 1200 × 800 px (3:2).'},
     lensImage:{label:'Lens image',types:{...jpeg,...png,...webp},maxBytes:2*MiB,guidance:'Recommended: 800 × 800 px (1:1).'},
     prescription:{label:'Optical prescription',types:documents,maxBytes:2*MiB,guidance:'Choose a clear, readable document.'},
+    clinicImage:{label:'Clinic logo / image',types:{...jpeg,...png,...webp},maxBytes:2*MiB,guidance:'Recommended: 512 × 512 px for a logo, or 1200 × 800 px for a photo.'},
+    clinicDocument:{label:'Registration document',types:documents,maxBytes:2*MiB,guidance:'Choose a clear, readable document. A4 is recommended.'},
+    employeeImage:{label:'Employee profile image',types:{...jpeg,...png,...webp},maxBytes:2*MiB,guidance:'Recommended: 512 × 512 px.'},
+    qualification:{label:'Qualification document',types:documents,maxBytes:2*MiB,guidance:'Choose a clear, readable document. A4 is recommended.'},
+    clinicReport:{label:'Medical report',types:documents,maxBytes:2*MiB,guidance:'Choose a clear, readable report. A4 is recommended.'},
+    clinicImport:{label:'Clinic Excel file',types:{xlsx:['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/zip']},maxBytes:2*MiB,guidance:'Use the ZoroCare clinic template. Up to 1,000 clinic rows.'},
     inventory:{label:'Inventory file',types:{
         xlsx:['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/zip'],
         csv:['text/csv','application/csv','text/plain','application/vnd.ms-excel'],

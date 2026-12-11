@@ -2,8 +2,8 @@ import { FieldError, inventoryFields, textRule } from './validationRules.js';
 import { unpackFile } from './uploadValidation.js';
 import { Router } from 'express';
 import { readSheet } from 'read-excel-file/node';
+import { safeWorkbook } from './workbookSafety.js';
 import { parse } from 'csv-parse/sync';
-import yauzl from 'yauzl';
 import type { PoolClient } from 'pg';
 import pool from '../config/db.js';
 import { removalRoutes } from './lifecycle.js';
@@ -30,63 +30,12 @@ async function insert(db:PoolClient,store:number,fields:ReturnType<typeof values
     return rows[0]?.id as number|undefined;
 }
 
-function safeWorkbook(data:Buffer): Promise<void> {
-    return new Promise((resolve,reject)=>{
-        const invalid=(message = 'Invalid or oversized Excel workbook.')=>reject(new FieldError({file:message}));
-        yauzl.fromBuffer(data,{lazyEntries:true,validateEntrySizes:true},(err,zip)=>{
-            if(err||!zip){invalid();return;}
-            let expanded=0;
-            let count=0;
-            let failed=false;
-            const stop=(reason?:string)=>{if(!failed){failed=true;zip.close();invalid(reason);}};
-            zip.on('error',()=>stop());
-            zip.on('end',()=>{if(!failed)resolve();});
-            zip.on('entry',(entry:yauzl.Entry)=>{
-                if(++count>120 || entry.uncompressedSize>4_000_000 || expanded+entry.uncompressedSize>8_000_000 ||
-                    (/^xl\/(externalLinks|embeddings)\//i).test(entry.fileName)) {stop();return;}
-                expanded+=entry.uncompressedSize;
-                const markup=/\.(xml|rels)$/i.test(entry.fileName);
-                if (/vbaProject|activeX|connections\.xml/i.test(entry.fileName)) {stop('Workbook macros and external content are unsupported.');return;}
-                const chunks:Buffer[]=[];
-                if(entry.fileName.endsWith('/')){zip.readEntry();return;}
-                zip.openReadStream(entry,(error,stream)=>{
-                    if(error||!stream){stop();return;}
-                    stream.on('error',()=>stop());
-                    if(markup) stream.on('data',chunk=>chunks.push(chunk));
-                    stream.on('end',()=>{
-                        if(failed)return;
-                        if(markup) {
-                            const xml=Buffer.concat(chunks).toString('utf8');
-                            if(/\0|<!DOCTYPE|<!ENTITY|TargetMode\s*=\s*["']External|<(?:(?:[\w.-]+):)?f(?=[\s/>])/i.test(xml)) {
-                                stop('Use an Excel workbook without formulas, external links or embedded documents.');
-                                return;
-                            }
-                            if(/^xl\/worksheets\/[^/]+\.xml$/i.test(entry.fileName)) {
-                                for(const match of xml.matchAll(/<(?:(?:[\w.-]+):)?c\b[^>]*\br\s*=\s*(["'])(.*?)\1/gi)) {
-                                    const cell=/^([A-O])([1-9]\d{0,2})$/.exec(match[2]);
-                                    if(!cell||Number(cell[2])>501) {
-                                        stop('Use only the template columns and at most 500 medicine rows.');
-                                        return;
-                                    }
-                                }
-                            }
-                        }
-                        zip.readEntry();
-                    });
-                    stream.resume();
-                });
-            });
-            zip.readEntry();
-        });
-    });
-}
-
 async function readRows(data:Buffer,format:'xlsx'|'csv'):Promise<unknown[][]> {
     if(format==='csv') {
         try { return parse(data,{bom:true,skip_empty_lines:false,to:502,max_record_size:4096,relax_column_count:true}); }
         catch { throw new FieldError({file:'The CSV could not be read. Use the provided template.'}); }
     }
-    await safeWorkbook(data);
+    await safeWorkbook(data,{columns:15,rows:501,limitMessage:'Use only the template columns and at most 500 medicine rows.'});
     try {
         const rows=await readSheet(data);
         if(!rows.length||rows.length>501||rows.some(row=>row.length>columns.length)) {

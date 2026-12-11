@@ -95,3 +95,6 @@ Server and client type-check 0 errors. ESLint unchanged at 35 errors and 3 warni
 
 ## Service Catalog data rules (2026-12-10)
 The hub and service screens contain no fixture data. Removal of catalog records goes through `server/src/care/lifecycle.ts`; archived rows carry `archived_at` and every active query filters on it.
+
+## Medical Centers module (2026-12-11, uncommitted)
+Super Admin/Admin "Clinic Management" page on real data. A clinic is a `care_providers` row extended by migration 006 (auto-applied, manifest entry added). Clinics are created inactive and must be verified (Super Admin) before activation and bookings. Workspace tabs: dashboard, bookings, checkups, reports, employees, services, settings. Bulk Excel import (2 MB / 1,000 rows). Selection is held in `?clinic=&tab=`. Details: `docs/implementation/MEDICAL_CENTERS_MODULE.md`.

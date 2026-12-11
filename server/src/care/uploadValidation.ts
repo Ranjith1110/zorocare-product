@@ -5,7 +5,7 @@ import { fileSize, fileType, imageLimits, sizeLabel, uploadRules } from './uploa
 import type { UploadKind } from './uploadRules.js';
 
 export function unpackFile(kind: UploadKind, value: unknown) {
-    const field=kind==='inventory'?'file':kind;
+    const field=kind==='inventory'||kind==='clinicImport'?'file':kind;
     if(!value||typeof value!=='object'||Array.isArray(value)) {
         throw new FieldError({[field]:uploadRules[kind].label+' is required.'});
     }
@@ -25,7 +25,7 @@ export function unpackFile(kind: UploadKind, value: unknown) {
     return { ...type, content };
 }
 
-export async function asset(kind: Exclude<UploadKind,'inventory'>, value: unknown) {
+export async function asset(kind: Exclude<UploadKind,'inventory'|'clinicImport'>, value: unknown) {
     const { mime,content }=unpackFile(kind,value);
     if(mime==='application/pdf') {
         try {

@@ -81,3 +81,6 @@ Overview from `GET /api/care/management/catalog` (live, 30 s poll). View dialogs
 
 ## Additional Healthcare Services (2026-12-10, uncommitted)
 Ambulance, NRI, Dental Care, Eye Care and Optical are Connected again on real data (migration 005). Admin: partner, request, history and settings tabs per service; NRI has packages and leads; Optical has a per-partner lens catalogue and orders. User: `/user/ambulance|dental|eye|optical|nri`. Partners need registration, verification and activation before users see them. NRI prices are admin-entered country currency plus INR, never converted. No tracking, ETA, payment or exchange rates. Details and limitations: `docs/implementation/ADDITIONAL_HEALTHCARE_SERVICES.md`.
+
+## Medical Centers (2026-12-11, uncommitted)
+Clinic onboarding with verification and activation policy; bulk Excel upload with preview, confirmation and error report; clinics list with search, filter and export; clinic overview with quick actions; per-clinic Dashboard, Bookings, Checkups, Reports (draft, release, versions), Employees, Services and Settings tabs. Archive-or-block deletion. User access to released reports through the API. See `docs/implementation/MEDICAL_CENTERS_MODULE.md`.

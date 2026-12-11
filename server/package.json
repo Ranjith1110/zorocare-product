@@ -26,6 +26,7 @@
     "test:health": "tsx --test test/health.integration.test.ts",
     "test:catalog": "tsx --test test/catalog.integration.test.ts",
     "test:partners": "tsx --test test/partners.integration.test.ts",
+    "test:medical-centers": "tsx --test test/medical-centers.integration.test.ts",
     "test:db": "tsx --test test/database-init.integration.test.ts"
   },
   "devDependencies": {

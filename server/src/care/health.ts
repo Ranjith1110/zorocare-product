@@ -12,7 +12,7 @@ import { documentTable, makePdf } from './pdf.js';
 import { FieldError, boolRule, checkField, checkFields, dateRule, deliveryAddressRule, indianStates, oneOf, pinRule, textRule } from './validationRules.js';
 import {
     appointmentDate, appointmentSlots, bookingTypeLabels, bookingTypes, customizedPackageFields, healthStatuses, providerRules,
-    providerTypes, settingDefinitions, settingsServices, sponsoredPackageFields, sponsorKinds,
+    medicalCenterTypes, providerTypes, settingDefinitions, settingsServices, sponsoredPackageFields, sponsorKinds,
 } from './healthRules.js';
 import type { SettingsService } from './healthRules.js';
 import type { Principal } from '../middleware/authMiddleware.js';
@@ -68,7 +68,7 @@ export const providerFields = 'id,name,provider_type,city,state,pin,address,supp
 export const healthProviders = Router();
 healthProviders.get('/',endpoint(async(req,res)=>{
     const p = page(req);
-    const type = choice(req.query.type ?? '',['',...providerTypes],'Provider type','type');
+    const type = choice(req.query.type ?? '',['',...medicalCenterTypes],'Provider type','type');
     const status = choice(req.query.status ?? '',['','active','inactive'],'Status','status');
     const location = text(req.query.location,'Location',80,true,'location');
     const {rows} = await pool.query('SELECT '+providerFields+`,(SELECT count(*)::integer FROM care_health_package_providers x WHERE x.provider_id=v.id) AS packages
@@ -213,6 +213,7 @@ const savePackage = (editing: boolean) => endpoint(async(req,res)=>{
         let name: string; let providers: number[]; let parameters: string[];
         let actual: number | null = null, offer: number | null = null, bookingType: string | null = null;
         let corporate: number | null = null, broker: number | null = null;
+        let held: number[] = [];
         if (kind === 'customized') {
             const clean = customizedPackageFields(body);
             ({ name,providers,parameters } = clean); actual = clean.actual; offer = clean.offer;
@@ -236,6 +237,7 @@ const savePackage = (editing: boolean) => endpoint(async(req,res)=>{
                 [name,actual,offer,bookingType,corporate,broker,image ? 'package' : null,image?.mime ?? null,image?.content ?? null,id]);
             packageId = id;
             await db.query('DELETE FROM care_health_package_parameters WHERE package_id=$1',[id]);
+            held = (await db.query('SELECT provider_id FROM care_health_package_providers WHERE package_id=$1 AND NOT active',[id])).rows.map((row: {provider_id:number})=>row.provider_id);
             await db.query('DELETE FROM care_health_package_providers WHERE package_id=$1',[id]);
         } else {
             const {rows} = await db.query(`INSERT INTO care_health_packages(kind,name,actual_paise,offer_paise,booking_type,corporate_id,broker_id,
@@ -245,7 +247,7 @@ const savePackage = (editing: boolean) => endpoint(async(req,res)=>{
             packageId = rows[0].id;
         }
         await db.query(`INSERT INTO care_health_package_parameters(package_id,position,name) SELECT $1,ordinality,value FROM unnest($2::text[]) WITH ORDINALITY AS t(value,ordinality)`,[packageId,parameters]);
-        await db.query('INSERT INTO care_health_package_providers(package_id,provider_id) SELECT $1,unnest($2::integer[])',[packageId,providers]);
+        await db.query('INSERT INTO care_health_package_providers(package_id,provider_id,active) SELECT $1,p,NOT (p=ANY($3::integer[])) FROM unnest($2::integer[]) AS p',[packageId,providers,held]);
         await event(db,req.user,'health_package',packageId,id?'updated':'created');
         return packageId;
     });
@@ -261,7 +263,7 @@ healthPackages.post('/:id/status',endpoint(async(req,res)=>{
     await transaction(async db=>{
         await managedPackage(db,id,scopedAdminId(req.user),true);
         if (active) {
-            const {rowCount} = await db.query(`SELECT 1 FROM care_health_package_providers pp JOIN care_providers v ON v.id=pp.provider_id AND v.active WHERE pp.package_id=$1`,[id]);
+            const {rowCount} = await db.query(`SELECT 1 FROM care_health_package_providers pp JOIN care_providers v ON v.id=pp.provider_id AND v.active AND v.accepting_bookings WHERE pp.package_id=$1 AND pp.active`,[id]);
             if (!rowCount) throw new CareError(409,'Assign at least one active hospital or diagnostic centre before activating the package.');
         }
         await db.query('UPDATE care_health_packages SET active=$1,updated_at=now() WHERE id=$2',[active,id]);
@@ -398,7 +400,7 @@ healthBookings.get('/export/:format',limited(10,60000),endpoint(async(req,res)=>
 const legacyStatus = { pending:'Confirmed', confirmed:'Confirmed', completed:'Completed', cancelled:'Cancelled' } as const;
 const transitions: Record<string,string[]> = { pending:['confirmed','cancelled'], confirmed:['completed','cancelled'], completed:[], cancelled:[] };
 
-async function setStatus(db: PoolClient, who: Principal, id: number, status: string, owner?: number) {
+export async function setStatus(db: PoolClient, who: Principal, id: number, status: string, owner?: number) {
     const {rows} = await db.query(`SELECT b.*,b.appointment_date::text AS appt,p.operator_id FROM care_health_bookings b JOIN care_health_packages p ON p.id=b.package_id WHERE b.id=$1 FOR UPDATE OF b`,[id]);
     const row = rows[0];
     if (!row || (owner !== undefined && row.user_id !== owner) || (who.kind === 'admin' && row.operator_id !== who.id)) throw new CareError(404,'Booking not found.');
@@ -413,6 +415,9 @@ async function setStatus(db: PoolClient, who: Principal, id: number, status: str
         confirmed_at=CASE WHEN $1='confirmed' THEN now() ELSE confirmed_at END,completed_at=CASE WHEN $1='completed' THEN now() ELSE completed_at END,
         cancelled_at=CASE WHEN $1='cancelled' THEN now() ELSE cancelled_at END WHERE id=$2`,[status,id]);
     await db.query('UPDATE user_service_bookings SET status=$1 WHERE id=$2',[legacyStatus[status as keyof typeof legacyStatus],row.booking_id]);
+    /* The clinic checkup follows its booking; clinic staff move it through the intermediate steps. */
+    await db.query(`UPDATE care_clinic_checkups SET status=CASE WHEN $1='confirmed' AND status='pending' THEN 'scheduled' WHEN $1='completed' THEN 'completed' WHEN $1='cancelled' THEN 'cancelled' ELSE status END,
+        completed_at=CASE WHEN $1='completed' THEN now() ELSE completed_at END,updated_at=now() WHERE booking_id=$2`,[status,id]);
     await event(db,who,'health_booking',id,status);
 }
 
@@ -453,7 +458,7 @@ const eligible = `SELECT p.* FROM care_health_packages p, (SELECT corporate_id,i
     WHERE p.active AND (p.kind='customized'
         OR (p.corporate_id IS NOT NULL AND p.corporate_id=me.corporate_id AND EXISTS(SELECT 1 FROM corporates c WHERE c.id=p.corporate_id AND c.status='Active'))
         OR (p.broker_id IS NOT NULL AND p.broker_id=me.insurance_broker_id AND EXISTS(SELECT 1 FROM insurance_brokers b WHERE b.id=p.broker_id AND b.status='Active')))
-    AND EXISTS(SELECT 1 FROM care_health_package_providers pp JOIN care_providers v ON v.id=pp.provider_id AND v.active WHERE pp.package_id=p.id)`;
+    AND EXISTS(SELECT 1 FROM care_health_package_providers pp JOIN care_providers v ON v.id=pp.provider_id AND v.active AND v.accepting_bookings WHERE pp.package_id=p.id AND pp.active)`;
 
 async function visiblePackage(db: PoolClient | typeof pool, user: number, id: number, lock = false) {
     if (lock) await db.query('SELECT 1 FROM care_health_packages WHERE id=$1 FOR SHARE',[id]);
@@ -496,7 +501,7 @@ userHealth.get('/packages/:id',endpoint(async(req,res)=>{
     const [parameters,providers,sponsor] = await Promise.all([
         pool.query('SELECT name FROM care_health_package_parameters WHERE package_id=$1 ORDER BY position',[id]),
         pool.query(`SELECT v.id,v.name,v.provider_type,v.city,v.state,v.supports_home_collection FROM care_health_package_providers pp
-            JOIN care_providers v ON v.id=pp.provider_id AND v.active WHERE pp.package_id=$1 ORDER BY v.name`,[id]),
+            JOIN care_providers v ON v.id=pp.provider_id AND v.active AND v.accepting_bookings WHERE pp.package_id=$1 AND pp.active ORDER BY v.name`,[id]),
         pool.query('SELECT COALESCE((SELECT name FROM corporates WHERE id=$1),(SELECT name FROM insurance_brokers WHERE id=$2)) AS name',[row.corporate_id,row.broker_id]),
     ]);
     respond(res,{ ...userPackage(row), sponsor_name:sponsor.rows[0].name, parameters:parameters.rows.map((item: {name:string})=>item.name), providers:providers.rows });
@@ -545,7 +550,7 @@ userHealth.post('/bookings',limited(Number(process.env.CARE_BOOKING_RATE_LIMIT) 
         }
         const needHome = fields.bookingType === 'home_collection';
         const candidates = await db.query(`SELECT v.id,v.name,v.city,v.pin,v.supports_home_collection FROM care_health_package_providers pp
-            JOIN care_providers v ON v.id=pp.provider_id AND v.active WHERE pp.package_id=$1 AND ($2::boolean IS FALSE OR v.supports_home_collection)
+            JOIN care_providers v ON v.id=pp.provider_id AND v.active AND v.accepting_bookings WHERE pp.package_id=$1 AND pp.active AND CASE WHEN $2::boolean THEN v.supports_home_collection ELSE v.clinic_visit END
             ORDER BY (v.pin=$3) DESC,(left(v.pin,3)=left($3,3)) DESC,(position(lower(v.city) in lower($4))>0) DESC,v.id`,
             [pkg.id,needHome,String(pin ?? me[0].pincode ?? ''),String(me[0].location ?? '')]);
         let provider = fields.providerId ? candidates.rows.find((row: {id:number})=>row.id===fields.providerId) : undefined;
@@ -573,6 +578,7 @@ userHealth.post('/bookings',limited(Number(process.env.CARE_BOOKING_RATE_LIMIT) 
             fasting_confirmed,request_key) VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24) RETURNING id`,
             [legacy.id,req.user.id,dependent,patient,pkg.id,pkg.name,pkg.kind,JSON.stringify(parameters.map((item: {name:string})=>item.name)),pkg.actual_paise,pkg.offer_paise,charged,
                 provider.id,provider.name,provider.city,fields.bookingType,pkg.corporate_id,pkg.broker_id,sponsor[0].name,fields.date,fields.slot,address,pin,fields.fastingConfirmed,fields.requestKey]);
+        await db.query("INSERT INTO care_clinic_checkups(booking_id,provider_id,status) VALUES($1,$2,'pending')",[rows[0].id,provider.id]);
         await event(db,req.user,'health_booking',rows[0].id,'created');
         return rows[0].id as number;
     });

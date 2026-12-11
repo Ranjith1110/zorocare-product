@@ -3,6 +3,8 @@ import { FieldError, dateRule, intRule, oneOf, textRule } from './validationRule
 import type { Rule } from './validationRules.js';
 
 export const providerTypes = ['Hospital','Diagnostic Centre'] as const;
+/** Every kind of medical center stored in care_providers; the original two remain valid for the Health Checkup provider form. */
+export const medicalCenterTypes = ['Hospital','Diagnostic Centre','Clinic','Health Checkup Centre','Home Sample Collection Provider'] as const;
 export const bookingTypes = ['clinic_visit','home_collection'] as const;
 export const bookingTypeLabels: Record<(typeof bookingTypes)[number],string> = { clinic_visit:'Clinic Visit', home_collection:'Home Sample Collection' };
 export const healthStatuses = ['pending','confirmed','completed','cancelled'] as const;

@@ -51,7 +51,8 @@ const rules: Record<Kind, Rule> = {
     health_provider: {
         label: 'provider', table: 'care_providers',
         locate: 'SELECT id,name FROM care_providers WHERE id=$1 AND ($2::integer IS NULL OR operator_id=$2) AND archived_at IS NULL FOR UPDATE',
-        history: ['SELECT 1 FROM care_health_bookings WHERE provider_id=$1 LIMIT 1', 'SELECT 1 FROM care_health_package_providers WHERE provider_id=$1 LIMIT 1'],
+        history: ['SELECT 1 FROM care_health_bookings WHERE provider_id=$1 LIMIT 1', 'SELECT 1 FROM care_health_package_providers WHERE provider_id=$1 LIMIT 1',
+            'SELECT 1 FROM care_clinic_employees WHERE provider_id=$1 LIMIT 1', 'SELECT 1 FROM care_clinic_reports WHERE provider_id=$1 LIMIT 1'],
         live: "SELECT 1 FROM care_health_bookings WHERE provider_id=$1 AND status IN ('pending','confirmed') LIMIT 1",
         liveMessage: 'This provider has pending or confirmed bookings. Complete or cancel them first.',
         purge: ['DELETE FROM care_providers WHERE id=$1'],

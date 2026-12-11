@@ -108,3 +108,6 @@ View, safe delete/archive and real overview stats for doctors, stores, inventory
 
 ### 2026-12-10 Restore Ambulance, NRI, Dental, Eye, Optical
 Rebuilt on real data after the catalog work removed their fixtures. New migration 005 (auto-applied, manifest entry added), `partnerRules/partners/nri/optical.ts`, five details components, user pages and `npm run test:partners`. Uncommitted. Remaining: Guided Tour check for the new tabs, rotate the credential in `server/.env`, optional Super Admin NRI lead assignment UI. See `docs/implementation/ADDITIONAL_HEALTHCARE_SERVICES.md`.
+
+### 2026-12-11 Medical Centers module
+Full-stack Clinic Management: onboarding, bulk upload, list/overview, and seven tabs, all on real data. Migration 006 (auto-applied), new `clinicRules/clinicAccess/clinics/clinicImport/clinicWorkspace/clinicUser/workbookSafety.ts`, client `components/medical-centers/`, `npm run test:medical-centers`. Uncommitted. Remaining: Admin-role browser check, optional User Dashboard UI for released reports, Excel dropdown validation, rotate the credential in `server/.env`. Operating hours do not affect booking slots; no reschedule; no clinic-specific pricing. See `docs/implementation/MEDICAL_CENTERS_MODULE.md`.
